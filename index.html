@@ -634,7 +634,7 @@ body.cover-open { overflow: hidden; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v1.9</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v2.0</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -1897,13 +1897,34 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v1.9";
+const APP_VERSION = "v2.0";
 
 function init() {
   const ver = document.getElementById("app-version");
   if (ver) ver.textContent = APP_VERSION;
   const q = new URLSearchParams(location.search);
-  state.preview = q.get("preview") === "1";
+  // Preview is only for Richard. Opening the site once with ?owner=greene-preview
+  // remembers this browser as his; ?owner=off forgets it.
+  const OWNER_KEY = "aos-owner";
+  try {
+    if (q.get("owner") === "greene-preview") localStorage.setItem(OWNER_KEY, "1");
+    if (q.get("owner") === "off") localStorage.removeItem(OWNER_KEY);
+  } catch (e) {}
+  let isOwner = false;
+  try { isOwner = localStorage.getItem(OWNER_KEY) === "1"; } catch (e) {}
+  if (q.has("owner") && history.replaceState) {
+    q.delete("owner");
+    const qs = q.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+  }
+  state.preview = isOwner && q.get("preview") === "1";
+  if (!isOwner) {
+    for (const id of ["preview-toggle", "preview-date-row", "preview-badge"]) {
+      const el = document.getElementById(id);
+      const row = id === "preview-toggle" && el ? el.closest("p") : el;
+      if (row) row.style.display = "none";
+    }
+  }
   window.AOS_DEBUG = q.get("debug") === "1";
   const dateQ = q.get("date");
   if (state.preview && dateQ && /^\d{4}-\d{2}-\d{2}$/.test(dateQ)) {
