@@ -214,6 +214,20 @@ h1 {
   z-index: 5;
 }
 .door-scene.show-tip .tooltip { opacity: 1; }
+.wait-toast {
+  position: fixed; left: 50%; bottom: 28px; z-index: 20;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  max-width: min(420px, 90vw); text-align: center;
+  background: linear-gradient(180deg, #163528, #0F3D2E); color: #FFF8E7;
+  border: 1px solid #D4AF37; border-radius: 12px;
+  padding: 14px 20px; box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+  font-family: Georgia, "Times New Roman", serif; font-size: 1rem; line-height: 1.4;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.wait-toast strong { color: #F0D77A; }
+.wait-toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .wait-toast { transition: none; } }
+
 .overlay {
   position: fixed; inset: 0; z-index: 10;
   background: rgba(5, 12, 9, 0.78);
@@ -1070,8 +1084,27 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+function ordinalDay(n) {
+  const s = (n % 100 >= 11 && n % 100 <= 13) ? "th" : ({1:"st",2:"nd",3:"rd"}[n % 10] || "th");
+  return n + s;
+}
+function showWaitToast(day) {
+  let t = document.getElementById("wait-toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "wait-toast"; t.className = "wait-toast";
+    t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
+    document.body.appendChild(t);
+  }
+  const when = day === 32 ? "<strong>New Year\u2019s Day</strong>" : "<strong>December " + ordinalDay(day) + "</strong>";
+  t.innerHTML = "\u{1F384} Not quite yet! You\u2019ll have to wait until " + when + " to open this window. \u2728";
+  t.classList.add("show");
+  clearTimeout(showWaitToast._t);
+  showWaitToast._t = setTimeout(() => t.classList.remove("show"), 3200);
+}
 function onDoorClick(day, btn) {
   if (!canOpen(day)) {
+    showWaitToast(day);
     state.tipDay = day;
     renderGrid();
     bindGrid();
