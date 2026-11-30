@@ -1631,6 +1631,17 @@ const SEND_LOG_KEY = "aos-send-log";
 function cleanName(s) {
   return String(s || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
 }
+// US mobile format as you type: (205) 555-0123
+function formatPhone(raw) {
+  let d = String(raw || "").replace(/\D/g, "");
+  if (d.length > 10 && d[0] === "1") d = d.slice(1);
+  d = d.slice(0, 10);
+  if (!d) return "";
+  if (d.length <= 3) return "(" + d;
+  if (d.length <= 6) return "(" + d.slice(0, 3) + ") " + d.slice(3);
+  return "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6);
+}
+
 function contactKind(c) {
   const v = String(c || "").trim();
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "email";
@@ -1680,7 +1691,7 @@ function showSendForm() {
       <label for="send-email">Their email</label>
       <input type="text" id="send-email" inputmode="email" maxlength="120" placeholder="name@example.com" autocomplete="off">
       <label for="send-phone">Their mobile number, for a text</label>
-      <input type="text" id="send-phone" inputmode="tel" maxlength="40" placeholder="555-123-4567" autocomplete="off">
+      <input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(205) 555-0123" autocomplete="off">
       <p class="send-note">Fill in either one, or both.</p>
       <p class="send-err" id="send-err" role="alert"></p>
       <div class="confirm-actions">
@@ -1709,6 +1720,17 @@ function showSendForm() {
   $("send-from").value = "";
   $("send-from").placeholder = defaultFrom;
   $("send-from").focus();
+  const phoneInput = $("send-phone");
+  phoneInput.addEventListener("input", (e) => {
+    const before = phoneInput.value;
+    let digits = before.replace(/\D/g, "");
+    // Backspacing over a ")", space or "-" also removes the digit before it.
+    if (e.inputType === "deleteContentBackward" && /[)\s-]$/.test(phoneInput.dataset.prev || "") && digits === (phoneInput.dataset.prev || "").replace(/\D/g, "")) {
+      digits = digits.slice(0, -1);
+    }
+    phoneInput.value = formatPhone(digits);
+    phoneInput.dataset.prev = phoneInput.value;
+  });
   const close = () => {
     document.removeEventListener("keydown", onKey, true);
     back.classList.remove("show");
@@ -1732,7 +1754,7 @@ function showSendForm() {
     if (!to) { err.textContent = "Please add who it\u2019s for."; $("send-to").focus(); return; }
     if (!email && !phone) { err.textContent = "Please add their email, their mobile number, or both."; $("send-email").focus(); return; }
     if (email && contactKind(email) !== "email") { err.textContent = "That email address doesn\u2019t look right."; $("send-email").focus(); return; }
-    if (phone && contactKind(phone) !== "phone") { err.textContent = "That mobile number doesn\u2019t look right."; $("send-phone").focus(); return; }
+    if (phone && phone.replace(/\D/g, "").length !== 10) { err.textContent = "Please enter the full 10-digit mobile number."; $("send-phone").focus(); return; }
     err.textContent = "";
     const contact = [email, phone].filter(Boolean).join(" / ");
     const kind = email && phone ? "both" : (email ? "email" : "phone");
