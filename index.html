@@ -634,7 +634,7 @@ body.cover-open { overflow: hidden; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v2.0</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v2.1</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -662,7 +662,7 @@ body.cover-open { overflow: hidden; }
     <footer>
       <p class="preview-row">
         <button type="button" id="preview-toggle" aria-pressed="false">Preview mode is off</button>
-        — unlock every window, through January 1, to try the calendar. An optional date reaches through New Year’s Day. Preview is off by default and is only for testing.
+        — unlocks all windows (December 1 to January 1) for testing. Pick a date and only the windows through that date open, just like the real calendar. Only you see this; visitors get one window per day.
       </p>
       <p class="preview-date" id="preview-date-row" hidden>
         <label for="preview-date">Simulate a date</label>
@@ -1141,7 +1141,11 @@ function renderBanner() {
   const b = bannerState(state.today);
   // When preview is on with no simulated date, keep a testing note but don't pretend it's a season date.
   if (state.preview && !state.previewDate) {
-    document.getElementById("banner").textContent = "Preview: every window is open, through January 1";
+    document.getElementById("banner").textContent = "Preview mode: all windows unlocked. Pick a date below to see the calendar as of that day.";
+  } else if (state.preview) {
+    // Preview with a date follows that date exactly like the real calendar.
+    const when = state.today.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    document.getElementById("banner").textContent = "Preview mode: showing windows through " + when;
   } else {
     document.getElementById("banner").textContent = b.text;
   }
@@ -1162,6 +1166,7 @@ function openModal(day, doorBtn) {
   overlay.classList.add("open");
   overlay.setAttribute("aria-hidden", "false");
   paintModal();
+  logWindowClick(day, s);
   const btn = document.getElementById("pic-btn");
   if (btn) btn.focus();
   document.body.style.overflow = "hidden";
@@ -1705,6 +1710,25 @@ function logSend(entry) {
   }
 }
 
+// Record each opened window in the shared Google Sheet. Fire-and-forget beacon,
+// so it never delays the page. Preview opens go to their own tab.
+function logWindowClick(day, s) {
+  if (!SEND_LOG_ENDPOINT) return;
+  try {
+    const to = cleanName(new URLSearchParams(location.search).get("to"));
+    const entry = {
+      type: "click",
+      day: day === 32 ? "January 1" : "December " + day,
+      saint: s.name || "",
+      viewer: state.isOwner ? "Richard (owner)" : (to || "anonymous"),
+      source: state.preview ? "preview" : "normal",
+    };
+    const body = JSON.stringify(entry);
+    if (navigator.sendBeacon && navigator.sendBeacon(SEND_LOG_ENDPOINT, new Blob([body], { type: "text/plain" }))) return;
+    fetch(SEND_LOG_ENDPOINT, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body });
+  } catch (e) {}
+}
+
 function showSendForm() {
   const opener = document.activeElement;
   const params = new URLSearchParams(location.search);
@@ -1897,7 +1921,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v2.0";
+const APP_VERSION = "v2.1";
 
 function init() {
   const ver = document.getElementById("app-version");
@@ -1917,6 +1941,7 @@ function init() {
     const qs = q.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
   }
+  state.isOwner = isOwner;
   state.preview = isOwner && q.get("preview") === "1";
   if (!isOwner) {
     for (const id of ["preview-toggle", "preview-date-row", "preview-badge"]) {
