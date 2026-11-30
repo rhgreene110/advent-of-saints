@@ -1113,7 +1113,7 @@ function showWaitToast(day) {
     msg = " <strong>Merry Christmas!</strong> \u{1F384} This window is saved for Christmas Day itself, the best gift of all. Keep the candles lit and the carols going!";
   } else if (day > 25) {
     const whenNext = day === 32 ? "<strong>New Year\u2019s Day</strong>" : "<strong>December " + ordinalDay(day) + "</strong>";
-    msg = " You\u2019ll have to wait until " + whenNext + " next year to open this window.";
+    msg = " You\u2019ll have to wait until " + whenNext + " to open this window. By then Christmas will have come, and the feast goes on! \u{1F384}";
   } else {
     let tail;
     if (n > 1) tail = " That\u2019s " + n + " days until Christmas! \u{1F384}";
