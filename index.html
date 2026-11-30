@@ -513,6 +513,8 @@ footer button, footer .linkish {
 .send-box .send-suggest:hover, .send-box .send-suggest:focus-visible { border-color: var(--gold-light); background: rgba(212,175,55,.1); outline: none; }
 .send-box label.send-head { text-align: center; font-family: Georgia, serif; font-style: italic; font-size: 1.05rem; color: var(--gold-light); margin: 4px 0 8px; }
 .send-top { margin: 10px 0 4px; }
+.owner-sheet { text-align: center; margin: 8px 0; }
+.owner-sheet a { color: var(--gold-light); }
 .app-version { position: fixed; left: 50%; transform: translateX(-50%); bottom: 8px; z-index: 66; pointer-events: none; font-family: Georgia, serif; font-size: .72rem; letter-spacing: .06em; color: var(--gold-light); opacity: .45; }
 .send-err { color: #F2B8B8; font-size: .88rem; margin: 8px 0 0; min-height: 1em; }
 .admin-log { max-width: 760px; margin: 30px auto; padding: 18px; border: 1px solid var(--gold-dim); border-radius: 12px; background: rgba(0,0,0,.3); text-align: left; position: relative; z-index: 5; }
@@ -634,7 +636,7 @@ body.cover-open { overflow: hidden; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v2.2</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v2.3</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -664,6 +666,7 @@ body.cover-open { overflow: hidden; }
         <button type="button" id="preview-toggle" aria-pressed="false">Preview mode is off</button>
         — unlocks all windows (December 1 to January 1) for testing. Pick a date and only the windows through that date open, just like the real calendar. Only you see this; visitors get one window per day.
       </p>
+      <p class="owner-sheet" id="owner-sheet-row"><a href="https://docs.google.com/spreadsheets/d/11OyzWDGtdDl1UM9kc6higvAgnQNUPfatuYV1cM5YcoE/edit" target="_blank" rel="noopener">📊 Open tracking sheet (sends and window clicks)</a></p>
       <p class="preview-date" id="preview-date-row" hidden>
         <label for="preview-date">Simulate a date</label>
         <input type="date" id="preview-date" aria-label="Simulate a date">
@@ -1927,7 +1930,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v2.2";
+const APP_VERSION = "v2.3";
 
 function init() {
   const ver = document.getElementById("app-version");
@@ -1950,7 +1953,7 @@ function init() {
   state.isOwner = isOwner;
   state.preview = isOwner && q.get("preview") === "1";
   if (!isOwner) {
-    for (const id of ["preview-toggle", "preview-date-row", "preview-badge"]) {
+    for (const id of ["preview-toggle", "preview-date-row", "preview-badge", "owner-sheet-row"]) {
       const el = document.getElementById(id);
       const row = id === "preview-toggle" && el ? el.closest("p") : el;
       if (row) row.style.display = "none";
