@@ -745,7 +745,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.5</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.6</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -1168,7 +1168,7 @@ const state = {
 
 // ---------------------------------------------------------------------------
 // Children edition (v3.0; labels "Adults" / "Children" since v3.2)
-// PLACEHOLDER kid-friendly text for each window, written for ages ~6-9.
+// PLACEHOLDER child-friendly text for each window, written for ages ~6-9.
 // Keyed by day (1-31, 32 = January 1; "30hf" = Holy Family on Dec 30 in some years).
 // Refine freely: each entry is { emoji, text, tryThis }.
 // ---------------------------------------------------------------------------
@@ -1325,7 +1325,7 @@ function setEdition(ed, fromUser) {
     : "Click or tap the days to open each window to see the Catholic liturgical calendar day\u2019s saint.";
   const note = document.getElementById("sub-note");
   if (note) {
-    note.textContent = kids ? "A kid-friendly window for every day of Advent and Christmas" : "";
+    note.textContent = kids ? "A child-friendly message for every day of Advent and Christmas" : "";
     note.hidden = !kids;
   }
   if (fromUser) {
@@ -1998,7 +1998,7 @@ function personalLink(to, from, edition) {
 // Text-message version: one warm paragraph, then the link on its own line.
 function calendarPhrase(edition) {
   return edition === "kids"
-    ? "children\u2019s Advent calendar, with a kid-friendly window for each day of the season"
+    ? "children\u2019s Advent calendar, with a child-friendly message for each day of the season"
     : "Advent calendar of the saints, a window for each day of the season";
 }
 // A greeting the sender typed replaces ours completely. The calendar link is
@@ -2281,7 +2281,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.5";
+const APP_VERSION = "v3.6";
 
 function init() {
   const ver = document.getElementById("app-version");
