@@ -585,6 +585,7 @@ body.cover-open { overflow: hidden; }
 }
 
   
+.subtitle .sub-note[hidden] { display: none; }
 /* ---- v3.0: phone layout fixes ---- */
 .grid, .cal-weekdays { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .door-scene, .grid .cal-pad { min-width: 0; }
@@ -603,7 +604,7 @@ footer { position: relative; z-index: 2; }
 /* Keep edge-column "Opens ..." tooltips inside the screen on phones */
 .grid > :nth-child(7n) .tooltip { left: auto; right: 0; transform: none; }
 .grid > :nth-child(7n+1) .tooltip { left: 0; transform: none; }
-/* ---- v3.0: version selector (Catholic Saints / Children's Version) ---- */
+/* ---- v3.0: version selector (Adults / Children) ---- */
 .edition-top { margin: 12px 0 2px; }
 .edition-cover { margin: -8px 0 24px; }
 .edition-switch {
@@ -627,7 +628,7 @@ footer { position: relative; z-index: 2; }
   .edition-switch { gap: 2px; padding: 3px; }
 }
 
-/* ---- v3.0: Children's Version look ---- */
+/* ---- v3.0: Children edition look ---- */
 .kid-decor { display: none; }
 body.kids .kid-decor {
   display: block; position: absolute; z-index: 0; pointer-events: none; width: 58px;
@@ -744,7 +745,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.1</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.2</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -763,7 +764,7 @@ body.kids header { position: relative; z-index: 1; }
     <header>
       <p class="eyebrow" id="today-line">December 1–31 and January 1</p>
       <h1 id="title">Merry Christmas</h1>
-      <p class="subtitle" id="subtitle">✦ Click or tap the days to open each window to see the day’s saint ✦<span class="sub-note" id="sub-note">Saints of the day from the Catholic liturgical calendar</span></p>
+      <p class="subtitle" id="subtitle"><span id="sub-main">Click or tap the days to open each window to see the Catholic liturgical calendar day’s saint.</span><span class="sub-note" id="sub-note" hidden></span></p>
       <p class="banner" id="banner"></p>
       <div class="edition-top" id="edition-top"></div>
       <p class="send-top"><button type="button" id="send-friend-top" class="send-link">✉ Send this Advent calendar to a friend</button></p>
@@ -1167,7 +1168,7 @@ const state = {
 };
 
 // ---------------------------------------------------------------------------
-// Children's Version (v3.0)
+// Children edition (v3.0; labels "Adults" / "Children" since v3.2)
 // PLACEHOLDER kid-friendly text for each window, written for ages ~6-9.
 // Keyed by day (1-31, 32 = January 1; "30hf" = Holy Family on Dec 30 in some years).
 // Refine freely: each entry is { emoji, text, tryThis }.
@@ -1282,12 +1283,12 @@ function initialEdition() {
   try { return normEdition(localStorage.getItem(EDITION_KEY)) || "saints"; } catch (e) { return "saints"; }
 }
 function editionLabel(ed) {
-  return ed === "kids" ? "Children\u2019s Version" : "Catholic Saints";
+  return ed === "kids" ? "Children" : "Adults";
 }
 function editionSwitchHtml(idPrefix) {
   return `<div class="edition-switch" role="group" aria-label="Choose a version of the calendar">
-    <button type="button" class="ed-btn" id="${idPrefix}-saints" data-edition="saints" aria-pressed="true">\u271D Catholic Saints</button>
-    <button type="button" class="ed-btn" id="${idPrefix}-kids" data-edition="kids" aria-pressed="false">\uD83E\uDDF8 Children\u2019s Version</button>
+    <button type="button" class="ed-btn" id="${idPrefix}-saints" data-edition="saints" aria-pressed="true">\u271D Adults</button>
+    <button type="button" class="ed-btn" id="${idPrefix}-kids" data-edition="kids" aria-pressed="false">\uD83E\uDDF8 Children</button>
   </div>`;
 }
 const KID_DECOR = ["teddy bear", "snowman", "gingerbread friend", "reindeer", "Christmas tree", "penguin"];
@@ -1318,10 +1319,15 @@ function setEdition(ed, fromUser) {
   document.querySelectorAll(".edition-switch .ed-btn").forEach((b) => {
     b.setAttribute("aria-pressed", b.dataset.edition === ed ? "true" : "false");
   });
+  const main = document.getElementById("sub-main");
+  if (main) main.textContent = kids
+    ? "\u2726 Click or tap the days to open each window to see the day\u2019s saint \u2726"
+    : "Click or tap the days to open each window to see the Catholic liturgical calendar day\u2019s saint.";
   const note = document.getElementById("sub-note");
-  if (note) note.textContent = kids
-    ? "A kid-friendly window for every day of Advent and Christmas"
-    : "Saints of the day from the Catholic liturgical calendar";
+  if (note) {
+    note.textContent = kids ? "A kid-friendly window for every day of Advent and Christmas" : "";
+    note.hidden = !kids;
+  }
   if (fromUser) {
     try { localStorage.setItem(EDITION_KEY, ed); } catch (e) {}
     const q = new URLSearchParams(location.search);
@@ -1368,7 +1374,11 @@ function renderTitle() {
   const h1 = document.getElementById("title");
   if (h1) h1.textContent = "Merry Christmas " + y;
   const todayLine = document.getElementById("today-line");
-  if (todayLine) todayLine.textContent = "Today is " + state.today.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  if (todayLine) {
+    const t = state.today;
+    todayLine.textContent = t.toLocaleDateString("en-US", { weekday: "long" }) + ", " +
+      t.toLocaleDateString("en-US", { month: "long" }) + " " + ordinalDay(t.getDate()) + ", " + t.getFullYear();
+  }
   document.title = "Merry Christmas " + y + (state.edition === "kids" ? " — A Children\u2019s Christmas Calendar" : " — A Catholic Christmas Calendar");
 }
 
@@ -2067,8 +2077,8 @@ function showSendForm() {
       <p class="send-note">Fill in either one, or both.</p>
       <fieldset class="send-edition">
         <legend>Sending: <strong id="send-edition-now">${editionLabel(state.edition)}</strong></legend>
-        <label class="send-ed-opt"><input type="radio" name="send-edition" value="saints" ${state.edition === "kids" ? "" : "checked"}> Catholic Saints</label>
-        <label class="send-ed-opt"><input type="radio" name="send-edition" value="kids" ${state.edition === "kids" ? "checked" : ""}> Children\u2019s Version</label>
+        <label class="send-ed-opt"><input type="radio" name="send-edition" value="saints" ${state.edition === "kids" ? "" : "checked"}> Adults</label>
+        <label class="send-ed-opt"><input type="radio" name="send-edition" value="kids" ${state.edition === "kids" ? "checked" : ""}> Children</label>
       </fieldset>
       <label for="send-personal">A personal note (optional)</label>
       <textarea id="send-personal" maxlength="300" rows="3" placeholder="Thinking of you this Christmas\u2026"></textarea>
@@ -2203,7 +2213,7 @@ function showAdminLog() {
   box.innerHTML = `<h2>Send log (${log.length})</h2>
     <p style="font-size:.85rem;opacity:.8">${SEND_LOG_ENDPOINT ? "Every send is also recorded in the shared log." : "Shows sends made from this browser only. Connect a shared log to collect sends from everyone."}</p>
     <table><thead><tr><th>When</th><th>From</th><th>To</th><th>Contact</th><th>Version</th></tr></thead><tbody>
-    ${log.map((r) => `<tr><td>${esc(new Date(r.time).toLocaleString())}</td><td>${esc(r.from)}</td><td>${esc(r.to)}</td><td>${esc(r.contact)}</td><td>${esc(r.edition === "kids" ? "Children\u2019s" : "Saints")}</td></tr>`).join("") || '<tr><td colspan="5">No sends yet.</td></tr>'}
+    ${log.map((r) => `<tr><td>${esc(new Date(r.time).toLocaleString())}</td><td>${esc(r.from)}</td><td>${esc(r.to)}</td><td>${esc(r.contact)}</td><td>${esc(r.edition === "kids" ? "Children" : "Adults")}</td></tr>`).join("") || '<tr><td colspan="5">No sends yet.</td></tr>'}
     </tbody></table>`;
   const wrap = document.querySelector(".wrap") || document.body;
   wrap.appendChild(box);
@@ -2250,7 +2260,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.1";
+const APP_VERSION = "v3.2";
 
 function init() {
   const ver = document.getElementById("app-version");
