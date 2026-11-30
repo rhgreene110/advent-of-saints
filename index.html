@@ -512,6 +512,7 @@ footer button, footer .linkish {
 .send-box .send-suggest { display: inline-block; margin: 0; padding: 5px 12px; font-family: Georgia, serif; font-size: .82rem; color: var(--gold-light); background: transparent; border: 1px solid rgba(212,175,55,.55); border-radius: 999px; cursor: pointer; }
 .send-box .send-suggest:hover, .send-box .send-suggest:focus-visible { border-color: var(--gold-light); background: rgba(212,175,55,.1); outline: none; }
 .send-box label.send-head { text-align: center; font-family: Georgia, serif; font-style: italic; font-size: 1.05rem; color: var(--gold-light); margin: 4px 0 8px; }
+.send-top { margin: 10px 0 4px; }
 .app-version { position: fixed; left: 50%; transform: translateX(-50%); bottom: 8px; z-index: 66; pointer-events: none; font-family: Georgia, serif; font-size: .72rem; letter-spacing: .06em; color: var(--gold-light); opacity: .45; }
 .send-err { color: #F2B8B8; font-size: .88rem; margin: 8px 0 0; min-height: 1em; }
 .admin-log { max-width: 760px; margin: 30px auto; padding: 18px; border: 1px solid var(--gold-dim); border-radius: 12px; background: rgba(0,0,0,.3); text-align: left; position: relative; z-index: 5; }
@@ -633,7 +634,7 @@ body.cover-open { overflow: hidden; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v1.7</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v1.8</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -653,6 +654,7 @@ body.cover-open { overflow: hidden; }
       <h1 id="title">Merry Christmas</h1>
       <p class="subtitle" id="subtitle">✦ Click or tap the days to open each window to see the day’s saint ✦<span class="sub-note">Saints of the day from the Catholic liturgical calendar</span></p>
       <p class="banner" id="banner"></p>
+      <p class="send-top"><button type="button" id="send-friend-top" class="send-link">✉ Send this Advent calendar to a friend</button></p>
       <p class="preview-badge" id="preview-badge">Preview mode</p>
     </header>
     <div class="cal-weekdays" id="weekdays" aria-hidden="true"></div>
@@ -1892,7 +1894,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v1.7";
+const APP_VERSION = "v1.8";
 
 function init() {
   const ver = document.getElementById("app-version");
@@ -1918,6 +1920,8 @@ function init() {
   showCover();
   const sf = document.getElementById("send-friend");
   if (sf) sf.addEventListener("click", showSendForm);
+  const sft = document.getElementById("send-friend-top");
+  if (sft) sft.addEventListener("click", showSendForm);
   if (new URLSearchParams(location.search).get("admin") === "greene-log") showAdminLog();
 }
 
