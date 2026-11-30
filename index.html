@@ -795,6 +795,10 @@ body.kids header { position: relative; z-index: 1; }
 .edition-label { margin: 12px 0 0; font-family: Georgia, serif; font-size: .74rem; letter-spacing: .08em; color: var(--gold-light); opacity: .75; }
 .edition-label + .edition-top { margin-top: 4px; }
 
+  
+/* v3.10: cover button matches the signature line's width (set in JS) */
+.cover-enter { max-width: 100%; min-width: max-content; box-sizing: border-box; padding-left: 14px; padding-right: 14px; white-space: nowrap; }
+
   </style>
 </head>
 <body>
@@ -847,7 +851,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.9</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.10</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -857,7 +861,7 @@ body.kids header { position: relative; z-index: 1; }
       <p class="cover-line">Here’s your digital Advent calendar.</p>
       <p class="cover-sign" id="cover-sign">from Richard and Karen Greene</p>
       <div class="edition-cover" id="edition-cover"></div>
-      <button type="button" class="cover-enter" id="cover-enter">Open the calendar ✦</button>
+      <button type="button" class="cover-enter" id="cover-enter">Begin Advent ✦</button>
       <p class="cover-hint">Tap anywhere to begin</p>
     </div>
   </div>
@@ -2367,6 +2371,19 @@ function showCover() {
   if (q.get("cover") === "0") { cover.remove(); return; }
   document.body.classList.add("cover-open");
   const btn = document.getElementById("cover-enter");
+  // The cover button is as wide as the signature line above it
+  // ("from Richard and Karen Greene"), measured as rendered.
+  const fitBtn = () => {
+    const sg = document.getElementById("cover-sign");
+    if (!btn || !sg || !btn.isConnected) return;
+    const range = document.createRange();
+    range.selectNodeContents(sg);
+    const w = Math.max(0, ...Array.from(range.getClientRects()).map((r) => r.width));
+    if (w > 0) btn.style.width = Math.ceil(w) + "px";
+  };
+  fitBtn();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBtn);
+  window.addEventListener("resize", fitBtn);
   if (btn) btn.focus();
   let gone = false;
   const enter = () => {
@@ -2388,7 +2405,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.9";
+const APP_VERSION = "v3.10";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
