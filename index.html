@@ -1256,14 +1256,25 @@ function startSnow() {
   }
   resize();
   window.addEventListener("resize", resize);
-  const n = 50;
+  // Snow builds through Advent: light on Dec 1, heaviest Dec 24-25.
+  const now = (typeof state !== "undefined" && state.today) ? state.today : new Date();
+  const mo = now.getMonth(), dd = now.getDate();
+  let k; // 0 = light, 1 = heaviest
+  if (mo === 11 && dd <= 24) k = (dd - 1) / 23;
+  else if (mo === 11 && dd === 25) k = 1;
+  else if (mo === 11) k = 0.85;          // Dec 26-31: still snowy
+  else if (mo === 0 && dd <= 6) k = 0.7; // early January
+  else k = 0;                            // before Advent: a light dusting
+  const small = window.innerWidth < 700;
+  const n = Math.round((30 + k * 190) * (small ? 0.6 : 1));
+  const big = 1 + k * 0.6, fast = 1 + k * 0.8;
   for (let i = 0; i < n; i++) {
     flakes.push({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: Math.random() * 2.2 + 0.6,
-      s: Math.random() * 0.7 + 0.25,
-      a: Math.random() * 0.45 + 0.2,
+      r: (Math.random() * 2.2 + 0.6) * big,
+      s: (Math.random() * 0.7 + 0.25) * fast,
+      a: Math.random() * (0.45 + k * 0.25) + 0.2,
     });
   }
   function tick() {
