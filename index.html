@@ -1106,7 +1106,8 @@ function showWaitToast(day) {
   const n = daysUntil(xmas, now);
   // Outside Dec 1-25 (Dec 26 through Nov 30): one quiet line, no tease or countdown.
   if (!(now.getMonth() === 11 && now.getDate() <= 25)) {
-    t.innerHTML = "The next Advent begins <strong>December 1st</strong>.";
+    const nextAdventYear = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+    t.innerHTML = "The next Advent begins <strong>December 1st, " + nextAdventYear + "</strong>.";
     t.classList.add("show");
     clearTimeout(showWaitToast._t);
     showWaitToast._t = setTimeout(() => t.classList.remove("show"), 3200);
