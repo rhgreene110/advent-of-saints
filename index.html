@@ -1104,6 +1104,14 @@ function showWaitToast(day) {
   const toTile = daysUntil(tileDate, now);
   const xmas = new Date(seasonYear(now), 11, 25);
   const n = daysUntil(xmas, now);
+  // Outside Dec 1-25 (Dec 26 through Nov 30): one quiet line, no tease or countdown.
+  if (!(now.getMonth() === 11 && now.getDate() <= 25)) {
+    t.innerHTML = "The next Advent begins <strong>December 1st</strong>.";
+    t.classList.add("show");
+    clearTimeout(showWaitToast._t);
+    showWaitToast._t = setTimeout(() => t.classList.remove("show"), 3200);
+    return;
+  }
   let msg;
   if (toTile > 40) {
     // Tile date lies beyond the current Advent season.
