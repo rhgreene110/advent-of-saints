@@ -130,6 +130,36 @@ h1 {
   .door-scene:hover { transform: translateY(-4px) scale(1.05); z-index: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .door-scene:hover { transform: none; } }
+/* Festive confirm dialog for clearing opened windows */
+.confirm-back {
+  position: fixed; inset: 0; z-index: 70;
+  background: rgba(5, 12, 9, 0.72);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  opacity: 0; transition: opacity 0.2s ease;
+}
+.confirm-back.show { opacity: 1; }
+.confirm-box {
+  width: min(380px, 100%); text-align: center;
+  background: linear-gradient(180deg, #163528, #0F3D2E 55%, #0A2A20);
+  border: 1px solid var(--gold); border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.55), inset 0 0 0 3px rgba(212,175,55,0.12);
+  padding: 22px 22px 20px; color: var(--cream);
+  font-family: Georgia, "Times New Roman", serif;
+  transform: scale(0.94); transition: transform 0.2s ease;
+}
+.confirm-back.show .confirm-box { transform: scale(1); }
+.confirm-box .confirm-star { font-size: 1.6rem; line-height: 1; color: var(--gold-light); }
+.confirm-box h2 { margin: 8px 0 6px; font-size: 1.25rem; color: var(--gold-light); font-weight: normal; }
+.confirm-box p { margin: 0 0 18px; font-size: 0.98rem; line-height: 1.45; opacity: 0.92; }
+.confirm-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.confirm-actions button {
+  font: inherit; font-size: 0.95rem; padding: 9px 18px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--gold);
+}
+.confirm-actions .confirm-keep { background: transparent; color: var(--gold-light); }
+.confirm-actions .confirm-clear { background: linear-gradient(180deg, #E2C25A, #C9A12E); color: #1B2A1F; font-weight: bold; }
+.confirm-actions button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .confirm-back, .confirm-box { transition: none; } }
 /* Closing a window: picture dissolves back into its tile */
 .dissolve-ghost {
   position: fixed; z-index: 11; margin: 0; pointer-events: none;
@@ -1257,12 +1287,50 @@ function bindChrome() {
     });
   }
   document.getElementById("reset").addEventListener("click", () => {
-    if (window.confirm("Clear opened windows for this Advent season?")) {
+    showResetConfirm(() => {
       state.opened = new Set();
       saveOpened(state.today, state.opened);
       refresh();
-    }
+    });
   });
+}
+
+function showResetConfirm(onYes) {
+  const opener = document.activeElement;
+  const back = document.createElement("div");
+  back.className = "confirm-back";
+  back.innerHTML = `<div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+    <div class="confirm-star" aria-hidden="true">\u2726</div>
+    <h2 id="confirm-title">Clear the windows for this Advent season?</h2>
+    <p id="confirm-desc">Every window you\u2019ve opened will close again. Don\u2019t worry, you can open them again anytime.</p>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-keep">Keep them open</button>
+      <button type="button" class="confirm-clear">Clear windows</button>
+    </div>
+  </div>`;
+  document.body.appendChild(back);
+  requestAnimationFrame(() => back.classList.add("show"));
+  const keep = back.querySelector(".confirm-keep");
+  const clear = back.querySelector(".confirm-clear");
+  keep.focus();
+  const close = (yes) => {
+    document.removeEventListener("keydown", onKey, true);
+    back.classList.remove("show");
+    setTimeout(() => back.remove(), 200);
+    if (opener && opener.focus) opener.focus();
+    if (yes) onYes();
+  };
+  function onKey(e) {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(false); }
+    else if (e.key === "Tab") {
+      e.preventDefault();
+      (document.activeElement === keep ? clear : keep).focus();
+    }
+  }
+  document.addEventListener("keydown", onKey, true);
+  keep.addEventListener("click", () => close(false));
+  clear.addEventListener("click", () => close(true));
+  back.addEventListener("click", (e) => { if (e.target === back) close(false); });
 }
 
 function trapFocus(e) {
