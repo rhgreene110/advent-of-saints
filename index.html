@@ -1662,6 +1662,13 @@ function personalLink(to, from) {
   if (from) q.set("from", from);
   return location.origin + location.pathname + "?" + q.toString();
 }
+// Text-message version: one warm paragraph, then the link on its own line.
+function smsText(to, from, link, note) {
+  const personal = note ? " " + note + (/[.!?\u2026"\u201d)]$/.test(note) ? "" : ".") : "";
+  return "Merry Christmas, " + to + "!" + personal +
+    " Here\u2019s your digital Advent calendar of the saints, a window for each day of the season. With love, " + from + "\n\n" + link;
+}
+
 function greetingText(to, from, link, note) {
   const lines = ["Merry Christmas, " + to + "!"];
   if (note) lines.push("", note + (/[.!?\u2026"\u201d)]$/.test(note) ? "" : "."));
@@ -1790,7 +1797,7 @@ function showSendForm() {
       $("send-sms").hidden = false;
       const num = phone.replace(/[^\d+]/g, "");
       const sep = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?";
-      $("send-sms").href = "sms:" + num + sep + "body=" + encodeURIComponent(msg);
+      $("send-sms").href = "sms:" + num + sep + "body=" + encodeURIComponent(smsText(to, from, link, note));
     }
     const go = email ? $("send-mail") : $("send-sms");
     if (navigator.share) {
