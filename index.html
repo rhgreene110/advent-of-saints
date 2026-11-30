@@ -59,6 +59,14 @@ h1 {
   color: var(--gold-light);
   text-shadow: 0 1px 0 #3a2a08;
 }
+.subtitle {
+  margin: -4px 0 12px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic; font-size: 1.02rem; letter-spacing: 0.02em;
+  color: var(--gold-light); opacity: 0.9;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+}
+@media (max-width: 520px) { .subtitle { font-size: 0.92rem; } }
 .banner {
   margin: 0 auto 8px;
   display: inline-block;
@@ -535,6 +543,7 @@ footer button, footer .linkish {
     <header>
       <p class="eyebrow">December 1–31 and January 1</p>
       <h1 id="title">Merry Christmas</h1>
+      <p class="subtitle" id="subtitle">✦ Click or tap the days to open each window ✦</p>
       <p class="banner" id="banner"></p>
       <p class="preview-badge" id="preview-badge">Preview mode</p>
     </header>
