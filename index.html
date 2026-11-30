@@ -508,7 +508,8 @@ footer button, footer .linkish {
 }
 .send-box textarea#send-personal::placeholder { color: var(--cream-dim); opacity: .5; font-style: italic; }
 .send-box textarea#send-personal:focus { outline: 2px solid var(--gold-light); outline-offset: 1px; }
-.send-box .send-suggest { display: inline-block; margin: 6px 0 0; padding: 5px 12px; font-family: Georgia, serif; font-size: .82rem; color: var(--gold-light); background: transparent; border: 1px solid rgba(212,175,55,.55); border-radius: 999px; cursor: pointer; }
+.send-box .send-suggest-row { text-align: center; margin-top: 10px; }
+.send-box .send-suggest { display: inline-block; margin: 0; padding: 5px 12px; font-family: Georgia, serif; font-size: .82rem; color: var(--gold-light); background: transparent; border: 1px solid rgba(212,175,55,.55); border-radius: 999px; cursor: pointer; }
 .send-box .send-suggest:hover, .send-box .send-suggest:focus-visible { border-color: var(--gold-light); background: rgba(212,175,55,.1); outline: none; }
 .send-box label.send-head { text-align: center; font-family: Georgia, serif; font-style: italic; font-size: 1.05rem; color: var(--gold-light); margin: 4px 0 8px; }
 .app-version { position: fixed; right: 10px; bottom: 8px; z-index: 66; pointer-events: none; font-family: Georgia, serif; font-size: .72rem; letter-spacing: .06em; color: var(--gold-light); opacity: .45; }
@@ -632,7 +633,7 @@ body.cover-open { overflow: hidden; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v1.3</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v1.4</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -1723,12 +1724,12 @@ function showSendForm() {
       <p class="send-note">Fill in either one, or both.</p>
       <label for="send-personal">A personal note (optional)</label>
       <textarea id="send-personal" maxlength="300" rows="3" placeholder="Thinking of you this Christmas\u2026"></textarea>
-      <button type="button" class="send-suggest" id="send-suggest">\u2726 Suggest a greeting</button>
       <p class="send-err" id="send-err" role="alert"></p>
       <div class="confirm-actions">
         <button type="button" class="confirm-keep" id="send-cancel">Close</button>
         <button type="submit" class="confirm-clear">Create their greeting</button>
       </div>
+      <div class="send-suggest-row"><button type="button" class="send-suggest" id="send-suggest">\u2726 Suggest a greeting</button></div>
     </form>
     <div class="send-result" id="send-result" hidden>
       <label for="send-msg" id="send-msg-label" class="send-head">Their greeting</label>
@@ -1892,7 +1893,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v1.3";
+const APP_VERSION = "v1.4";
 
 function init() {
   const ver = document.getElementById("app-version");
