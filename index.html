@@ -1097,7 +1097,13 @@ function showWaitToast(day) {
     document.body.appendChild(t);
   }
   const when = day === 32 ? "<strong>New Year\u2019s Day</strong>" : "<strong>December " + ordinalDay(day) + "</strong>";
-  t.innerHTML = "\u{1F384} Not quite yet! You\u2019ll have to wait until " + when + " to open this window. \u2728";
+  const teases = ["Almost there\u2026", "Peeking already?", "Not so fast, little elf!", "Patience, dear friend\u2026", "No peeking!"];
+  const tease = teases[day % teases.length];
+  let tail;
+  if (day < 25) { const n = 25 - day; tail = " That\u2019s " + n + (n === 1 ? " day" : " days") + " until Christmas! \u{1F384}"; }
+  else if (day === 25) { tail = " That\u2019s Christmas Day itself! \u{1F384}"; }
+  else { tail = " Christmas will already have come, but the feast goes on! \u{1F384}"; }
+  t.innerHTML = tease + " You\u2019ll have to wait until " + when + "." + tail;
   t.classList.add("show");
   clearTimeout(showWaitToast._t);
   showWaitToast._t = setTimeout(() => t.classList.remove("show"), 3200);
