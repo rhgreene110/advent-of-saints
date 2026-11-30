@@ -630,7 +630,7 @@ body.cover-open { overflow: hidden; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v1.0</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v1.1</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -640,7 +640,7 @@ body.cover-open { overflow: hidden; }
       <p class="cover-line">Here’s your digital Advent calendar.</p>
       <p class="cover-sign" id="cover-sign">from Richard and Karen Greene</p>
       <button type="button" class="cover-enter" id="cover-enter">Open the calendar ✦</button>
-      <br><button type="button" class="cover-send" id="cover-send">✉ Send to a friend</button>
+      <br><button type="button" class="cover-send" id="cover-send">✉ Send this Advent calendar to a friend</button>
       <p class="cover-hint">Tap anywhere to begin</p>
     </div>
   </div>
@@ -663,7 +663,7 @@ body.cover-open { overflow: hidden; }
         <label for="preview-date">Simulate a date</label>
         <input type="date" id="preview-date" aria-label="Simulate a date">
       </p>
-      <p><button type="button" id="send-friend" class="send-link">✉ Send to a friend</button></p>
+      <p><button type="button" id="send-friend" class="send-link">✉ Send this Advent calendar to a friend</button></p>
       <p><button type="button" id="reset" class="linkish">Reset opened windows</button></p>
       <p class="credits">The Christmas picture is <cite>Adoration of the Shepherds</cite> (1622) by Gerard van Honthorst, public domain, via Wikimedia Commons. Every other window shows a public-domain or openly licensed artwork of its saint from Wikimedia Commons; each credit appears when you reveal the saint. Made by Grok Bot on November 29, 2026.</p>
     </footer>
@@ -1873,7 +1873,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v1.0";
+const APP_VERSION = "v1.1";
 
 function init() {
   const ver = document.getElementById("app-version");
