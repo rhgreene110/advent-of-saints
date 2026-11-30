@@ -508,6 +508,7 @@ footer button, footer .linkish {
 }
 .send-box textarea#send-personal::placeholder { color: var(--cream-dim); opacity: .5; font-style: italic; }
 .send-box textarea#send-personal:focus { outline: 2px solid var(--gold-light); outline-offset: 1px; }
+.send-box label.send-head { text-align: center; font-family: Georgia, serif; font-style: italic; font-size: 1.05rem; color: var(--gold-light); margin: 4px 0 8px; }
 .send-err { color: #F2B8B8; font-size: .88rem; margin: 8px 0 0; min-height: 1em; }
 .admin-log { max-width: 760px; margin: 30px auto; padding: 18px; border: 1px solid var(--gold-dim); border-radius: 12px; background: rgba(0,0,0,.3); text-align: left; position: relative; z-index: 5; }
 .admin-log h2 { margin: 0 0 8px; color: var(--gold-light); font-weight: normal; }
@@ -1718,7 +1719,7 @@ function showSendForm() {
       </div>
     </form>
     <div class="send-result" id="send-result" hidden>
-      <label for="send-msg">Their greeting</label>
+      <label for="send-msg" id="send-msg-label" class="send-head">Their greeting</label>
       <textarea id="send-msg" readonly></textarea>
       <div class="confirm-actions">
         <button type="button" class="confirm-keep" id="send-copy">Copy</button>
@@ -1779,6 +1780,7 @@ function showSendForm() {
     const link = personalLink(to, from);
     const note = String($("send-personal").value || "").replace(/[\u0000-\u0008\u000b-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
     const msg = greetingText(to, from, link, note);
+    $("send-msg-label").textContent = from + " sending to " + to;
     $("send-msg").value = msg;
     if (email) {
       $("send-mail").hidden = false;
