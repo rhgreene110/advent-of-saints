@@ -687,11 +687,79 @@ body.kids header { position: relative; z-index: 1; }
 }
 
 /* Send form: which version is being sent */
-.send-box fieldset.send-edition { border: 1px solid var(--gold-dim); border-radius: 10px; padding: 6px 12px 10px; margin: 14px 0 0; }
-.send-box fieldset.send-edition legend { padding: 0 6px; font-size: .9rem; color: var(--gold-light); }
-.send-box fieldset.send-edition legend strong { color: var(--cream); }
-.send-box label.send-ed-opt { display: inline-flex; align-items: center; gap: 6px; margin: 6px 16px 0 0; font-size: .95rem; color: var(--cream); cursor: pointer; min-height: 32px; }
-.send-box label.send-ed-opt input { accent-color: var(--gold); width: 18px; height: 18px; }
+
+  
+/* ---- v3.7: calendar squares drawn as little windows (CSS only) ---- */
+.door-leaf {
+  --glass1: #c63a4f; --glass2: #6e1322;
+  --frame1: #8a5a2e; --frame2: #4e2f15;
+  --muntin: #F3E3B5;
+  background: linear-gradient(145deg, var(--frame1), var(--frame2));
+  border: 2px solid var(--gold);
+  box-shadow: inset 1px 1px 0 rgba(255,240,200,0.35), inset -1px -1px 0 rgba(0,0,0,0.5), 2px 2px 0 rgba(0,0,0,0.25);
+  overflow: hidden;
+}
+.door-leaf.green { --glass1: #2f8a66; --glass2: #0f3d2e; background: linear-gradient(145deg, var(--frame1), var(--frame2)); }
+.door-scene.newyear .door-leaf { --glass1: #f0d77a; --glass2: #8a6e20; background: linear-gradient(145deg, var(--frame1), var(--frame2)); }
+/* the glass, divided by muntin bars: six panes (2 x 3) on wider screens */
+.door-leaf::before {
+  content: ""; position: absolute; left: 11%; right: 11%; top: 8%; bottom: 17%;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 2px), var(--muntin) calc(50% - 2px), var(--muntin) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(180deg, transparent calc(33.33% - 2px), var(--muntin) calc(33.33% - 2px), var(--muntin) calc(33.33% + 2px), transparent calc(33.33% + 2px),
+      transparent calc(66.67% - 2px), var(--muntin) calc(66.67% - 2px), var(--muntin) calc(66.67% + 2px), transparent calc(66.67% + 2px)),
+    linear-gradient(135deg, rgba(255,255,255,0.30) 0 14%, transparent 26% 52%, rgba(255,255,255,0.14) 58%, transparent 68%),
+    radial-gradient(ellipse at 50% 42%, var(--glass1), var(--glass2) 78%);
+  box-shadow: inset 0 0 0 2px #2e1a0b, inset 0 0 10px rgba(0,0,0,0.45);
+}
+/* the sill along the bottom, with a little snow on it */
+.door-leaf::after {
+  content: ""; position: absolute; left: 4%; right: 4%; bottom: 4%; height: 9%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffffff 0 30%, #e8eef2 30% 38%, #a06e3c 38%, #5c3a1e);
+  box-shadow: 0 2px 2px rgba(0,0,0,0.45);
+}
+/* warm glow behind the glass on windows you can open */
+.door-scene.openable:not(.opened) .door-leaf::before {
+  box-shadow: inset 0 0 0 2px #2e1a0b, inset 0 0 14px rgba(255, 196, 92, 0.55);
+}
+/* the day number sits on a small plaque over the middle of the glass */
+.door-num {
+  inset: auto; left: 50%; top: 45%; transform: translate(-50%, -50%);
+  z-index: 1; min-width: 58%; padding: 3px 6px 2px; line-height: 1.05;
+  background: linear-gradient(180deg, #3a2412, #22140a);
+  border: 1px solid var(--gold); border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  text-shadow: 0 1px 2px #000;
+}
+.door-num .lock { width: 12px; height: 12px; margin-top: 2px; }
+.door-scene.locked .door-num { opacity: 0.8; }
+/* opened windows keep a wooden frame around the picture */
+.door-back { border: 3px solid #6b4423; box-shadow: inset 0 0 0 1px var(--gold), 0 0 0 1px var(--gold); }
+@media (max-width: 700px) {
+  /* four panes (2 x 2) on phones */
+  .door-leaf::before {
+    left: 10%; right: 10%; top: 7%; bottom: 18%;
+    background:
+      linear-gradient(90deg, transparent calc(50% - 1.5px), var(--muntin) calc(50% - 1.5px), var(--muntin) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+      linear-gradient(180deg, transparent calc(50% - 1.5px), var(--muntin) calc(50% - 1.5px), var(--muntin) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+      linear-gradient(135deg, rgba(255,255,255,0.30) 0 14%, transparent 26% 52%, rgba(255,255,255,0.14) 58%, transparent 68%),
+      radial-gradient(ellipse at 50% 42%, var(--glass1), var(--glass2) 78%);
+  }
+  .door-num { padding: 2px 4px 1px; border-radius: 5px; min-width: 62%; }
+  .door-num .lock { width: 10px; height: 10px; margin-top: 1px; }
+}
+
+  
+/* v3.7: send row = "Send" + the same Adults/Children switch as the page */
+.send-box .send-edition-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: nowrap; margin: 16px 0 2px; }
+.send-box .send-ed-lbl { font-size: .95rem; color: var(--gold-light); }
+.edition-switch--compact .ed-btn { font-size: .86rem; padding: 7px 12px; min-height: 38px; }
+@media (max-width: 420px) {
+  .edition-switch--compact .ed-btn { font-size: .76rem; padding: 7px 9px; min-height: 36px; }
+  .edition-switch--compact { gap: 2px; padding: 3px; }
+}
 
   </style>
 </head>
@@ -745,7 +813,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.6</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.7</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -1285,8 +1353,8 @@ function initialEdition() {
 function editionLabel(ed) {
   return ed === "kids" ? "Children\u2019s Version" : "Adult Version";
 }
-function editionSwitchHtml(idPrefix) {
-  return `<div class="edition-switch" role="group" aria-label="Choose a version of the calendar">
+function editionSwitchHtml(idPrefix, extraClass, label) {
+  return `<div class="edition-switch${extraClass ? " " + extraClass : ""}" role="group" aria-label="${label || "Choose a version of the calendar"}">
     <button type="button" class="ed-btn" id="${idPrefix}-saints" data-edition="saints" aria-pressed="true">\u271D Adults</button>
     <button type="button" class="ed-btn" id="${idPrefix}-kids" data-edition="kids" aria-pressed="false">\uD83E\uDDF8 Children</button>
   </div>`;
@@ -1304,7 +1372,7 @@ function mountEditionUI() {
   if (cov && !cov.firstChild) cov.innerHTML = editionSwitchHtml("ed-cover");
   const wrap = document.querySelector(".wrap");
   if (wrap && !wrap.querySelector(".kid-decor")) wrap.insertAdjacentHTML("afterbegin", kidDecorHtml());
-  document.querySelectorAll(".edition-switch .ed-btn").forEach((b) => {
+  document.querySelectorAll(".edition-switch:not(.send-switch) .ed-btn").forEach((b) => {
     b.addEventListener("click", (e) => {
       e.stopPropagation();
       setEdition(b.dataset.edition, true);
@@ -1316,7 +1384,7 @@ function setEdition(ed, fromUser) {
   state.edition = ed;
   const kids = ed === "kids";
   document.body.classList.toggle("kids", kids);
-  document.querySelectorAll(".edition-switch .ed-btn").forEach((b) => {
+  document.querySelectorAll(".edition-switch:not(.send-switch) .ed-btn").forEach((b) => {
     b.setAttribute("aria-pressed", b.dataset.edition === ed ? "true" : "false");
   });
   const main = document.getElementById("sub-main");
@@ -1998,7 +2066,7 @@ function personalLink(to, from, edition) {
 // Text-message version: one warm paragraph, then the link on its own line.
 function calendarPhrase(edition) {
   return edition === "kids"
-    ? "children\u2019s Advent calendar, with a child-friendly message for each day of the season"
+    ? "children\u2019s Advent calendar, with a child-friendly message for each day"
     : "Advent calendar of the saints, a window for each day of the season";
 }
 // A greeting the sender typed replaces ours completely. The calendar link is
@@ -2071,8 +2139,8 @@ function showSendForm() {
   back.className = "confirm-back";
   back.innerHTML = `<div class="confirm-box send-box" role="dialog" aria-modal="true" aria-labelledby="send-title">
     <div class="confirm-star" aria-hidden="true">\u2726</div>
-    <h2 id="send-title">Send the calendar to a friend</h2>
-    <p>We\u2019ll make a link with a greeting addressed to them.</p>
+    <h2 id="send-title">Send to a friend</h2>
+    <p>A custom greeting addressed to them.</p>
     <form id="send-form" novalidate>
       <label for="send-from">From</label>
       <input type="text" id="send-from" maxlength="80" autocomplete="name">
@@ -2084,20 +2152,19 @@ function showSendForm() {
       <label for="send-phone">Their mobile number, for a text</label>
       <input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off">
       <p class="send-note">Fill in either one, or both.</p>
-      <fieldset class="send-edition">
-        <legend>Sending: <strong id="send-edition-now">${editionLabel(state.edition)}</strong></legend>
-        <label class="send-ed-opt"><input type="radio" name="send-edition" value="saints" ${state.edition === "kids" ? "" : "checked"}> Adult Version</label>
-        <label class="send-ed-opt"><input type="radio" name="send-edition" value="kids" ${state.edition === "kids" ? "checked" : ""}> Children\u2019s Version</label>
-      </fieldset>
+      <div class="send-edition-row">
+        <span class="send-ed-lbl" aria-hidden="true">Send</span>
+        ${editionSwitchHtml("ed-send", "send-switch edition-switch--compact", "Version to send")}
+      </div>
       <label for="send-personal">Your own greeting (optional; leave blank to use ours)</label>
       <textarea id="send-personal" maxlength="600" rows="6"></textarea>
       <p class="send-note">Anything you type here replaces our greeting. The calendar link is added at the end for you.</p>
+      <div class="send-suggest-row"><button type="button" class="send-suggest" id="send-suggest">\u2726 Suggest a greeting</button></div>
       <p class="send-err" id="send-err" role="alert"></p>
       <div class="confirm-actions">
         <button type="button" class="confirm-keep" id="send-cancel">Close</button>
         <button type="submit" class="confirm-clear">Create their greeting</button>
       </div>
-      <div class="send-suggest-row"><button type="button" class="send-suggest" id="send-suggest">\u2726 Suggest a greeting</button></div>
     </form>
     <div class="send-result" id="send-result" hidden>
       <label for="send-msg" id="send-msg-label" class="send-head">Their greeting</label>
@@ -2138,10 +2205,14 @@ function showSendForm() {
     box.focus();
     box.setSelectionRange(box.value.length, box.value.length);
   });
-  const sendEdition = () => {
-    const r = back.querySelector('input[name="send-edition"]:checked');
-    return r && r.value === "kids" ? "kids" : "saints";
-  };
+  // The send row reuses the page's Adults/Children switch, but only picks the
+  // version being sent; the page itself stays on its own edition.
+  let sendEd = state.edition === "kids" ? "kids" : "saints";
+  const sendEdition = () => sendEd;
+  const paintSendSwitch = () => back.querySelectorAll(".send-switch .ed-btn").forEach((b) => {
+    b.setAttribute("aria-pressed", b.dataset.edition === sendEd ? "true" : "false");
+  });
+  paintSendSwitch();
   // Our default greeting shows as faint placeholder text (never pre-filled),
   // so a blank box really means "use ours".
   const showDefault = () => {
@@ -2149,8 +2220,9 @@ function showSendForm() {
     const pFrom = cleanName($("send-from").value) || defaultFrom;
     $("send-personal").placeholder = greetingText(pTo, pFrom, "[calendar link]", "", sendEdition());
   };
-  back.querySelectorAll('input[name="send-edition"]').forEach((r) => r.addEventListener("change", () => {
-    $("send-edition-now").textContent = editionLabel(sendEdition());
+  back.querySelectorAll(".send-switch .ed-btn").forEach((b) => b.addEventListener("click", () => {
+    sendEd = b.dataset.edition === "kids" ? "kids" : "saints";
+    paintSendSwitch();
     showDefault();
   }));
   $("send-to").addEventListener("input", showDefault);
@@ -2281,7 +2353,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.6";
+const APP_VERSION = "v3.7";
 
 function init() {
   const ver = document.getElementById("app-version");
