@@ -1634,7 +1634,7 @@ function contactKind(c) {
   const v = String(c || "").trim();
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "email";
   const digits = v.replace(/[^\d]/g, "");
-  if (/^[+\d][\d\s().-]*$/.test(v) && digits.length >= 7 && digits.length <= 15) return "phone";
+  if (/^\+?[\d\s().-]+$/.test(v) && digits.length >= 7 && digits.length <= 15) return "phone";
   return "";
 }
 function personalLink(to, from) {
