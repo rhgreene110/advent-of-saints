@@ -502,6 +502,12 @@ footer button, footer .linkish {
   width: 100%; min-height: 96px; font: inherit; font-size: .92rem; padding: 9px 11px; border-radius: 8px;
   border: 1px solid var(--gold-dim); background: rgba(0,0,0,.25); color: var(--cream); resize: vertical;
 }
+.send-box textarea#send-personal {
+  width: 100%; min-height: 70px; font: inherit; font-size: 1rem; padding: 9px 11px; border-radius: 8px;
+  border: 1px solid var(--gold-dim); background: rgba(0,0,0,.25); color: var(--cream); resize: vertical;
+}
+.send-box textarea#send-personal::placeholder { color: var(--cream-dim); opacity: .5; font-style: italic; }
+.send-box textarea#send-personal:focus { outline: 2px solid var(--gold-light); outline-offset: 1px; }
 .send-err { color: #F2B8B8; font-size: .88rem; margin: 8px 0 0; min-height: 1em; }
 .admin-log { max-width: 760px; margin: 30px auto; padding: 18px; border: 1px solid var(--gold-dim); border-radius: 12px; background: rgba(0,0,0,.3); text-align: left; position: relative; z-index: 5; }
 .admin-log h2 { margin: 0 0 8px; color: var(--gold-light); font-weight: normal; }
@@ -1655,8 +1661,9 @@ function personalLink(to, from) {
   if (from) q.set("from", from);
   return location.origin + location.pathname + "?" + q.toString();
 }
-function greetingText(to, from, link) {
-  return "Merry Christmas, " + to + "! Here\u2019s a digital Advent calendar of the saints, a window for each day of the season. With love from " + from + ": " + link;
+function greetingText(to, from, link, note) {
+  const personal = note ? note + (/[.!?\u2026"\u201d)]$/.test(note) ? "" : ".") + " " : "";
+  return "Merry Christmas, " + to + "! " + personal + "Here\u2019s a digital Advent calendar of the saints, a window for each day of the season. With love from " + from + ": " + link;
 }
 function readSendLog() {
   try { return JSON.parse(localStorage.getItem(SEND_LOG_KEY) || "[]"); } catch (e) { return []; }
@@ -1693,6 +1700,8 @@ function showSendForm() {
       <label for="send-phone">Their mobile number, for a text</label>
       <input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off">
       <p class="send-note">Fill in either one, or both.</p>
+      <label for="send-personal">A personal note (optional)</label>
+      <textarea id="send-personal" maxlength="300" rows="3" placeholder="Thinking of you this Christmas\u2026"></textarea>
       <p class="send-err" id="send-err" role="alert"></p>
       <div class="confirm-actions">
         <button type="button" class="confirm-keep" id="send-cancel">Close</button>
@@ -1759,7 +1768,8 @@ function showSendForm() {
     const contact = [email, phone].filter(Boolean).join(" / ");
     const kind = email && phone ? "both" : (email ? "email" : "phone");
     const link = personalLink(to, from);
-    const msg = greetingText(to, from, link);
+    const note = String($("send-personal").value || "").replace(/[\u0000-\u0008\u000b-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
+    const msg = greetingText(to, from, link, note);
     $("send-msg").value = msg;
     if (email) {
       $("send-mail").hidden = false;
@@ -1781,7 +1791,7 @@ function showSendForm() {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(done, () => { $("send-msg").select(); });
       else { $("send-msg").select(); try { document.execCommand("copy"); done(); } catch (x) {} }
     };
-    logSend({ time: new Date().toISOString(), from, to, email, phone, contact, kind, link, referrer: cleanName(params.get("from")) });
+    logSend({ time: new Date().toISOString(), from, to, note, email, phone, contact, kind, link, referrer: cleanName(params.get("from")) });
     $("send-form").hidden = true;
     $("send-result").hidden = false;
     go.focus();
