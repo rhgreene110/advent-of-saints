@@ -478,6 +478,35 @@ footer button, footer .linkish {
 }
 
 
+
+/* Send to a friend */
+.cover-send, .send-link {
+  font: inherit; cursor: pointer; background: transparent; color: var(--gold-light);
+  border: 1px solid var(--gold-dim); border-radius: 999px; padding: 9px 22px; font-size: .98rem; margin-top: 12px;
+}
+.cover-send:hover, .cover-send:focus-visible, .send-link:hover, .send-link:focus-visible { border-color: var(--gold-light); outline: none; }
+.cover-to { margin: 0 0 6px; font-family: Georgia, serif; font-style: italic; color: var(--cream); font-size: clamp(1.05rem, 3.6vw, 1.3rem); }
+.send-box { text-align: left; max-width: 440px; }
+.send-box h2, .send-box .confirm-star, .send-box > p { text-align: center; }
+.send-box label { display: block; font-size: .9rem; color: var(--gold-light); margin: 10px 0 4px; }
+.send-box input[type=text] {
+  width: 100%; font: inherit; font-size: 1rem; padding: 9px 11px; border-radius: 8px;
+  border: 1px solid var(--gold-dim); background: rgba(0,0,0,.25); color: var(--cream);
+}
+.send-box input[type=text]:focus { outline: 2px solid var(--gold-light); outline-offset: 1px; }
+.send-box .send-note { font-size: .8rem; opacity: .75; margin: 6px 0 0; text-align: left; }
+.send-box .confirm-actions { margin-top: 16px; }
+.send-result { margin-top: 14px; }
+.send-result textarea {
+  width: 100%; min-height: 96px; font: inherit; font-size: .92rem; padding: 9px 11px; border-radius: 8px;
+  border: 1px solid var(--gold-dim); background: rgba(0,0,0,.25); color: var(--cream); resize: vertical;
+}
+.send-err { color: #F2B8B8; font-size: .88rem; margin: 8px 0 0; min-height: 1em; }
+.admin-log { max-width: 760px; margin: 30px auto; padding: 18px; border: 1px solid var(--gold-dim); border-radius: 12px; background: rgba(0,0,0,.3); text-align: left; position: relative; z-index: 5; }
+.admin-log h2 { margin: 0 0 8px; color: var(--gold-light); font-weight: normal; }
+.admin-log table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.admin-log th, .admin-log td { border-bottom: 1px solid rgba(212,175,55,.25); padding: 6px 4px; text-align: left; vertical-align: top; }
+
 /* Christmas-card cover shown before the calendar */
 .cover {
   position: fixed; inset: 0; z-index: 65; /* above the calendar, toast and dialogs */
@@ -595,11 +624,13 @@ body.cover-open { overflow: hidden; }
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
+      <p class="cover-to" id="cover-to" hidden></p>
       <h2 id="cover-title">Merry Christmas</h2>
       <div class="cover-rule" aria-hidden="true"></div>
       <p class="cover-line">Here’s your digital Advent calendar.</p>
-      <p class="cover-sign">from Richard and Karen Greene</p>
+      <p class="cover-sign" id="cover-sign">from Richard and Karen Greene</p>
       <button type="button" class="cover-enter" id="cover-enter">Open the calendar ✦</button>
+      <br><button type="button" class="cover-send" id="cover-send">✉ Send to a friend</button>
       <p class="cover-hint">Tap anywhere to begin</p>
     </div>
   </div>
@@ -622,6 +653,7 @@ body.cover-open { overflow: hidden; }
         <label for="preview-date">Simulate a date</label>
         <input type="date" id="preview-date" aria-label="Simulate a date">
       </p>
+      <p><button type="button" id="send-friend" class="send-link">✉ Send to a friend</button></p>
       <p><button type="button" id="reset" class="linkish">Reset opened windows</button></p>
       <p class="credits">The Christmas picture is <cite>Adoration of the Shepherds</cite> (1622) by Gerard van Honthorst, public domain, via Wikimedia Commons. Every other window shows a public-domain or openly licensed artwork of its saint from Wikimedia Commons; each credit appears when you reveal the saint. Made by Grok Bot on November 29, 2026.</p>
     </footer>
@@ -1589,10 +1621,170 @@ function startSnow() {
   requestAnimationFrame(tick);
 }
 
+// ---- Send to a friend ----
+// Optional shared log: paste a Google Apps Script web-app URL here to collect every send in one place.
+const SEND_LOG_ENDPOINT = "";
+const DEFAULT_SENDER = "Richard and Karen Greene";
+const SEND_LOG_KEY = "aos-send-log";
+
+function cleanName(s) {
+  return String(s || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
+}
+function contactKind(c) {
+  const v = String(c || "").trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "email";
+  const digits = v.replace(/[^\d]/g, "");
+  if (/^[+\d][\d\s().-]*$/.test(v) && digits.length >= 7 && digits.length <= 15) return "phone";
+  return "";
+}
+function personalLink(to, from) {
+  const q = new URLSearchParams();
+  if (to) q.set("to", to);
+  if (from) q.set("from", from);
+  return location.origin + location.pathname + "?" + q.toString();
+}
+function greetingText(to, from, link) {
+  return "Merry Christmas, " + to + "! Here\u2019s a digital Advent calendar of the saints, a window for each day of the season. With love from " + from + ": " + link;
+}
+function readSendLog() {
+  try { return JSON.parse(localStorage.getItem(SEND_LOG_KEY) || "[]"); } catch (e) { return []; }
+}
+function logSend(entry) {
+  const log = readSendLog();
+  log.push(entry);
+  try { localStorage.setItem(SEND_LOG_KEY, JSON.stringify(log.slice(-500))); } catch (e) {}
+  if (SEND_LOG_ENDPOINT) {
+    try {
+      fetch(SEND_LOG_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(entry) });
+    } catch (e) {}
+  }
+}
+
+function showSendForm() {
+  const opener = document.activeElement;
+  const params = new URLSearchParams(location.search);
+  const viewer = cleanName(params.get("to"));
+  const back = document.createElement("div");
+  back.className = "confirm-back";
+  back.innerHTML = `<div class="confirm-box send-box" role="dialog" aria-modal="true" aria-labelledby="send-title">
+    <div class="confirm-star" aria-hidden="true">\u2726</div>
+    <h2 id="send-title">Send the calendar to a friend</h2>
+    <p>We\u2019ll make a link with a greeting addressed to them.</p>
+    <form id="send-form" novalidate>
+      <label for="send-from">From</label>
+      <input type="text" id="send-from" maxlength="80" autocomplete="name">
+      <label for="send-to">To</label>
+      <input type="text" id="send-to" maxlength="80" placeholder="e.g. John and Sally Smith">
+      <label for="send-contact">Their email or mobile number</label>
+      <input type="text" id="send-contact" maxlength="120" placeholder="name@example.com or 555-123-4567" autocomplete="off">
+      <p class="send-err" id="send-err" role="alert"></p>
+      <div class="confirm-actions">
+        <button type="button" class="confirm-keep" id="send-cancel">Close</button>
+        <button type="submit" class="confirm-clear">Create their greeting</button>
+      </div>
+    </form>
+    <div class="send-result" id="send-result" hidden>
+      <label for="send-msg">Their greeting</label>
+      <textarea id="send-msg" readonly></textarea>
+      <div class="confirm-actions">
+        <button type="button" class="confirm-keep" id="send-copy">Copy</button>
+        <a class="confirm-clear" id="send-go" style="text-decoration:none;display:inline-block;padding:10px 18px;border-radius:999px" href="#">Send</a>
+        <button type="button" class="confirm-keep" id="send-share" hidden>Share\u2026</button>
+      </div>
+      <p class="send-note">This opens your own email or messages app with the greeting filled in. Nothing is sent until you press send there.</p>
+    </div>
+  </div>`;
+  document.body.appendChild(back);
+  requestAnimationFrame(() => back.classList.add("show"));
+  const $ = (id) => back.querySelector("#" + id);
+  // A friend who received the calendar sends it on under their own name.
+  $("send-from").value = viewer || cleanName(params.get("from")) || DEFAULT_SENDER;
+  if (viewer) $("send-from").value = viewer;
+  $("send-to").focus();
+  const close = () => {
+    document.removeEventListener("keydown", onKey, true);
+    back.classList.remove("show");
+    setTimeout(() => back.remove(), 200);
+    if (opener && opener.focus) opener.focus();
+  };
+  function onKey(e) {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+    e.stopPropagation();
+  }
+  document.addEventListener("keydown", onKey, true);
+  back.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === back) close(); });
+  $("send-cancel").addEventListener("click", close);
+  $("send-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const from = cleanName($("send-from").value);
+    const to = cleanName($("send-to").value);
+    const contact = String($("send-contact").value || "").trim().slice(0, 120);
+    const kind = contactKind(contact);
+    const err = $("send-err");
+    if (!from) { err.textContent = "Please add who it\u2019s from."; $("send-from").focus(); return; }
+    if (!to) { err.textContent = "Please add who it\u2019s for."; $("send-to").focus(); return; }
+    if (!kind) { err.textContent = "Please enter a valid email address or mobile number."; $("send-contact").focus(); return; }
+    err.textContent = "";
+    const link = personalLink(to, from);
+    const msg = greetingText(to, from, link);
+    $("send-msg").value = msg;
+    const go = $("send-go");
+    if (kind === "email") {
+      go.textContent = "Open email";
+      go.href = "mailto:" + encodeURIComponent(contact) + "?subject=" + encodeURIComponent("Merry Christmas, " + to + "!") + "&body=" + encodeURIComponent(msg);
+    } else {
+      go.textContent = "Open text message";
+      const num = contact.replace(/[^\d+]/g, "");
+      const sep = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?";
+      go.href = "sms:" + num + sep + "body=" + encodeURIComponent(msg);
+    }
+    if (navigator.share) {
+      $("send-share").hidden = false;
+      $("send-share").onclick = () => navigator.share({ title: "Merry Christmas, " + to + "!", text: msg }).catch(() => {});
+    }
+    $("send-copy").onclick = () => {
+      const done = () => { $("send-copy").textContent = "Copied!"; setTimeout(() => { $("send-copy").textContent = "Copy"; }, 1600); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(done, () => { $("send-msg").select(); });
+      else { $("send-msg").select(); try { document.execCommand("copy"); done(); } catch (x) {} }
+    };
+    logSend({ time: new Date().toISOString(), from, to, contact, kind, link, referrer: cleanName(params.get("from")) });
+    $("send-form").hidden = true;
+    $("send-result").hidden = false;
+    go.focus();
+  });
+}
+
+function showAdminLog() {
+  const log = readSendLog().slice().reverse();
+  const box = document.createElement("section");
+  box.className = "admin-log";
+  box.id = "admin-log";
+  const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  box.innerHTML = `<h2>Send log (${log.length})</h2>
+    <p style="font-size:.85rem;opacity:.8">${SEND_LOG_ENDPOINT ? "Every send is also recorded in the shared log." : "Shows sends made from this browser only. Connect a shared log to collect sends from everyone."}</p>
+    <table><thead><tr><th>When</th><th>From</th><th>To</th><th>Contact</th></tr></thead><tbody>
+    ${log.map((r) => `<tr><td>${esc(new Date(r.time).toLocaleString())}</td><td>${esc(r.from)}</td><td>${esc(r.to)}</td><td>${esc(r.contact)}</td></tr>`).join("") || '<tr><td colspan="4">No sends yet.</td></tr>'}
+    </tbody></table>`;
+  const wrap = document.querySelector(".wrap") || document.body;
+  wrap.appendChild(box);
+}
+
 function showCover() {
   const cover = document.getElementById("cover");
   if (!cover) return;
   const q = new URLSearchParams(location.search);
+  const toName = cleanName(q.get("to"));
+  const fromName = cleanName(q.get("from"));
+  if (toName) {
+    const t = document.getElementById("cover-to");
+    if (t) { t.textContent = "For " + toName; t.hidden = false; }
+  }
+  if (fromName) {
+    const sg = document.getElementById("cover-sign");
+    if (sg) sg.textContent = "from " + fromName;
+  }
+  const sendBtn = document.getElementById("cover-send");
+  if (sendBtn) sendBtn.addEventListener("click", (e) => { e.stopPropagation(); showSendForm(); });
   if (q.get("cover") === "0") { cover.remove(); return; }
   document.body.classList.add("cover-open");
   const btn = document.getElementById("cover-enter");
@@ -1608,6 +1800,8 @@ function showCover() {
     setTimeout(() => cover.remove(), reduce ? 0 : 700);
   };
   function onKey(e) {
+    if (document.querySelector(".send-box")) return;
+    if (e.target && e.target.id === "cover-send") return;
     if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); enter(); }
   }
   document.addEventListener("keydown", onKey, true);
@@ -1634,6 +1828,9 @@ function init() {
   scheduleMidnight();
   startSnow();
   showCover();
+  const sf = document.getElementById("send-friend");
+  if (sf) sf.addEventListener("click", showSendForm);
+  if (new URLSearchParams(location.search).get("admin") === "greene-log") showAdminLog();
 }
 
 if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
