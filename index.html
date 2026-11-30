@@ -745,7 +745,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.3</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.4</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -2002,6 +2002,15 @@ function calendarPhrase(edition) {
     ? "children\u2019s Advent calendar, with a kid-friendly window for each day of the season"
     : "Advent calendar of the saints, a window for each day of the season";
 }
+// A greeting the sender typed replaces ours completely. The calendar link is
+// added at the end on its own line unless they already pasted that exact link.
+function cleanGreeting(raw) {
+  return String(raw || "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f]/g, "")
+    .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, 600);
+}
+function withLink(text, link) {
+  return text.indexOf(link) !== -1 ? text : text + "\n\n" + link;
+}
 function smsText(to, from, link, note, edition) {
   const personal = note ? " " + note + (/[.!?\u2026"\u201d)]$/.test(note) ? "" : ".") : "";
   return "Merry Christmas, " + to + "!" + personal +
@@ -2030,7 +2039,7 @@ function logSend(entry) {
   try { localStorage.setItem(SEND_LOG_KEY, JSON.stringify(log.slice(-500))); } catch (e) {}
   if (SEND_LOG_ENDPOINT) {
     try {
-      fetch(SEND_LOG_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(entry) });
+      fetch(SEND_LOG_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(entry) }).catch(() => {});
     } catch (e) {}
   }
 }
@@ -2051,7 +2060,7 @@ function logWindowClick(day, s) {
     };
     const body = JSON.stringify(entry);
     if (navigator.sendBeacon && navigator.sendBeacon(SEND_LOG_ENDPOINT, new Blob([body], { type: "text/plain" }))) return;
-    fetch(SEND_LOG_ENDPOINT, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body });
+    fetch(SEND_LOG_ENDPOINT, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body }).catch(() => {});
   } catch (e) {}
 }
 
@@ -2081,8 +2090,9 @@ function showSendForm() {
         <label class="send-ed-opt"><input type="radio" name="send-edition" value="saints" ${state.edition === "kids" ? "" : "checked"}> Adult Version</label>
         <label class="send-ed-opt"><input type="radio" name="send-edition" value="kids" ${state.edition === "kids" ? "checked" : ""}> Children\u2019s Version</label>
       </fieldset>
-      <label for="send-personal">A personal note (optional)</label>
-      <textarea id="send-personal" maxlength="300" rows="3" placeholder="Thinking of you this Christmas\u2026"></textarea>
+      <label for="send-personal">Your own greeting (optional; leave blank to use ours)</label>
+      <textarea id="send-personal" maxlength="600" rows="6"></textarea>
+      <p class="send-note">Anything you type here replaces our greeting. The calendar link is added at the end for you.</p>
       <p class="send-err" id="send-err" role="alert"></p>
       <div class="confirm-actions">
         <button type="button" class="confirm-keep" id="send-cancel">Close</button>
@@ -2111,7 +2121,7 @@ function showSendForm() {
   $("send-from").value = "";
   $("send-from").placeholder = defaultFrom;
   $("send-from").focus();
-  // "Suggest a greeting" fills the note box; each tap offers the next one.
+  // "Suggest a greeting" fills the greeting box with a full greeting; each tap offers the next one.
   const SUGGESTIONS = [
     "Wishing you and your family a blessed and joyful Christmas season.",
     "May the peace and light of Christmas fill your home this Advent.",
@@ -2122,7 +2132,9 @@ function showSendForm() {
   let suggestAt = 0;
   $("send-suggest").addEventListener("click", () => {
     const box = $("send-personal");
-    box.value = SUGGESTIONS[suggestAt % SUGGESTIONS.length];
+    const sTo = cleanName($("send-to").value) || "friend";
+    const sFrom = cleanName($("send-from").value) || defaultFrom;
+    box.value = "Merry Christmas, " + sTo + "!\n\n" + SUGGESTIONS[suggestAt % SUGGESTIONS.length] + "\n\nWith love,\n" + sFrom;
     suggestAt++;
     box.focus();
     box.setSelectionRange(box.value.length, box.value.length);
@@ -2131,9 +2143,20 @@ function showSendForm() {
     const r = back.querySelector('input[name="send-edition"]:checked');
     return r && r.value === "kids" ? "kids" : "saints";
   };
+  // Our default greeting shows as faint placeholder text (never pre-filled),
+  // so a blank box really means "use ours".
+  const showDefault = () => {
+    const pTo = cleanName($("send-to").value) || "[their name]";
+    const pFrom = cleanName($("send-from").value) || defaultFrom;
+    $("send-personal").placeholder = greetingText(pTo, pFrom, "[calendar link]", "", sendEdition());
+  };
   back.querySelectorAll('input[name="send-edition"]').forEach((r) => r.addEventListener("change", () => {
     $("send-edition-now").textContent = editionLabel(sendEdition());
+    showDefault();
   }));
+  $("send-to").addEventListener("input", showDefault);
+  $("send-from").addEventListener("input", showDefault);
+  showDefault();
   const phoneInput = $("send-phone");
   phoneInput.addEventListener("input", (e) => {
     const before = phoneInput.value;
@@ -2174,8 +2197,9 @@ function showSendForm() {
     const kind = email && phone ? "both" : (email ? "email" : "phone");
     const edition = sendEdition();
     const link = personalLink(to, from, edition);
-    const note = String($("send-personal").value || "").replace(/[\u0000-\u0008\u000b-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
-    const msg = greetingText(to, from, link, note, edition);
+    const custom = cleanGreeting($("send-personal").value);
+    const msg = custom ? withLink(custom, link) : greetingText(to, from, link, "", edition);
+    const sms = custom ? withLink(custom, link) : smsText(to, from, link, "", edition);
     $("send-msg-label").textContent = from + " sending to " + to + " (" + editionLabel(edition) + ")";
     $("send-msg").value = msg;
     if (email) {
@@ -2186,7 +2210,7 @@ function showSendForm() {
       $("send-sms").hidden = false;
       const num = phone.replace(/[^\d+]/g, "");
       const sep = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?";
-      $("send-sms").href = "sms:" + num + sep + "body=" + encodeURIComponent(smsText(to, from, link, note, edition));
+      $("send-sms").href = "sms:" + num + sep + "body=" + encodeURIComponent(sms);
     }
     const go = email ? $("send-mail") : $("send-sms");
     if (navigator.share) {
@@ -2198,7 +2222,7 @@ function showSendForm() {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(done, () => { $("send-msg").select(); });
       else { $("send-msg").select(); try { document.execCommand("copy"); done(); } catch (x) {} }
     };
-    logSend({ time: new Date().toISOString(), from, to, note, email, phone, contact, kind, link, greeting: msg, referrer: cleanName(params.get("from")), edition });
+    logSend({ time: new Date().toISOString(), from, to, note: custom, custom: !!custom, email, phone, contact, kind, link, greeting: email ? msg : sms, sms: phone ? sms : "", referrer: cleanName(params.get("from")), edition });
     $("send-form").hidden = true;
     $("send-result").hidden = false;
     go.focus();
@@ -2261,7 +2285,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.3";
+const APP_VERSION = "v3.4";
 
 function init() {
   const ver = document.getElementById("app-version");
