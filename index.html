@@ -1663,7 +1663,7 @@ function personalLink(to, from) {
 }
 function greetingText(to, from, link, note) {
   const lines = ["Merry Christmas, " + to + "!"];
-  if (note) lines.push("", note);
+  if (note) lines.push("", note + (/[.!?\u2026"\u201d)]$/.test(note) ? "" : "."));
   lines.push(
     "",
     "Here\u2019s your digital Advent calendar of the saints, a window for each day of the season:",
