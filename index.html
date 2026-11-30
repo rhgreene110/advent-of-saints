@@ -124,6 +124,17 @@ h1 {
   position: relative;
 }
 .door-scene.today-door { filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.65)); }
+/* Hover: tiles lift and grow slightly (mouse/trackpad only) */
+@media (hover: hover) and (pointer: fine) {
+  .door-scene { transition: transform 0.22s ease; }
+  .door-scene:hover { transform: translateY(-4px) scale(1.05); z-index: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .door-scene:hover { transform: none; } }
+/* Closing a window: picture dissolves back into its tile */
+.dissolve-ghost {
+  position: fixed; z-index: 11; margin: 0; pointer-events: none;
+  transform-origin: center center; object-fit: cover; display: block;
+}
 .door-btn {
   appearance: none; border: 0; padding: 0;
   width: 100%; height: 100%;
@@ -1006,6 +1017,32 @@ function openModal(day, doorBtn) {
 
 function closeModal() {
   const overlay = document.getElementById("overlay");
+  // Dissolve the saint's picture back into its calendar tile.
+  const pic = overlay.querySelector(".pic-btn img, .pic-btn svg");
+  const door = state.lastDoor;
+  const reduceMo = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (pic && door && door.isConnected && !reduceMo && pic.animate) {
+    const from = pic.getBoundingClientRect();
+    const to = door.getBoundingClientRect();
+    if (from.width > 0 && to.width > 0) {
+      const ghost = pic.cloneNode(true);
+      ghost.classList.add("dissolve-ghost");
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.removeAttribute("id");
+      Object.assign(ghost.style, { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px" });
+      document.body.appendChild(ghost);
+      const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+      const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+      const sc = Math.max(0.08, Math.min(to.width / from.width, to.height / from.height));
+      const anim = ghost.animate([
+        { transform: "translate(0px, 0px) scale(1)", opacity: 1, filter: "blur(0px)" },
+        { transform: "translate(" + dx * 0.55 + "px, " + dy * 0.55 + "px) scale(" + (1 + sc) / 2 + ")", opacity: 0.75, filter: "blur(1px)", offset: 0.5 },
+        { transform: "translate(" + dx + "px, " + dy + "px) scale(" + sc + ")", opacity: 0, filter: "blur(6px)" },
+      ], { duration: 650, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
+      anim.onfinish = anim.oncancel = () => ghost.remove();
+      setTimeout(() => ghost.remove(), 1200);
+    }
+  }
   overlay.classList.remove("open");
   overlay.setAttribute("aria-hidden", "true");
   overlay.innerHTML = "";
