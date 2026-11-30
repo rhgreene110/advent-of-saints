@@ -499,7 +499,7 @@ footer button, footer .linkish {
 .send-box .confirm-actions { margin-top: 16px; }
 .send-result { margin-top: 14px; }
 .send-result textarea {
-  width: 100%; min-height: 96px; font: inherit; font-size: .92rem; padding: 9px 11px; border-radius: 8px;
+  width: 100%; min-height: 190px; line-height: 1.45; font: inherit; font-size: .92rem; padding: 9px 11px; border-radius: 8px;
   border: 1px solid var(--gold-dim); background: rgba(0,0,0,.25); color: var(--cream); resize: vertical;
 }
 .send-box textarea#send-personal {
@@ -1662,8 +1662,17 @@ function personalLink(to, from) {
   return location.origin + location.pathname + "?" + q.toString();
 }
 function greetingText(to, from, link, note) {
-  const personal = note ? note + (/[.!?\u2026"\u201d)]$/.test(note) ? "" : ".") + " " : "";
-  return "Merry Christmas, " + to + "! " + personal + "Here\u2019s a digital Advent calendar of the saints, a window for each day of the season. With love from " + from + ": " + link;
+  const lines = ["Merry Christmas, " + to + "!"];
+  if (note) lines.push("", note);
+  lines.push(
+    "",
+    "Here\u2019s your digital Advent calendar of the saints, a window for each day of the season:",
+    link,
+    "",
+    "With love,",
+    from
+  );
+  return lines.join("\n");
 }
 function readSendLog() {
   try { return JSON.parse(localStorage.getItem(SEND_LOG_KEY) || "[]"); } catch (e) { return []; }
