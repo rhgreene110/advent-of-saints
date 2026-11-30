@@ -993,7 +993,7 @@ function openModal(day, doorBtn) {
   const s = saintFor(day, state.today);
   if (!s) return;
   state.modalDay = day;
-  state.revealed = false;
+  state.revealed = true; // show picture and saint's details together, no extra tap
   state.lastDoor = doorBtn;
   const overlay = document.getElementById("overlay");
   overlay.classList.add("open");
@@ -1185,7 +1185,7 @@ function bindChrome() {
   document.addEventListener("click", (e) => {
     if (e.target.id === "close-x") closeModal();
     if (e.target.closest && e.target.closest("#pic-btn")) {
-      state.revealed = !state.revealed;
+      state.revealed = true;
       paintModal();
       const btn = document.getElementById("pic-btn");
       if (btn) btn.focus();
