@@ -584,6 +584,111 @@ body.cover-open { overflow: hidden; }
   }
 }
 
+  
+/* ---- v3.0: phone layout fixes ---- */
+.grid, .cal-weekdays { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.door-scene, .grid .cal-pad { min-width: 0; }
+.wrap { padding-bottom: 84px; }
+footer { position: relative; z-index: 2; }
+.send-link { background: rgba(10, 42, 32, 0.88); position: relative; z-index: 2; }
+.owner-sheet a {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 42px;
+  padding: 8px 20px; border: 1px solid var(--gold-dim); border-radius: 999px;
+  background: rgba(10, 42, 32, 0.88); color: var(--gold-light); text-decoration: none; font-size: .92rem;
+}
+.owner-sheet a:hover, .owner-sheet a:focus-visible { border-color: var(--gold-light); outline: none; }
+@media (max-width: 400px) { .owner-sheet a { font-size: .8rem; padding: 8px 12px; } }
+.app-version { font-size: .8rem; opacity: .7; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+
+/* ---- v3.0: version selector (Catholic Saints / Children's Version) ---- */
+.edition-top { margin: 12px 0 2px; }
+.edition-cover { margin: -8px 0 24px; }
+.edition-switch {
+  display: inline-flex; gap: 4px; padding: 4px; max-width: 100%;
+  border: 1px solid var(--gold-dim); border-radius: 999px; background: rgba(0, 0, 0, 0.28);
+}
+.ed-btn {
+  font: inherit; font-size: .92rem; white-space: nowrap; cursor: pointer;
+  min-height: 40px; padding: 8px 16px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--gold-light); transition: background .2s ease, color .2s ease;
+}
+.ed-btn:hover { background: rgba(212, 175, 55, 0.14); }
+.ed-btn:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.ed-btn[aria-pressed="true"] {
+  background: linear-gradient(180deg, var(--gold-light), var(--gold)); color: var(--evergreen-deep);
+  box-shadow: 0 2px 8px rgba(0,0,0,.35);
+}
+.ed-btn[data-edition="kids"][aria-pressed="true"] { background: linear-gradient(180deg, #FFE066, #FFB347); color: #3A2100; }
+@media (max-width: 420px) {
+  .ed-btn { font-size: .8rem; padding: 8px 10px; }
+  .edition-switch { gap: 2px; padding: 3px; }
+}
+
+/* ---- v3.0: Children's Version look ---- */
+.kid-decor { display: none; }
+body.kids .kid-decor {
+  display: block; position: absolute; z-index: 0; pointer-events: none; width: 58px;
+  animation: kidBob 3.6s ease-in-out infinite; filter: drop-shadow(0 3px 4px rgba(0,0,0,.45));
+}
+.kid-decor svg { width: 100%; height: auto; display: block; }
+.kd-hdr-l { top: 8px; left: 4px; }
+.kd-hdr-r { top: 8px; right: 4px; animation-delay: -1.2s !important; }
+.kd-grid-l { top: 360px; left: -96px; width: 76px !important; animation-delay: -.6s !important; }
+.kd-grid-r { top: 520px; right: -96px; width: 76px !important; animation-delay: -2s !important; }
+.kd-ftr-l { bottom: 26px; left: 4px; animation-delay: -1.8s !important; }
+.kd-ftr-r { bottom: 26px; right: 4px; animation-delay: -.3s !important; }
+body.kids .kd-grid-l, body.kids .kd-grid-r { display: none; }
+@media (min-width: 1100px) { body.kids .kd-grid-l, body.kids .kd-grid-r { display: block; } }
+@media (max-width: 520px) {
+  body.kids .kid-decor { width: 36px; }
+  .kd-hdr-l, .kd-hdr-r { top: 2px; }
+  .kd-ftr-l, .kd-ftr-r { bottom: 30px; }
+}
+body.kids header { position: relative; z-index: 1; }
+@keyframes kidBob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-6px) rotate(4deg); }
+}
+.kid-modal {
+  border: 3px solid #FFD23F; border-radius: 22px;
+  box-shadow: 0 0 0 3px #E94F64, 0 0 28px rgba(255, 210, 63, 0.45), 0 16px 48px var(--shadow);
+  background: linear-gradient(180deg, #23775A, #1B6249 45%, #134836);
+}
+.kid-modal .pic-btn { border: 3px solid #FFD23F; border-radius: 16px; overflow: hidden; }
+.kid-details { font-family: "Arial Rounded MT Bold", "Nunito", "Varela Round", "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+.kid-badge {
+  display: inline-block; margin: 0 0 6px; padding: 4px 14px; border-radius: 999px;
+  background: #FFD23F; color: #3A2100; font-weight: 700; font-size: .92rem;
+}
+.kid-emoji { font-size: 1.15rem; }
+.kid-details h2 { color: #FFE58A; font-family: inherit; }
+.kid-card {
+  display: flex; align-items: center; gap: 12px; margin: 12px 0 0; padding: 12px 14px;
+  background: #FFF8E7; color: #2B2A33; border-radius: 18px; border: 3px solid #7FD1AE; text-align: left;
+}
+.kid-char { flex: none; width: 78px; }
+.kid-char-svg { width: 100%; height: auto; display: block; animation: kidBob 3.2s ease-in-out infinite; }
+.kid-text { margin: 0; font-size: 1.06rem; line-height: 1.5; }
+.kid-try {
+  margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; text-align: left;
+  border: 2px solid #FFD23F; background: rgba(255, 210, 63, 0.16); color: #FFF3C4; font-size: 1rem; line-height: 1.45;
+}
+.kid-try strong { color: #FFE066; }
+@media (max-width: 420px) {
+  .kid-char { width: 60px; }
+  .kid-text { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.kids .kid-decor, .kid-char-svg { animation: none !important; }
+}
+
+/* Send form: which version is being sent */
+.send-box fieldset.send-edition { border: 1px solid var(--gold-dim); border-radius: 10px; padding: 6px 12px 10px; margin: 14px 0 0; }
+.send-box fieldset.send-edition legend { padding: 0 6px; font-size: .9rem; color: var(--gold-light); }
+.send-box fieldset.send-edition legend strong { color: var(--cream); }
+.send-box label.send-ed-opt { display: inline-flex; align-items: center; gap: 6px; margin: 6px 16px 0 0; font-size: .95rem; color: var(--cream); cursor: pointer; min-height: 32px; }
+.send-box label.send-ed-opt input { accent-color: var(--gold); width: 18px; height: 18px; }
+
   </style>
 </head>
 <body>
@@ -636,7 +741,7 @@ body.cover-open { overflow: hidden; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v2.4</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.0</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -645,6 +750,7 @@ body.cover-open { overflow: hidden; }
       <div class="cover-rule" aria-hidden="true"></div>
       <p class="cover-line">Here’s your digital Advent calendar.</p>
       <p class="cover-sign" id="cover-sign">from Richard and Karen Greene</p>
+      <div class="edition-cover" id="edition-cover"></div>
       <button type="button" class="cover-enter" id="cover-enter">Open the calendar ✦</button>
       <br><button type="button" class="cover-send" id="cover-send">✉ Send this Advent calendar to a friend</button>
       <p class="cover-hint">Tap anywhere to begin</p>
@@ -654,8 +760,9 @@ body.cover-open { overflow: hidden; }
     <header>
       <p class="eyebrow" id="today-line">December 1–31 and January 1</p>
       <h1 id="title">Merry Christmas</h1>
-      <p class="subtitle" id="subtitle">✦ Click or tap the days to open each window to see the day’s saint ✦<span class="sub-note">Saints of the day from the Catholic liturgical calendar</span></p>
+      <p class="subtitle" id="subtitle">✦ Click or tap the days to open each window to see the day’s saint ✦<span class="sub-note" id="sub-note">Saints of the day from the Catholic liturgical calendar</span></p>
       <p class="banner" id="banner"></p>
+      <div class="edition-top" id="edition-top"></div>
       <p class="send-top"><button type="button" id="send-friend-top" class="send-link">✉ Send this Advent calendar to a friend</button></p>
       <p class="preview-badge" id="preview-badge">Preview mode</p>
     </header>
@@ -1053,7 +1160,160 @@ const state = {
   revealed: false,
   lastDoor: null,
   tipDay: null,
+  edition: "saints",
 };
+
+// ---------------------------------------------------------------------------
+// Children's Version (v3.0)
+// PLACEHOLDER kid-friendly text for each window, written for ages ~6-9.
+// Keyed by day (1-31, 32 = January 1; "30hf" = Holy Family on Dec 30 in some years).
+// Refine freely: each entry is { emoji, text, tryThis }.
+// ---------------------------------------------------------------------------
+const KIDS = {
+  1: { emoji: "📚", text: "Edmund Campion was a very smart teacher in England a long time ago. He loved Jesus so much that he became a priest, even though it was dangerous to be a Catholic priest in England then. He stayed brave and kind, and he gave his life for his faith.", tryThis: "Be brave and tell the truth today, even when it feels hard." },
+  2: { emoji: "🌷", text: "Bibiana was a young woman who lived in Rome long, long ago. She loved Jesus with all her heart and stayed true to Him, even when that was very hard. There is still a church in Rome with her name on it!", tryThis: "Say a short prayer for someone who is going through a hard time." },
+  3: { emoji: "⛵", text: "Francis Xavier was one of the very first Jesuit priests. He sailed on big ships all the way to India and Japan to tell people about Jesus. He traveled thousands of miles because he wanted everyone to know God loves them.", tryThis: "Find India and Japan on a map or globe, and say a prayer for the people who live there." },
+  4: { emoji: "🖼️", text: "John Damascene was a monk and priest who lived near Jerusalem. Some people wanted to get rid of holy pictures, but John explained that pictures of Jesus, Mary, and the saints help us remember them and pray. He also wrote beautiful hymns.", tryThis: "Look at a holy picture or a Nativity scene and say a little prayer." },
+  5: { emoji: "🏜️", text: "Sabbas became a monk when he was just a boy. He lived in the desert near Jerusalem and started a big monastery, a home where many monks lived together to pray and work. He spent his whole long life loving God.", tryThis: "Find a quiet spot for one minute and talk to God." },
+  6: { emoji: "🎁", text: "Nicholas was a kind bishop who lived long ago in the town of Myra, in the country we now call Turkey. Stories tell how he secretly gave gifts to people in need. His kindness is part of how the idea of Santa Claus began!", tryThis: "Do something nice for someone in secret today." },
+  7: { emoji: "🐝", text: "Ambrose was chosen by the people to be the bishop of Milan, a big city in Italy. He was a wonderful teacher and wrote songs of praise to God. He helped St. Augustine come to know Jesus.", tryThis: "Sing a Christmas carol or a song about God." },
+  8: { emoji: "💙", text: "Today we celebrate something special about Mary, the mother of Jesus. From the very first moment of her life, God kept Mary free from sin so she could be Jesus' mom. Mary always said yes to God.", tryThis: "Say a Hail Mary, and say yes when someone asks you to help." },
+  9: { emoji: "🌹", text: "Juan Diego was a humble man who lived in Mexico. In 1531, Mary appeared to him on a hill called Tepeyac. When he opened his cloak to show the bishop some roses, a beautiful picture of Mary was on it!", tryThis: "Draw a picture of a rose and give it to someone you love." },
+  10: { emoji: "🏠", text: "Loreto is a town in Italy with a very special little house inside a big church. Many people believe it is the house where Jesus, Mary, and Joseph once lived. Our Lady of Loreto is even a patron of pilots and travelers!", tryThis: "Help out at home today, just like Jesus helped Mary and Joseph." },
+  11: { emoji: "📜", text: "Damasus was a pope who lived a long time ago. He asked St. Jerome to carefully put the Bible into Latin, the language people spoke then. He also took care of the resting places of the martyrs in Rome.", tryThis: "Read or listen to a story from the Bible." },
+  12: { emoji: "🌹", text: "Today we celebrate Mary as Our Lady of Guadalupe. She appeared to St. Juan Diego in Mexico and left her picture on his cloak, which people still visit today. She is the patroness of all the Americas.", tryThis: "Say a prayer for all the families in North and South America." },
+  13: { emoji: "🕯️", text: "Lucy was a brave girl who lived on the island of Sicily long ago and loved Jesus very much. Her name means \"light.\" In some countries, girls wear crowns of candles on her feast day to bring light into the dark winter.", tryThis: "Bring light to someone's day with a big smile or a kind word." },
+  14: { emoji: "✍️", text: "John of the Cross was a priest in Spain who helped St. Teresa of Ávila. He wrote beautiful poems about how much God loves us. Even when times were very hard, he kept trusting God.", tryThis: "Write or say a short poem or prayer to God." },
+  15: { emoji: "🩹", text: "Maria Crocifissa di Rosa lived in Italy about 200 years ago. When many people became very sick, she bravely took care of them. She started a group of sisters who cared for the sick and the poor.", tryThis: "Make a get-well card or say a prayer for someone who is sick." },
+  16: { emoji: "👑", text: "Adelaide was a queen who became an empress long ago. Even though she was royal, she cared about the poor and helped them. She helped build churches and homes where people could pray.", tryThis: "Share something you have with someone else today." },
+  17: { emoji: "🤝", text: "Lazarus was a good friend of Jesus. He lived with his sisters, Martha and Mary. When Lazarus died, Jesus cried, and then Jesus raised him back to life!", tryThis: "Do something kind for a friend today." },
+  18: { emoji: "☘️", text: "Flannan lived in Ireland long ago. He became the first bishop of Killaloe, a town by the River Shannon. People there still remember him and ask for his prayers.", tryThis: "Thank God for the people who teach you about Him." },
+  19: { emoji: "⛪", text: "Anastasius was a pope in Rome a long time ago. He worked hard to help people know what the Church truly teaches. St. Jerome, who wrote a lot, said good things about him.", tryThis: "Ask a grown-up a question you have about God." },
+  20: { emoji: "🏰", text: "Dominic of Silos was a monk in Spain about 1,000 years ago. He took an old monastery that was falling apart and helped make it a beautiful, busy home of prayer again. He was known for caring for people in need.", tryThis: "Help clean up or fix something at home without being asked." },
+  21: { emoji: "📖", text: "Peter Canisius was a priest who traveled all over Germany teaching about Jesus. He wrote a book of simple questions and answers so that children and grown-ups could learn about their faith.", tryThis: "Ask a grown-up to tell you one thing they believe about God." },
+  22: { emoji: "🗽", text: "Frances Cabrini came to America from Italy. In New York and many other cities, she started schools, orphanages, and hospitals for people who had moved to a new country. She was the first U.S. citizen to be named a saint!", tryThis: "Be extra friendly to someone who is new or feeling left out." },
+  23: { emoji: "🧥", text: "John of Kanty was a teacher at a university in Kraków, Poland. He was known for being very generous to poor people. Stories say he even gave away his own coat and food!", tryThis: "Pick out a toy or some clothes to give to someone who needs them." },
+  24: { emoji: "🌟", text: "Tharsilla lived in Rome long ago and was the aunt of Pope St. Gregory the Great. She spent her life praying at home with her sisters. And tonight is Christmas Eve, when we wait for Jesus with joy!", tryThis: "Help get ready for Christmas, and say a prayer to welcome baby Jesus." },
+  25: { emoji: "👶", text: "Merry Christmas! Today we celebrate the birthday of Jesus. He was born in Bethlehem and laid in a manger, and angels told shepherds the happy news. God gave us the best gift of all: His Son.", tryThis: "Sing \"Happy Birthday\" to Jesus, and thank God for your family." },
+  26: { emoji: "💛", text: "Stephen was a deacon who helped give food to people in need. He loved Jesus so much that he was the very first martyr, someone who gives his life for Jesus. He even forgave the people who hurt him.", tryThis: "Forgive someone today, or say sorry if you need to." },
+  27: { emoji: "🦅", text: "John was one of Jesus' twelve apostles and a very close friend of Jesus. He wrote one of the four Gospels. He also wrote, \"God is love.\"", tryThis: "Tell three people that you love them." },
+  28: { emoji: "😇", text: "Today we remember the little boys of Bethlehem. King Herod was afraid of baby Jesus, and those little children were hurt. An angel warned Joseph, and the Holy Family escaped to Egypt. We pray for all children everywhere.", tryThis: "Say a prayer for children who are sick, sad, or in danger." },
+  29: { emoji: "⛪", text: "Thomas Becket was the Archbishop of Canterbury in England. He was friends with King Henry II, but he stood up for the Church even when the king was angry. He was brave and faithful to God until the end.", tryThis: "Stand up for what is right today, even if it's not easy." },
+  30: { emoji: "✝️", text: "Sabinus was a bishop in Italy a long time ago. He stayed faithful to Jesus even during a time when Christians were treated badly. We remember him for his brave love of God.", tryThis: "Ask God to help you be brave and kind." },
+  "30hf": { emoji: "👨‍👩‍👦", text: "Today we celebrate the Holy Family: Jesus, Mary, and Joseph. They lived together in a little town called Nazareth. Jesus grew up listening to Mary and Joseph and helping at home.", tryThis: "Give everyone in your family a hug, and help with a chore." },
+  31: { emoji: "🎆", text: "Sylvester was the pope when Christians were finally allowed to pray in public without being punished. In many countries, New Year's Eve is called \"Silvester\" after him. Tonight we say goodbye to the old year!", tryThis: "Think of one good thing from this year and thank God for it." },
+  32: { emoji: "🎉", text: "Happy New Year! Today we also celebrate Mary, the Mother of God, because she is the mother of Jesus. It's a wonderful day to start the new year with Mary.", tryThis: "Make one kind New Year's promise, like helping more at home." },
+};
+// Placeholder end.
+
+function kidsFor(day, s) {
+  if (day === 30 && s && s.name === "The Holy Family") return KIDS["30hf"];
+  return KIDS[day];
+}
+
+// Friendly characters, drawn as small inline SVGs (no outside images).
+const KID_CHARACTERS = [
+  { name: "teddy bear", svg: '<circle cx="28" cy="26" r="11" fill="#9A6234"/><circle cx="72" cy="26" r="11" fill="#9A6234"/><circle cx="28" cy="26" r="5" fill="#E7B98A"/><circle cx="72" cy="26" r="5" fill="#E7B98A"/><circle cx="50" cy="50" r="30" fill="#B07A44"/><ellipse cx="50" cy="61" rx="14" ry="11" fill="#E7B98A"/><circle cx="39" cy="45" r="4" fill="#2B1A0E"/><circle cx="61" cy="45" r="4" fill="#2B1A0E"/><ellipse cx="50" cy="56" rx="5" ry="4" fill="#2B1A0E"/><path d="M44 64 Q50 69 56 64" stroke="#2B1A0E" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M24 80 Q50 92 76 80 L74 88 Q50 98 26 88 Z" fill="#D7263D"/>' },
+  { name: "Christmas tree", svg: '<path d="M50 8 L82 52 H64 L88 86 H12 L36 52 H18 Z" fill="#2E9E5B"/><rect x="43" y="86" width="14" height="10" fill="#7A4A25"/><path d="M50 2 l3 7 7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7L40 9.5l7-.5z" fill="#FFD23F"/><circle cx="41" cy="58" r="3.6" fill="#2B1A0E"/><circle cx="59" cy="58" r="3.6" fill="#2B1A0E"/><path d="M42 67 Q50 74 58 67" stroke="#2B1A0E" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="30" cy="78" r="4" fill="#FF5A5F"/><circle cx="70" cy="76" r="4" fill="#4FC3F7"/><circle cx="50" cy="38" r="3.5" fill="#FFD23F"/><circle cx="34" cy="70" r="2.6" fill="#FFD23F"/><circle cx="66" cy="66" r="3" fill="#FF5A5F"/>' },
+  { name: "snowman", svg: '<circle cx="50" cy="70" r="24" fill="#FFFFFF" stroke="#CFE3F2" stroke-width="2"/><circle cx="50" cy="34" r="17" fill="#FFFFFF" stroke="#CFE3F2" stroke-width="2"/><rect x="36" y="8" width="28" height="12" rx="2" fill="#263238"/><rect x="30" y="18" width="40" height="4" rx="2" fill="#263238"/><circle cx="44" cy="31" r="2.6" fill="#263238"/><circle cx="56" cy="31" r="2.6" fill="#263238"/><path d="M50 35 L62 38 L50 39 Z" fill="#FF8A1F"/><path d="M43 42 Q50 46 57 42" stroke="#263238" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M33 50 Q50 56 67 50 L66 56 Q50 61 34 56 Z" fill="#D7263D"/><rect x="60" y="54" width="7" height="16" rx="2" fill="#D7263D"/><circle cx="50" cy="66" r="2.6" fill="#263238"/><circle cx="50" cy="76" r="2.6" fill="#263238"/>' },
+  { name: "reindeer", svg: '<path d="M32 30 L24 10 M24 18 L16 14 M28 22 L20 24 M68 30 L76 10 M76 18 L84 14 M72 22 L80 24" stroke="#7A4A25" stroke-width="4" stroke-linecap="round"/><ellipse cx="24" cy="40" rx="9" ry="5" fill="#A0673A" transform="rotate(-25 24 40)"/><ellipse cx="76" cy="40" rx="9" ry="5" fill="#A0673A" transform="rotate(25 76 40)"/><ellipse cx="50" cy="54" rx="24" ry="28" fill="#A0673A"/><ellipse cx="50" cy="68" rx="15" ry="12" fill="#D9A877"/><circle cx="41" cy="48" r="3.6" fill="#2B1A0E"/><circle cx="59" cy="48" r="3.6" fill="#2B1A0E"/><circle cx="50" cy="62" r="7" fill="#E53935"/><circle cx="48" cy="60" r="2" fill="#FFB3B3"/><path d="M44 72 Q50 77 56 72" stroke="#2B1A0E" stroke-width="2.2" fill="none" stroke-linecap="round"/>' },
+  { name: "angel", svg: '<ellipse cx="50" cy="12" rx="14" ry="4" fill="none" stroke="#FFD23F" stroke-width="3.5"/><path d="M36 50 Q8 36 12 66 Q24 62 38 66 Z" fill="#FFFFFF" stroke="#CFE3F2" stroke-width="1.5"/><path d="M64 50 Q92 36 88 66 Q76 62 62 66 Z" fill="#FFFFFF" stroke="#CFE3F2" stroke-width="1.5"/><path d="M50 40 L74 94 H26 Z" fill="#FFF3C4" stroke="#F2D27A" stroke-width="1.5"/><circle cx="50" cy="32" r="14" fill="#F7D3B0"/><path d="M36 30 Q38 16 50 17 Q62 16 64 30 Q58 22 50 23 Q42 22 36 30 Z" fill="#E8A33C"/><circle cx="45" cy="32" r="2.2" fill="#2B1A0E"/><circle cx="55" cy="32" r="2.2" fill="#2B1A0E"/><path d="M45 38 Q50 42 55 38" stroke="#C0392B" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="41" cy="37" r="2.6" fill="#F7A1A1" opacity=".7"/><circle cx="59" cy="37" r="2.6" fill="#F7A1A1" opacity=".7"/>' },
+  { name: "elf", svg: '<path d="M30 40 Q50 -4 78 14 Q66 18 70 40 Z" fill="#2E9E5B"/><circle cx="80" cy="14" r="5" fill="#FFFFFF"/><rect x="28" y="36" width="44" height="8" rx="4" fill="#D7263D"/><path d="M28 52 L16 44 L30 62 Z" fill="#F7D3B0"/><path d="M72 52 L84 44 L70 62 Z" fill="#F7D3B0"/><circle cx="50" cy="58" r="22" fill="#F7D3B0"/><circle cx="42" cy="55" r="3.2" fill="#2B1A0E"/><circle cx="58" cy="55" r="3.2" fill="#2B1A0E"/><circle cx="36" cy="63" r="3.6" fill="#F7A1A1" opacity=".75"/><circle cx="64" cy="63" r="3.6" fill="#F7A1A1" opacity=".75"/><path d="M42 66 Q50 74 58 66" stroke="#C0392B" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M30 82 Q50 74 70 82 L72 96 H28 Z" fill="#2E9E5B"/><circle cx="50" cy="86" r="3" fill="#FFD23F"/>' },
+  { name: "gingerbread friend", svg: '<path d="M50 6 a14 14 0 0 1 10 24 L82 38 a7 7 0 0 1 -4 13 L64 48 L72 86 a7 7 0 0 1 -12 5 L50 70 L40 91 a7 7 0 0 1 -12 -5 L36 48 L22 51 a7 7 0 0 1 -4 -13 L40 30 A14 14 0 0 1 50 6 Z" fill="#C4782F"/><circle cx="45" cy="18" r="2.4" fill="#2B1A0E"/><circle cx="55" cy="18" r="2.4" fill="#2B1A0E"/><path d="M44 24 Q50 29 56 24" stroke="#FFFFFF" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="50" cy="42" r="3" fill="#FF5A5F"/><circle cx="50" cy="52" r="3" fill="#2E9E5B"/><circle cx="50" cy="62" r="3" fill="#FFD23F"/><path d="M24 42 q3 3 6 0 M70 42 q3 3 6 0 M32 82 q3 3 6 0 M62 82 q3 3 6 0" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round"/>' },
+  { name: "penguin", svg: '<ellipse cx="50" cy="58" rx="28" ry="36" fill="#263238"/><ellipse cx="50" cy="64" rx="19" ry="27" fill="#FFFFFF"/><circle cx="42" cy="38" r="3.6" fill="#FFFFFF"/><circle cx="58" cy="38" r="3.6" fill="#FFFFFF"/><circle cx="42" cy="38" r="2" fill="#263238"/><circle cx="58" cy="38" r="2" fill="#263238"/><path d="M44 45 L56 45 L50 53 Z" fill="#FF8A1F"/><path d="M28 50 Q50 58 72 50 L71 57 Q50 64 29 57 Z" fill="#D7263D"/><path d="M26 22 Q50 2 74 22 Q50 16 26 22 Z" fill="#D7263D"/><circle cx="50" cy="8" r="5" fill="#FFFFFF"/><ellipse cx="38" cy="94" rx="9" ry="4" fill="#FF8A1F"/><ellipse cx="62" cy="94" rx="9" ry="4" fill="#FF8A1F"/>' },
+  { name: "happy star", svg: '<path d="M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z" fill="#FFD23F" stroke="#F2A900" stroke-width="2.5" stroke-linejoin="round"/><circle cx="42" cy="48" r="3.6" fill="#2B1A0E"/><circle cx="58" cy="48" r="3.6" fill="#2B1A0E"/><path d="M42 58 Q50 66 58 58" stroke="#2B1A0E" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="35" cy="56" r="3.6" fill="#FF9AA2" opacity=".8"/><circle cx="65" cy="56" r="3.6" fill="#FF9AA2" opacity=".8"/>' },
+  { name: "puppy in a scarf", svg: '<ellipse cx="24" cy="44" rx="10" ry="20" fill="#7A4A25" transform="rotate(15 24 44)"/><ellipse cx="76" cy="44" rx="10" ry="20" fill="#7A4A25" transform="rotate(-15 76 44)"/><circle cx="50" cy="46" r="26" fill="#E3B47A"/><ellipse cx="50" cy="58" rx="14" ry="10" fill="#F6DEBA"/><circle cx="40" cy="42" r="3.6" fill="#2B1A0E"/><circle cx="60" cy="42" r="3.6" fill="#2B1A0E"/><ellipse cx="50" cy="53" rx="5" ry="3.6" fill="#2B1A0E"/><path d="M50 57 Q46 63 42 60 M50 57 Q54 63 58 60" stroke="#2B1A0E" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M47 62 Q50 70 53 62 Z" fill="#FF6F91"/><path d="M24 74 Q50 84 76 74 L76 82 Q50 92 24 82 Z" fill="#2E9E5B"/><rect x="58" y="80" width="8" height="16" rx="2" fill="#2E9E5B"/><path d="M28 77 L32 83 M40 80 L43 86 M56 80 L59 86" stroke="#FFFFFF" stroke-width="2"/>' },
+  { name: "kitten in a scarf", svg: '<path d="M28 34 L30 10 L46 26 Z M72 34 L70 10 L54 26 Z" fill="#9E9E9E"/><path d="M31 28 L32 16 L41 25 Z M69 28 L68 16 L59 25 Z" fill="#F8BBD0"/><circle cx="50" cy="46" r="25" fill="#BDBDBD"/><ellipse cx="40" cy="44" rx="3.4" ry="4.4" fill="#2B1A0E"/><ellipse cx="60" cy="44" rx="3.4" ry="4.4" fill="#2B1A0E"/><path d="M47 52 L53 52 L50 56 Z" fill="#F48FB1"/><path d="M50 56 Q46 61 42 58 M50 56 Q54 61 58 58" stroke="#2B1A0E" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M22 50 L36 52 M22 56 L36 55 M78 50 L64 52 M78 56 L64 55" stroke="#616161" stroke-width="1.4"/><path d="M26 72 Q50 82 74 72 L74 80 Q50 90 26 80 Z" fill="#D7263D"/><rect x="32" y="78" width="8" height="16" rx="2" fill="#D7263D"/>' },
+  { name: "little lamb", svg: '<circle cx="30" cy="50" r="12" fill="#FFFFFF"/><circle cx="44" cy="40" r="13" fill="#FFFFFF"/><circle cx="60" cy="40" r="13" fill="#FFFFFF"/><circle cx="72" cy="52" r="12" fill="#FFFFFF"/><circle cx="50" cy="60" r="20" fill="#FFFFFF"/><ellipse cx="50" cy="56" rx="13" ry="15" fill="#4E342E"/><ellipse cx="34" cy="50" rx="7" ry="4" fill="#4E342E" transform="rotate(-20 34 50)"/><ellipse cx="66" cy="50" rx="7" ry="4" fill="#4E342E" transform="rotate(20 66 50)"/><circle cx="45" cy="53" r="2.6" fill="#FFFFFF"/><circle cx="55" cy="53" r="2.6" fill="#FFFFFF"/><path d="M45 63 Q50 67 55 63" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M40 40 Q50 32 60 40" stroke="#ECEFF1" stroke-width="3" fill="none"/><rect x="38" y="78" width="7" height="16" rx="3" fill="#4E342E"/><rect x="55" y="78" width="7" height="16" rx="3" fill="#4E342E"/><circle cx="50" cy="74" r="4" fill="#FFD23F"/>' },
+];
+
+function kidCharSvg(c, cls) {
+  return `<svg class="${cls}" viewBox="0 0 100 100" role="img" aria-label="${c.name}">${c.svg}</svg>`;
+}
+function shuffled(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+// Shuffle-and-deal once per page load: every window gets a different character
+// until the pool runs out, then a fresh shuffle continues (never the same twice in a row).
+const KID_DEAL = (function () {
+  const deck = [];
+  while (deck.length < 32) {
+    let next = shuffled(KID_CHARACTERS);
+    if (deck.length && next[0] === deck[deck.length - 1]) next.push(next.shift());
+    deck.push(...next);
+  }
+  const map = {};
+  for (let d = 1; d <= 32; d++) map[d] = deck[d - 1];
+  return map;
+})();
+
+const EDITION_KEY = "aos-edition";
+function normEdition(v) {
+  return v === "kids" ? "kids" : v === "saints" ? "saints" : "";
+}
+function initialEdition() {
+  let q = "";
+  try { q = normEdition(new URLSearchParams(location.search).get("edition")); } catch (e) {}
+  if (q) return q;
+  try { return normEdition(localStorage.getItem(EDITION_KEY)) || "saints"; } catch (e) { return "saints"; }
+}
+function editionLabel(ed) {
+  return ed === "kids" ? "Children\u2019s Version" : "Catholic Saints";
+}
+function editionSwitchHtml(idPrefix) {
+  return `<div class="edition-switch" role="group" aria-label="Choose a version of the calendar">
+    <button type="button" class="ed-btn" id="${idPrefix}-saints" data-edition="saints" aria-pressed="true">\u271D Catholic Saints</button>
+    <button type="button" class="ed-btn" id="${idPrefix}-kids" data-edition="kids" aria-pressed="false">\uD83E\uDDF8 Children\u2019s Version</button>
+  </div>`;
+}
+const KID_DECOR = ["teddy bear", "snowman", "gingerbread friend", "reindeer", "Christmas tree", "penguin"];
+function kidDecorHtml() {
+  const byName = Object.fromEntries(KID_CHARACTERS.map((c) => [c.name, c]));
+  const spots = ["hdr-l", "hdr-r", "grid-l", "grid-r", "ftr-l", "ftr-r"];
+  return spots.map((s, i) => `<span class="kid-decor kd-${s}" aria-hidden="true">${kidCharSvg(byName[KID_DECOR[i]], "kid-decor-svg").replace(' role="img"', "")}</span>`).join("");
+}
+function mountEditionUI() {
+  const top = document.getElementById("edition-top");
+  if (top && !top.firstChild) top.innerHTML = editionSwitchHtml("ed-top");
+  const cov = document.getElementById("edition-cover");
+  if (cov && !cov.firstChild) cov.innerHTML = editionSwitchHtml("ed-cover");
+  const wrap = document.querySelector(".wrap");
+  if (wrap && !wrap.querySelector(".kid-decor")) wrap.insertAdjacentHTML("afterbegin", kidDecorHtml());
+  document.querySelectorAll(".edition-switch .ed-btn").forEach((b) => {
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setEdition(b.dataset.edition, true);
+    });
+  });
+}
+function setEdition(ed, fromUser) {
+  ed = normEdition(ed) || "saints";
+  state.edition = ed;
+  const kids = ed === "kids";
+  document.body.classList.toggle("kids", kids);
+  document.querySelectorAll(".edition-switch .ed-btn").forEach((b) => {
+    b.setAttribute("aria-pressed", b.dataset.edition === ed ? "true" : "false");
+  });
+  const note = document.getElementById("sub-note");
+  if (note) note.textContent = kids
+    ? "A kid-friendly window for every day of Advent and Christmas"
+    : "Saints of the day from the Catholic liturgical calendar";
+  if (fromUser) {
+    try { localStorage.setItem(EDITION_KEY, ed); } catch (e) {}
+    const q = new URLSearchParams(location.search);
+    if (q.has("edition") && history.replaceState) {
+      q.set("edition", ed);
+      history.replaceState(null, "", location.pathname + "?" + q.toString() + location.hash);
+    }
+  }
+  if (typeof renderTitle === "function" && document.getElementById("title")) renderTitle();
+  if (state.modalDay) paintModal();
+}
 
 function parseISODate(q) {
   if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) {
@@ -1090,7 +1350,7 @@ function renderTitle() {
   if (h1) h1.textContent = "Merry Christmas " + y;
   const todayLine = document.getElementById("today-line");
   if (todayLine) todayLine.textContent = "Today is " + state.today.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-  document.title = "Merry Christmas " + y + " — A Catholic Christmas Calendar";
+  document.title = "Merry Christmas " + y + (state.edition === "kids" ? " — A Children\u2019s Christmas Calendar" : " — A Catholic Christmas Calendar");
 }
 
 function renderWeekdays() {
@@ -1259,8 +1519,26 @@ function paintModal() {
     </div>
     <span class="sr-only" aria-live="polite">${escapeHtml(name)}</span>`;
   }
+  if (state.revealed && state.edition === "kids") {
+    const k = kidsFor(day, s);
+    const ch = KID_DEAL[day] || KID_CHARACTERS[0];
+    if (k) {
+      const when = day === 32 ? "January 1" : "December " + day;
+      details = `<div class="details kid-details" id="saint-details">
+      <p class="kid-badge"><span class="kid-emoji" aria-hidden="true">${k.emoji}</span> ${escapeHtml(when)}</p>
+      <h2 id="revealed-name">${escapeHtml(name)}</h2>
+      <div class="kid-card">
+        <span class="kid-char">${kidCharSvg(ch, "kid-char-svg")}</span>
+        <p class="kid-text">${escapeHtml(k.text)}</p>
+      </div>
+      <p class="kid-try"><strong>Try this today:</strong> ${escapeHtml(k.tryThis)}</p>
+      ${typeof SAINT_ART === "object" && SAINT_ART[day] ? `<p class="note credit">Picture: ${escapeHtml(SAINT_ART[day].title)}, ${escapeHtml(SAINT_ART[day].by)}. ${escapeHtml(SAINT_ART[day].license)}, via Wikimedia Commons.</p>` : ""}
+    </div>
+    <span class="sr-only" aria-live="polite">${escapeHtml(name)}</span>`;
+    }
+  }
   const dialogLabel = isXmas ? "Christmas day" : isNewYear ? "New Year's Day" : "Saint of the day";
-  overlay.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${dialogLabel}">
+  overlay.innerHTML = `<div class="modal${state.edition === "kids" ? " kid-modal" : ""}" role="dialog" aria-modal="true" aria-label="${dialogLabel}">
     <button type="button" class="close-x" id="close-x" aria-label="Close">×</button>
     <button type="button" class="pic-btn" id="pic-btn" aria-label="${aria}" aria-expanded="${state.revealed ? "true" : "false"}">
       ${picture}
@@ -1681,25 +1959,31 @@ function contactKind(c) {
   if (/^\+?[\d\s().-]+$/.test(v) && digits.length >= 7 && digits.length <= 15) return "phone";
   return "";
 }
-function personalLink(to, from) {
+function personalLink(to, from, edition) {
   const q = new URLSearchParams();
   if (to) q.set("to", to);
   if (from) q.set("from", from);
+  if (edition === "kids") q.set("edition", "kids");
   return location.origin + location.pathname + "?" + q.toString();
 }
 // Text-message version: one warm paragraph, then the link on its own line.
-function smsText(to, from, link, note) {
+function calendarPhrase(edition) {
+  return edition === "kids"
+    ? "children\u2019s Advent calendar, with a kid-friendly window for each day of the season"
+    : "Advent calendar of the saints, a window for each day of the season";
+}
+function smsText(to, from, link, note, edition) {
   const personal = note ? " " + note + (/[.!?\u2026"\u201d)]$/.test(note) ? "" : ".") : "";
   return "Merry Christmas, " + to + "!" + personal +
-    " Here\u2019s your digital Advent calendar of the saints, a window for each day of the season. With love, " + from + "\n\n" + link;
+    " Here\u2019s your digital " + calendarPhrase(edition) + ". With love, " + from + "\n\n" + link;
 }
 
-function greetingText(to, from, link, note) {
+function greetingText(to, from, link, note, edition) {
   const lines = ["Merry Christmas, " + to + "!"];
   if (note) lines.push("", note + (/[.!?\u2026"\u201d)]$/.test(note) ? "" : "."));
   lines.push(
     "",
-    "Here\u2019s your digital Advent calendar of the saints, a window for each day of the season:",
+    "Here\u2019s your digital " + calendarPhrase(edition) + ":",
     link,
     "",
     "With love,",
@@ -1733,6 +2017,7 @@ function logWindowClick(day, s) {
       saint: s.name || "",
       viewer: state.isOwner ? "Richard (owner)" : (to || "anonymous"),
       source: state.preview ? "preview" : "normal",
+      edition: state.edition === "kids" ? "kids" : "saints",
     };
     const body = JSON.stringify(entry);
     if (navigator.sendBeacon && navigator.sendBeacon(SEND_LOG_ENDPOINT, new Blob([body], { type: "text/plain" }))) return;
@@ -1761,6 +2046,11 @@ function showSendForm() {
       <label for="send-phone">Their mobile number, for a text</label>
       <input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off">
       <p class="send-note">Fill in either one, or both.</p>
+      <fieldset class="send-edition">
+        <legend>Sending: <strong id="send-edition-now">${editionLabel(state.edition)}</strong></legend>
+        <label class="send-ed-opt"><input type="radio" name="send-edition" value="saints" ${state.edition === "kids" ? "" : "checked"}> Catholic Saints</label>
+        <label class="send-ed-opt"><input type="radio" name="send-edition" value="kids" ${state.edition === "kids" ? "checked" : ""}> Children\u2019s Version</label>
+      </fieldset>
       <label for="send-personal">A personal note (optional)</label>
       <textarea id="send-personal" maxlength="300" rows="3" placeholder="Thinking of you this Christmas\u2026"></textarea>
       <p class="send-err" id="send-err" role="alert"></p>
@@ -1807,6 +2097,13 @@ function showSendForm() {
     box.focus();
     box.setSelectionRange(box.value.length, box.value.length);
   });
+  const sendEdition = () => {
+    const r = back.querySelector('input[name="send-edition"]:checked');
+    return r && r.value === "kids" ? "kids" : "saints";
+  };
+  back.querySelectorAll('input[name="send-edition"]').forEach((r) => r.addEventListener("change", () => {
+    $("send-edition-now").textContent = editionLabel(sendEdition());
+  }));
   const phoneInput = $("send-phone");
   phoneInput.addEventListener("input", (e) => {
     const before = phoneInput.value;
@@ -1845,10 +2142,11 @@ function showSendForm() {
     err.textContent = "";
     const contact = [email, phone].filter(Boolean).join(" / ");
     const kind = email && phone ? "both" : (email ? "email" : "phone");
-    const link = personalLink(to, from);
+    const edition = sendEdition();
+    const link = personalLink(to, from, edition);
     const note = String($("send-personal").value || "").replace(/[\u0000-\u0008\u000b-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
-    const msg = greetingText(to, from, link, note);
-    $("send-msg-label").textContent = from + " sending to " + to;
+    const msg = greetingText(to, from, link, note, edition);
+    $("send-msg-label").textContent = from + " sending to " + to + " (" + editionLabel(edition) + ")";
     $("send-msg").value = msg;
     if (email) {
       $("send-mail").hidden = false;
@@ -1858,7 +2156,7 @@ function showSendForm() {
       $("send-sms").hidden = false;
       const num = phone.replace(/[^\d+]/g, "");
       const sep = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?";
-      $("send-sms").href = "sms:" + num + sep + "body=" + encodeURIComponent(smsText(to, from, link, note));
+      $("send-sms").href = "sms:" + num + sep + "body=" + encodeURIComponent(smsText(to, from, link, note, edition));
     }
     const go = email ? $("send-mail") : $("send-sms");
     if (navigator.share) {
@@ -1870,7 +2168,7 @@ function showSendForm() {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(done, () => { $("send-msg").select(); });
       else { $("send-msg").select(); try { document.execCommand("copy"); done(); } catch (x) {} }
     };
-    logSend({ time: new Date().toISOString(), from, to, note, email, phone, contact, kind, link, greeting: msg, referrer: cleanName(params.get("from")) });
+    logSend({ time: new Date().toISOString(), from, to, note, email, phone, contact, kind, link, greeting: msg, referrer: cleanName(params.get("from")), edition });
     $("send-form").hidden = true;
     $("send-result").hidden = false;
     go.focus();
@@ -1885,8 +2183,8 @@ function showAdminLog() {
   const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   box.innerHTML = `<h2>Send log (${log.length})</h2>
     <p style="font-size:.85rem;opacity:.8">${SEND_LOG_ENDPOINT ? "Every send is also recorded in the shared log." : "Shows sends made from this browser only. Connect a shared log to collect sends from everyone."}</p>
-    <table><thead><tr><th>When</th><th>From</th><th>To</th><th>Contact</th></tr></thead><tbody>
-    ${log.map((r) => `<tr><td>${esc(new Date(r.time).toLocaleString())}</td><td>${esc(r.from)}</td><td>${esc(r.to)}</td><td>${esc(r.contact)}</td></tr>`).join("") || '<tr><td colspan="4">No sends yet.</td></tr>'}
+    <table><thead><tr><th>When</th><th>From</th><th>To</th><th>Contact</th><th>Version</th></tr></thead><tbody>
+    ${log.map((r) => `<tr><td>${esc(new Date(r.time).toLocaleString())}</td><td>${esc(r.from)}</td><td>${esc(r.to)}</td><td>${esc(r.contact)}</td><td>${esc(r.edition === "kids" ? "Children\u2019s" : "Saints")}</td></tr>`).join("") || '<tr><td colspan="5">No sends yet.</td></tr>'}
     </tbody></table>`;
   const wrap = document.querySelector(".wrap") || document.body;
   wrap.appendChild(box);
@@ -1925,6 +2223,7 @@ function showCover() {
   function onKey(e) {
     if (document.querySelector(".send-box")) return;
     if (e.target && e.target.id === "cover-send") return;
+    if (e.target && e.target.closest && e.target.closest(".edition-switch")) return;
     if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); enter(); }
   }
   document.addEventListener("keydown", onKey, true);
@@ -1932,7 +2231,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v2.4";
+const APP_VERSION = "v3.0";
 
 function init() {
   const ver = document.getElementById("app-version");
@@ -1968,6 +2267,8 @@ function init() {
     const input = document.getElementById("preview-date");
     if (input) input.value = dateQ;
   }
+  mountEditionUI();
+  setEdition(initialEdition(), false);
   state.today = currentToday();
   state.opened = loadOpened(state.today);
   for (const d of Array.from(state.opened)) {
