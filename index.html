@@ -745,7 +745,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.2</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.3</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -1282,8 +1282,9 @@ function initialEdition() {
   if (q) return q;
   try { return normEdition(localStorage.getItem(EDITION_KEY)) || "saints"; } catch (e) { return "saints"; }
 }
+// Long names used in the send-to-a-friend form and admin log (pills say "Adults" / "Children").
 function editionLabel(ed) {
-  return ed === "kids" ? "Children" : "Adults";
+  return ed === "kids" ? "Children\u2019s Version" : "Adult Version";
 }
 function editionSwitchHtml(idPrefix) {
   return `<div class="edition-switch" role="group" aria-label="Choose a version of the calendar">
@@ -2077,8 +2078,8 @@ function showSendForm() {
       <p class="send-note">Fill in either one, or both.</p>
       <fieldset class="send-edition">
         <legend>Sending: <strong id="send-edition-now">${editionLabel(state.edition)}</strong></legend>
-        <label class="send-ed-opt"><input type="radio" name="send-edition" value="saints" ${state.edition === "kids" ? "" : "checked"}> Adults</label>
-        <label class="send-ed-opt"><input type="radio" name="send-edition" value="kids" ${state.edition === "kids" ? "checked" : ""}> Children</label>
+        <label class="send-ed-opt"><input type="radio" name="send-edition" value="saints" ${state.edition === "kids" ? "" : "checked"}> Adult Version</label>
+        <label class="send-ed-opt"><input type="radio" name="send-edition" value="kids" ${state.edition === "kids" ? "checked" : ""}> Children\u2019s Version</label>
       </fieldset>
       <label for="send-personal">A personal note (optional)</label>
       <textarea id="send-personal" maxlength="300" rows="3" placeholder="Thinking of you this Christmas\u2026"></textarea>
@@ -2213,7 +2214,7 @@ function showAdminLog() {
   box.innerHTML = `<h2>Send log (${log.length})</h2>
     <p style="font-size:.85rem;opacity:.8">${SEND_LOG_ENDPOINT ? "Every send is also recorded in the shared log." : "Shows sends made from this browser only. Connect a shared log to collect sends from everyone."}</p>
     <table><thead><tr><th>When</th><th>From</th><th>To</th><th>Contact</th><th>Version</th></tr></thead><tbody>
-    ${log.map((r) => `<tr><td>${esc(new Date(r.time).toLocaleString())}</td><td>${esc(r.from)}</td><td>${esc(r.to)}</td><td>${esc(r.contact)}</td><td>${esc(r.edition === "kids" ? "Children" : "Adults")}</td></tr>`).join("") || '<tr><td colspan="5">No sends yet.</td></tr>'}
+    ${log.map((r) => `<tr><td>${esc(new Date(r.time).toLocaleString())}</td><td>${esc(r.from)}</td><td>${esc(r.to)}</td><td>${esc(r.contact)}</td><td>${esc(editionLabel(r.edition))}</td></tr>`).join("") || '<tr><td colspan="5">No sends yet.</td></tr>'}
     </tbody></table>`;
   const wrap = document.querySelector(".wrap") || document.body;
   wrap.appendChild(box);
@@ -2260,7 +2261,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.2";
+const APP_VERSION = "v3.3";
 
 function init() {
   const ver = document.getElementById("app-version");
