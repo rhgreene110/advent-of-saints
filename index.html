@@ -493,6 +493,7 @@ footer button, footer .linkish {
   width: 100%; font: inherit; font-size: 1rem; padding: 9px 11px; border-radius: 8px;
   border: 1px solid var(--gold-dim); background: rgba(0,0,0,.25); color: var(--cream);
 }
+.send-box input[type=text]::placeholder { color: var(--cream-dim); opacity: .5; font-style: italic; }
 .send-box input[type=text]:focus { outline: 2px solid var(--gold-light); outline-offset: 1px; }
 .send-box .send-note { font-size: .8rem; opacity: .75; margin: 6px 0 0; text-align: left; }
 .send-box .confirm-actions { margin-top: 16px; }
@@ -1673,10 +1674,14 @@ function showSendForm() {
     <form id="send-form" novalidate>
       <label for="send-from">From</label>
       <input type="text" id="send-from" maxlength="80" autocomplete="name">
+      <p class="send-note">Type your own name, or leave it blank to sign it from the name shown.</p>
       <label for="send-to">To</label>
-      <input type="text" id="send-to" maxlength="80" placeholder="e.g. John and Sally Smith">
-      <label for="send-contact">Their email or mobile number</label>
-      <input type="text" id="send-contact" maxlength="120" placeholder="name@example.com or 555-123-4567" autocomplete="off">
+      <input type="text" id="send-to" maxlength="80" placeholder="John and Sally Smith">
+      <label for="send-email">Their email</label>
+      <input type="text" id="send-email" inputmode="email" maxlength="120" placeholder="name@example.com" autocomplete="off">
+      <label for="send-phone">Their mobile number, for a text</label>
+      <input type="text" id="send-phone" inputmode="tel" maxlength="40" placeholder="555-123-4567" autocomplete="off">
+      <p class="send-note">Fill in either one, or both.</p>
       <p class="send-err" id="send-err" role="alert"></p>
       <div class="confirm-actions">
         <button type="button" class="confirm-keep" id="send-cancel">Close</button>
@@ -1688,7 +1693,8 @@ function showSendForm() {
       <textarea id="send-msg" readonly></textarea>
       <div class="confirm-actions">
         <button type="button" class="confirm-keep" id="send-copy">Copy</button>
-        <a class="confirm-clear" id="send-go" style="text-decoration:none;display:inline-block;padding:10px 18px;border-radius:999px" href="#">Send</a>
+        <a class="confirm-clear" id="send-mail" style="text-decoration:none;display:inline-block;padding:10px 18px;border-radius:999px" href="#" hidden>Open email</a>
+        <a class="confirm-clear" id="send-sms" style="text-decoration:none;display:inline-block;padding:10px 18px;border-radius:999px" href="#" hidden>Open text message</a>
         <button type="button" class="confirm-keep" id="send-share" hidden>Share\u2026</button>
       </div>
       <p class="send-note">This opens your own email or messages app with the greeting filled in. Nothing is sent until you press send there.</p>
@@ -1698,9 +1704,11 @@ function showSendForm() {
   requestAnimationFrame(() => back.classList.add("show"));
   const $ = (id) => back.querySelector("#" + id);
   // A friend who received the calendar sends it on under their own name.
-  $("send-from").value = viewer || cleanName(params.get("from")) || DEFAULT_SENDER;
-  if (viewer) $("send-from").value = viewer;
-  $("send-to").focus();
+  // Shown as faint placeholder text; used if the sender leaves it blank.
+  const defaultFrom = viewer || DEFAULT_SENDER;
+  $("send-from").value = "";
+  $("send-from").placeholder = defaultFrom;
+  $("send-from").focus();
   const close = () => {
     document.removeEventListener("keydown", onKey, true);
     back.classList.remove("show");
@@ -1716,28 +1724,32 @@ function showSendForm() {
   $("send-cancel").addEventListener("click", close);
   $("send-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    const from = cleanName($("send-from").value);
+    const from = cleanName($("send-from").value) || defaultFrom;
     const to = cleanName($("send-to").value);
-    const contact = String($("send-contact").value || "").trim().slice(0, 120);
-    const kind = contactKind(contact);
+    const email = String($("send-email").value || "").trim().slice(0, 120);
+    const phone = String($("send-phone").value || "").trim().slice(0, 40);
     const err = $("send-err");
-    if (!from) { err.textContent = "Please add who it\u2019s from."; $("send-from").focus(); return; }
     if (!to) { err.textContent = "Please add who it\u2019s for."; $("send-to").focus(); return; }
-    if (!kind) { err.textContent = "Please enter a valid email address or mobile number."; $("send-contact").focus(); return; }
+    if (!email && !phone) { err.textContent = "Please add their email, their mobile number, or both."; $("send-email").focus(); return; }
+    if (email && contactKind(email) !== "email") { err.textContent = "That email address doesn\u2019t look right."; $("send-email").focus(); return; }
+    if (phone && contactKind(phone) !== "phone") { err.textContent = "That mobile number doesn\u2019t look right."; $("send-phone").focus(); return; }
     err.textContent = "";
+    const contact = [email, phone].filter(Boolean).join(" / ");
+    const kind = email && phone ? "both" : (email ? "email" : "phone");
     const link = personalLink(to, from);
     const msg = greetingText(to, from, link);
     $("send-msg").value = msg;
-    const go = $("send-go");
-    if (kind === "email") {
-      go.textContent = "Open email";
-      go.href = "mailto:" + encodeURIComponent(contact) + "?subject=" + encodeURIComponent("Merry Christmas, " + to + "!") + "&body=" + encodeURIComponent(msg);
-    } else {
-      go.textContent = "Open text message";
-      const num = contact.replace(/[^\d+]/g, "");
-      const sep = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?";
-      go.href = "sms:" + num + sep + "body=" + encodeURIComponent(msg);
+    if (email) {
+      $("send-mail").hidden = false;
+      $("send-mail").href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Merry Christmas, " + to + "!") + "&body=" + encodeURIComponent(msg);
     }
+    if (phone) {
+      $("send-sms").hidden = false;
+      const num = phone.replace(/[^\d+]/g, "");
+      const sep = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?";
+      $("send-sms").href = "sms:" + num + sep + "body=" + encodeURIComponent(msg);
+    }
+    const go = email ? $("send-mail") : $("send-sms");
     if (navigator.share) {
       $("send-share").hidden = false;
       $("send-share").onclick = () => navigator.share({ title: "Merry Christmas, " + to + "!", text: msg }).catch(() => {});
@@ -1747,7 +1759,7 @@ function showSendForm() {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(done, () => { $("send-msg").select(); });
       else { $("send-msg").select(); try { document.execCommand("copy"); done(); } catch (x) {} }
     };
-    logSend({ time: new Date().toISOString(), from, to, contact, kind, link, referrer: cleanName(params.get("from")) });
+    logSend({ time: new Date().toISOString(), from, to, email, phone, contact, kind, link, referrer: cleanName(params.get("from")) });
     $("send-form").hidden = true;
     $("send-result").hidden = false;
     go.focus();
