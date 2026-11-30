@@ -36,7 +36,7 @@ body {
 #snow {
   position: fixed; inset: 0;
   width: 100%; height: 100%;
-  pointer-events: none; z-index: 2;
+  pointer-events: none; z-index: 4; /* above the calendar so heavy snow is visible on phones; below modal (10) and toast (60) */
 }
 .wrap {
   position: relative; z-index: 3;
@@ -1300,6 +1300,61 @@ function startSnow() {
     };
   }
   let lastK = -1;
+  // Christmas Day only: wrapped presents drift down with the snow.
+  const gifts = [];
+  const GIFT_COLORS = [["#9B1B30","#D4AF37"],["#1F6B4A","#F0D77A"],["#D4AF37","#9B1B30"],["#2C4F8C","#F2F2F2"],["#F2F2F2","#C62E3A"],["#6A2C70","#D4AF37"]];
+  function newGift(anyY) {
+    const c = GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)];
+    return {
+      x: Math.random() * canvas.width,
+      y: anyY ? Math.random() * canvas.height : -40,
+      w: 16 + Math.random() * 16,
+      s: 0.5 + Math.random() * 0.6,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.02,
+      sway: Math.random() * Math.PI * 2,
+      box: c[0], ribbon: c[1],
+    };
+  }
+  function drawGift(g) {
+    const w = g.w, h = w * 0.8;
+    ctx.save();
+    ctx.translate(g.x, g.y);
+    ctx.rotate(g.rot);
+    ctx.fillStyle = g.box;
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.fillRect(-w / 2, -h / 2, w, h * 0.22); // lid
+    ctx.fillStyle = g.ribbon;
+    ctx.fillRect(-w * 0.09, -h / 2, w * 0.18, h);
+    ctx.fillRect(-w / 2, -h * 0.09, w, h * 0.18);
+    ctx.beginPath(); // bow loops
+    ctx.ellipse(-w * 0.17, -h / 2 - w * 0.08, w * 0.17, w * 0.1, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(w * 0.17, -h / 2 - w * 0.08, w * 0.17, w * 0.1, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, -h / 2 - w * 0.04, w * 0.07, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  function isChristmasDay() {
+    const now = (typeof state !== "undefined" && state.today) ? state.today : new Date();
+    return now.getMonth() === 11 && now.getDate() === 25;
+  }
+  function drawGifts(small) {
+    const want = isChristmasDay() ? (small ? 9 : 16) : 0;
+    while (gifts.length < want) gifts.push(newGift(true));
+    if (gifts.length > want) gifts.length = want;
+    canvas.setAttribute("data-gifts", String(gifts.length));
+    for (const g of gifts) {
+      g.y += g.s;
+      g.sway += 0.015;
+      g.x += Math.sin(g.sway) * 0.5;
+      g.rot += g.vr;
+      if (g.y > canvas.height + 40) Object.assign(g, newGift(false));
+      drawGift(g);
+    }
+  }
   function tick() {
     const k = snowLevel();
     const small = window.innerWidth < 700;
@@ -1312,6 +1367,7 @@ function startSnow() {
     }
     const big = 1 + k * 0.6, fast = 1 + k * 0.8, amax = 0.45 + k * 0.25;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawGifts(small);
     for (const f of flakes) {
       f.y += f.s0 * fast;
       f.x += Math.sin(f.y * 0.02) * 0.3;
