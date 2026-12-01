@@ -533,8 +533,9 @@ body.send-open { overflow: hidden; }
   border: 1px solid var(--gold-dim); background: rgba(0,0,0,.25); color: var(--cream); resize: vertical;
 }
 .send-box textarea#send-personal {
-  width: 100%; min-height: 70px; font: inherit; font-size: 1rem; padding: 9px 11px; border-radius: 8px;
-  border: 1px solid var(--gold-dim); background: rgba(0,0,0,.25); color: var(--cream); resize: vertical;
+  width: 100%; font: inherit; font-size: 1rem; padding: 9px 11px; border-radius: 8px;
+  min-height: calc(3lh + 20px);
+  border: 1px solid var(--gold-dim); background: rgba(0,0,0,.25); color: var(--cream); resize: vertical; overflow-y: auto;
 }
 .send-box textarea#send-personal::placeholder { color: var(--cream-dim); opacity: .5; font-style: italic; }
 .send-box textarea#send-personal:focus { outline: 2px solid var(--gold-light); outline-offset: 1px; }
@@ -1039,7 +1040,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.18</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.19</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -2163,8 +2164,8 @@ function trapFocus(e) {
 // v3.15: the picture also follows the window being viewed, so opening the
 // Dec 25 window (or any later one) in preview shows the Christ Child even when
 // no date is picked. The ?v= keeps browsers from showing an old cached copy.
-const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.18";
-const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.18";
+const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.19";
+const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.19";
 let sceneDateKey = "";
 function renderScene() {
   const el = document.getElementById("xmas-scene");
@@ -2497,7 +2498,7 @@ function showSendForm() {
           <span class="send-ed-lbl" aria-hidden="true">version</span>
         </div>
         <label for="send-personal">Your own greeting (optional; leave blank to use ours)</label>
-        <textarea id="send-personal" maxlength="600" rows="6"></textarea>
+        <textarea id="send-personal" maxlength="600" rows="3"></textarea>
         <p class="send-note">Anything you type here replaces our greeting. The calendar link is added at the end for you.</p>
         <div class="send-suggest-row"><button type="button" class="send-suggest" id="send-suggest">\u2726 Suggest a greeting</button></div>
         <p class="send-err" id="send-err" role="alert"></p>
@@ -2557,21 +2558,15 @@ function showSendForm() {
     b.setAttribute("aria-pressed", b.dataset.edition === sendEd ? "true" : "false");
   });
   paintSendSwitch();
-  // Our default greeting shows as faint placeholder text (never pre-filled),
-  // so a blank box really means "use ours".
-  const showDefault = () => {
-    const pTo = cleanName($("send-to").value) || "[their name]";
-    const pFrom = cleanName($("send-from").value) || defaultFrom;
-    $("send-personal").placeholder = greetingText(pTo, pFrom, "[calendar link]", "", sendEdition());
-  };
+  // v3.19: the greeting box starts empty. A short hint is all that appears
+  // until the sender types or taps "Suggest a greeting". Changing Adults /
+  // Children does not fill or clear the box. Leave it blank to use our greeting.
+  $("send-personal").value = "";
+  $("send-personal").placeholder = "Leave blank to use ours";
   back.querySelectorAll(".send-switch .ed-btn").forEach((b) => b.addEventListener("click", () => {
     sendEd = b.dataset.edition === "kids" ? "kids" : "saints";
     paintSendSwitch();
-    showDefault();
   }));
-  $("send-to").addEventListener("input", showDefault);
-  $("send-from").addEventListener("input", showDefault);
-  showDefault();
   // Show Open email / Open text only when that field has a value, and
   // update this as the sender types (and again after the greeting is created).
   const paintSendActions = () => {
@@ -2760,7 +2755,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.18";
+const APP_VERSION = "v3.19";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
