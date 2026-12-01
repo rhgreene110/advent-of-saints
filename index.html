@@ -799,9 +799,78 @@ body.kids header { position: relative; z-index: 1; }
 /* v3.10: cover button matches the signature line's width (set in JS) */
 .cover-enter { max-width: 100%; min-width: max-content; box-sizing: border-box; padding-left: 14px; padding-right: 14px; white-space: nowrap; }
 
+  
+/* ---- v3.11: glass panes with snow drifting behind them (replaces the v3.7 pane look) ---- */
+.door-leaf {
+  --frame1: #a3283c; --frame2: #5e1020;
+  --mc: rgba(250, 246, 236, 0.92); --mw: 2px;
+  --snow1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='50'%3E%3Cg fill='white'%3E%3Ccircle cx='6' cy='8' r='1.4'/%3E%3Ccircle cx='27' cy='17' r='1.1'/%3E%3Ccircle cx='15' cy='33' r='1.6'/%3E%3Ccircle cx='34' cy='42' r='1.2'/%3E%3C/g%3E%3C/svg%3E");
+  --snow2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='80'%3E%3Cg fill='white' fill-opacity='.55'%3E%3Ccircle cx='12' cy='14' r='1'/%3E%3Ccircle cx='44' cy='30' r='.9'/%3E%3Ccircle cx='26' cy='58' r='1.1'/%3E%3Ccircle cx='56' cy='70' r='.9'/%3E%3C/g%3E%3C/svg%3E");
+  background: linear-gradient(145deg, var(--frame1), var(--frame2));
+}
+.door-leaf.green { --frame1: #2a7a58; --frame2: #0f3d2e; background: linear-gradient(145deg, var(--frame1), var(--frame2)); }
+.door-scene.newyear .door-leaf { --frame1: #d9b44a; --frame2: #7a5f1a; background: linear-gradient(145deg, var(--frame1), var(--frame2)); }
+.door-leaf::before {
+  background:
+    linear-gradient(90deg, transparent calc(50% - var(--mw) / 2), var(--mc) calc(50% - var(--mw) / 2), var(--mc) calc(50% + var(--mw) / 2), transparent calc(50% + var(--mw) / 2)),
+    linear-gradient(180deg,
+      transparent calc(33.33% - var(--mw) / 2), var(--mc) calc(33.33% - var(--mw) / 2), var(--mc) calc(33.33% + var(--mw) / 2), transparent calc(33.33% + var(--mw) / 2),
+      transparent calc(66.67% - var(--mw) / 2), var(--mc) calc(66.67% - var(--mw) / 2), var(--mc) calc(66.67% + var(--mw) / 2), transparent calc(66.67% + var(--mw) / 2)),
+    linear-gradient(125deg, transparent 18%, rgba(255,255,255,0.26) 27%, rgba(255,255,255,0.07) 33%, transparent 39%, transparent 60%, rgba(255,255,255,0.12) 64%, transparent 69%),
+    var(--snow1),
+    var(--snow2),
+    radial-gradient(ellipse at 50% 28%, rgba(70, 120, 175, 0.92), rgba(22, 44, 82, 0.95) 62%, rgba(10, 22, 46, 0.98));
+  background-size: 100% 100%, 100% 100%, 100% 100%, 40px 50px, 64px 80px, 100% 100%;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.55), inset 0 2px 7px rgba(0,0,0,0.6), inset 0 -1px 0 rgba(255,255,255,0.12);
+  animation: aosSnow 9s linear infinite;
+}
+@keyframes aosSnow {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 0 0, 0 0, 0 0, -40px 100px, 64px 80px, 0 0; }
+}
+/* stagger so the squares don't snow in lockstep */
+.grid > :nth-child(3n) .door-leaf::before { animation-duration: 11s; }
+.grid > :nth-child(3n+1) .door-leaf::before { animation-duration: 9.5s; }
+.grid > :nth-child(4n+1) .door-leaf::before { animation-delay: -2.3s; }
+.grid > :nth-child(4n+2) .door-leaf::before { animation-delay: -5.1s; }
+.grid > :nth-child(4n+3) .door-leaf::before { animation-delay: -7.4s; }
+/* warm light behind the glass on windows you can open */
+.door-scene.openable:not(.opened) .door-leaf::before {
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.55), inset 0 2px 7px rgba(0,0,0,0.55), inset 0 0 16px rgba(255, 196, 92, 0.5);
+}
+@media (max-width: 700px) {
+  .door-leaf { --mw: 1.5px; }
+  .door-leaf::before {
+    background:
+      linear-gradient(90deg, transparent calc(50% - var(--mw) / 2), var(--mc) calc(50% - var(--mw) / 2), var(--mc) calc(50% + var(--mw) / 2), transparent calc(50% + var(--mw) / 2)),
+      linear-gradient(180deg, transparent calc(50% - var(--mw) / 2), var(--mc) calc(50% - var(--mw) / 2), var(--mc) calc(50% + var(--mw) / 2), transparent calc(50% + var(--mw) / 2)),
+      linear-gradient(125deg, transparent 18%, rgba(255,255,255,0.26) 27%, rgba(255,255,255,0.07) 33%, transparent 39%, transparent 60%, rgba(255,255,255,0.12) 64%, transparent 69%),
+      var(--snow1),
+      var(--snow2),
+      radial-gradient(ellipse at 50% 28%, rgba(70, 120, 175, 0.92), rgba(22, 44, 82, 0.95) 62%, rgba(10, 22, 46, 0.98));
+    background-size: 100% 100%, 100% 100%, 100% 100%, 26px 32px, 40px 50px, 100% 100%;
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
+    animation-name: aosSnowSm;
+  }
+}
+@keyframes aosSnowSm {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 0 0, 0 0, 0 0, -26px 64px, 40px 50px, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door-leaf::before { animation: none !important; }
+}
+
+  
+/* v3.11: faded Christmas night scene behind everything (static, no motion) */
+#xmas-scene { position: fixed; left: 0; right: 0; bottom: 0; height: min(72vh, 600px); z-index: 0; opacity: .18; pointer-events: none; }
+#xmas-scene svg { width: 100%; height: 100%; display: block; }
+
   </style>
 </head>
 <body>
+  <div id="xmas-scene" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice"><defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6d0" stop-opacity=".9"/><stop offset=".35" stop-color="#ffe59a" stop-opacity=".35"/><stop offset="1" stop-color="#ffe59a" stop-opacity="0"/></radialGradient><radialGradient id="m" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3c0"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient></defs><circle cx="600" cy="78" r="120" fill="url(#g)"/><path d="M600 18 L608 70 L652 78 L608 86 L600 190 L592 86 L548 78 L592 70 Z" fill="#fff8dc"/><path d="M600 78 L560 40 M600 78 L640 40 M600 78 L566 112 M600 78 L634 112" stroke="#fff3c0" stroke-width="2" opacity=".7"/><path d="M600 190 L600 300" stroke="#fff3c0" stroke-width="3" opacity=".35"/><path d="M0 360 Q160 300 330 338 Q470 368 600 318 Q740 270 900 330 Q1060 380 1200 330 V520 H0 Z" fill="#a9bccf"/><path d="M0 420 Q220 380 420 410 Q620 440 820 400 Q1010 366 1200 404 V520 H0 Z" fill="#c3d2e0"/><g fill="#0e2033"><path d="M70 352 l40 -34 l40 34 v44 h-80 Z"/><path d="M150 360 h60 v40 h-60 Z"/><path d="M146 360 l34 -26 l34 26 Z"/><path d="M232 344 h44 v56 h-44 Z"/><path d="M226 346 q28 -42 56 0 Z"/><path d="M252 302 v-14 M246 296 h12" stroke="#0e2033" stroke-width="3"/><path d="M300 350 l34 -28 l34 28 v46 h-68 Z"/><path d="M850 346 l38 -32 l38 32 v52 h-76 Z"/><path d="M930 356 h56 v44 h-56 Z"/><path d="M926 358 l32 -24 l32 24 Z"/><path d="M1000 340 h30 v60 h-30 Z"/><path d="M996 342 l19 -30 l19 30 Z"/><path d="M1050 352 l36 -30 l36 30 v48 h-72 Z"/></g><g fill="#ffffff"><path d="M70 352 l40 -34 l40 34 l-6 0 l-34 -28 l-34 28 Z"/><path d="M300 350 l34 -28 l34 28 l-6 0 l-28 -22 l-28 22 Z"/><path d="M850 346 l38 -32 l38 32 l-6 0 l-32 -26 l-32 26 Z"/><path d="M1050 352 l36 -30 l36 30 l-6 0 l-30 -24 l-30 24 Z"/><path d="M146 360 l34 -26 l34 26 l-6 0 l-28 -20 l-28 20 Z"/><path d="M926 358 l32 -24 l32 24 l-6 0 l-26 -18 l-26 18 Z"/></g><g fill="#ffd36b"><rect x="84" y="364" width="12" height="12"/><rect x="122" y="364" width="12" height="12"/><rect x="162" y="372" width="10" height="10"/><rect x="190" y="372" width="10" height="10"/><rect x="246" y="360" width="16" height="20" rx="8"/><rect x="314" y="362" width="12" height="12"/><rect x="342" y="362" width="12" height="12"/><rect x="866" y="360" width="12" height="12"/><rect x="898" y="360" width="12" height="12"/><rect x="942" y="368" width="10" height="10"/><rect x="966" y="368" width="10" height="10"/><rect x="1009" y="356" width="12" height="16"/><rect x="1064" y="366" width="12" height="12"/><rect x="1096" y="366" width="12" height="12"/></g><g><circle cx="110" cy="386" r="7" fill="none" stroke="#2e9e5b" stroke-width="4"/><path d="M106 380 l4 3 l4 -3" stroke="#d7263d" stroke-width="2.5" fill="none"/><circle cx="888" cy="384" r="7" fill="none" stroke="#2e9e5b" stroke-width="4"/><path d="M884 378 l4 3 l4 -3" stroke="#d7263d" stroke-width="2.5" fill="none"/></g><path d="M60 344 q30 10 60 0 q30 10 60 0" stroke="#2e9e5b" stroke-width="3" fill="none"/><g fill="#d7263d"><circle cx="90" cy="347" r="2.5"/><circle cx="150" cy="347" r="2.5"/></g><g><circle cx="600" cy="300" r="70" fill="url(#m)" opacity=".7"/><path d="M520 262 L600 214 L680 262 Z" fill="#3a2412"/><path d="M516 264 L600 212 L684 264 L676 266 L600 220 L524 266 Z" fill="#ffffff"/><path d="M532 262 V330 M668 262 V330" stroke="#3a2412" stroke-width="7"/><path d="M528 330 H672" stroke="#3a2412" stroke-width="5"/><path d="M568 330 q-4 -38 10 -50 q10 -8 16 4 q4 12 -2 22 q12 8 10 24 Z" fill="#14263a"/><circle cx="584" cy="276" r="8" fill="#14263a"/><path d="M640 330 v-52 q0 -12 10 -12 q10 0 10 12 v52 Z" fill="#14263a"/><circle cx="650" cy="258" r="8" fill="#14263a"/><path d="M666 330 V246" stroke="#14263a" stroke-width="3"/><path d="M596 318 h34 l-5 12 h-24 Z" fill="#5c3a1e"/><ellipse cx="613" cy="316" rx="13" ry="6" fill="#fff3c0"/></g><g transform="translate(1130 300)"><path d="M0 -70 L28 -20 H14 L36 18 H18 L42 58 H-42 L-18 18 H-36 L-14 -20 H-28 Z" fill="#1f6b45"/><rect x="-6" y="58" width="12" height="14" fill="#5c3a1e"/><path d="M0 -84 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1z" fill="#ffd36b"/><g fill="#ffd36b"><circle cx="-10" cy="-26" r="3"/><circle cx="12" cy="-10" r="3" fill="#ff6b6b"/><circle cx="-18" cy="10" r="3" fill="#7fd1ff"/><circle cx="16" cy="26" r="3"/><circle cx="-24" cy="44" r="3" fill="#ff6b6b"/><circle cx="26" cy="46" r="3" fill="#7fd1ff"/><circle cx="2" cy="40" r="3"/></g></g><g fill="#ffffff" opacity=".8"><circle cx="120" cy="120" r="2"/><circle cx="260" cy="70" r="1.5"/><circle cx="380" cy="150" r="2"/><circle cx="470" cy="60" r="1.5"/><circle cx="760" cy="120" r="2"/><circle cx="860" cy="60" r="1.5"/><circle cx="980" cy="150" r="2"/><circle cx="1100" cy="90" r="1.5"/><circle cx="40" cy="220" r="1.5"/><circle cx="1170" cy="220" r="1.5"/></g></svg></div>
   <div id="festive-bg" aria-hidden="true">
   <div class="festive-stars"></div>
   <div class="festive-sleigh-wrap">
@@ -851,7 +920,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.10</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.11</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -861,7 +930,7 @@ body.kids header { position: relative; z-index: 1; }
       <p class="cover-line">Here’s your digital Advent calendar.</p>
       <p class="cover-sign" id="cover-sign">from Richard and Karen Greene</p>
       <div class="edition-cover" id="edition-cover"></div>
-      <button type="button" class="cover-enter" id="cover-enter">Begin Advent ✦</button>
+      <button type="button" class="cover-enter" id="cover-enter">Enter Advent ✦</button>
       <p class="cover-hint">Tap anywhere to begin</p>
     </div>
   </div>
@@ -884,12 +953,13 @@ body.kids header { position: relative; z-index: 1; }
         — unlocks all windows (December 1 to January 1) for testing. Pick a date and only the windows through that date open, just like the real calendar. Only you see this; visitors get one window per day.
       </p>
       <p class="owner-sheet" id="owner-sheet-row"><a href="https://docs.google.com/spreadsheets/d/11OyzWDGtdDl1UM9kc6higvAgnQNUPfatuYV1cM5YcoE/edit" target="_blank" rel="noopener">📊 Open tracking sheet (sends and window clicks)</a></p>
+      <p class="sneak-row"><button type="button" id="sneak-preview" aria-pressed="false">Sneak Preview</button></p>
       <p class="preview-date" id="preview-date-row" hidden>
         <label for="preview-date">Simulate a date</label>
         <input type="date" id="preview-date" aria-label="Simulate a date">
       </p>
       <p><button type="button" id="send-friend" class="send-link">✉ Send this Advent calendar to a friend</button></p>
-      <p><button type="button" id="reset" class="linkish">Reset opened windows</button></p>
+      <p><button type="button" id="reset" class="linkish">Close All</button></p>
     </footer>
   </div>
   <div id="overlay" class="overlay" aria-hidden="true"></div>
@@ -1555,6 +1625,11 @@ function renderBanner() {
   document.getElementById("preview-toggle").textContent = state.preview ? "Preview mode is on" : "Preview mode is off";
   const dateRow = document.getElementById("preview-date-row");
   if (dateRow) dateRow.hidden = !state.preview;
+  const sneakBtn = document.getElementById("sneak-preview");
+  if (sneakBtn) {
+    sneakBtn.textContent = state.preview ? "Exit Sneak Preview" : "Sneak Preview";
+    sneakBtn.setAttribute("aria-pressed", state.preview ? "true" : "false");
+  }
 }
 
 function openModal(day, doorBtn) {
@@ -1824,6 +1899,41 @@ function bindChrome() {
     syncPreviewURL();
     refresh();
   });
+  // Sneak Preview is open to every visitor. It turns on the same preview view
+  // (all windows, date picker) for this browser tab only (sessionStorage); it
+  // never sets the owner flag, and owner-only links stay hidden.
+  const sneak = document.getElementById("sneak-preview");
+  if (sneak) sneak.addEventListener("click", () => {
+    if (state.preview) {
+      try { sessionStorage.removeItem(SNEAK_KEY); } catch (e) {}
+      state.sneak = false;
+      state.preview = false;
+      state.previewDate = "";
+      const input = document.getElementById("preview-date");
+      if (input) input.value = "";
+      state.today = currentToday();
+      state.opened = loadOpened(state.today);
+      syncPreviewURL();
+      refresh();
+      return;
+    }
+    showSneakConfirm(() => {
+      if (state.isOwner) {
+        document.getElementById("preview-toggle").click();
+      } else {
+        try { sessionStorage.setItem(SNEAK_KEY, "1"); } catch (e) {}
+        state.sneak = true;
+        state.preview = true;
+        state.previewDate = "";
+        state.today = currentToday();
+        state.opened = loadOpened(state.today);
+        syncPreviewURL();
+        refresh();
+      }
+      const input = document.getElementById("preview-date");
+      if (input) input.focus();
+    });
+  });
   const dateInput = document.getElementById("preview-date");
   if (dateInput) {
     const onDate = () => {
@@ -1848,17 +1958,60 @@ function bindChrome() {
   });
 }
 
+// Sneak Preview: owner-only, asks first, then turns on the normal preview mode.
+// Wording lives in these constants so it is easy to change.
+const SNEAK_PREVIEW_CONFIRM = "Are you sure? Some surprises are worth the wait.";
+const SNEAK_PREVIEW_CANCEL = "I\u2019ll wait";
+const SNEAK_PREVIEW_YES = "Peek anyway";
+const SNEAK_KEY = "aos-sneak";
+function showSneakConfirm(onYes) {
+  const opener = document.activeElement;
+  const back = document.createElement("div");
+  back.className = "confirm-back";
+  back.innerHTML = `<div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="sneak-title">
+    <div class="confirm-star" aria-hidden="true">\u2726</div>
+    <h2 id="sneak-title"></h2>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-keep"></button>
+      <button type="button" class="confirm-clear"></button>
+    </div>
+  </div>`;
+  back.querySelector("#sneak-title").textContent = SNEAK_PREVIEW_CONFIRM;
+  const keep = back.querySelector(".confirm-keep");
+  const yes = back.querySelector(".confirm-clear");
+  keep.textContent = SNEAK_PREVIEW_CANCEL;
+  yes.textContent = SNEAK_PREVIEW_YES;
+  document.body.appendChild(back);
+  requestAnimationFrame(() => back.classList.add("show"));
+  keep.focus();
+  const close = (ok) => {
+    document.removeEventListener("keydown", onKey, true);
+    back.classList.remove("show");
+    setTimeout(() => back.remove(), 200);
+    if (!ok && opener && opener.focus) opener.focus();
+    if (ok) onYes();
+  };
+  function onKey(e) {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(false); }
+    else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === keep ? yes : keep).focus(); }
+  }
+  document.addEventListener("keydown", onKey, true);
+  keep.addEventListener("click", () => close(false));
+  yes.addEventListener("click", () => close(true));
+  back.addEventListener("click", (e) => { if (e.target === back) close(false); });
+}
+
 function showResetConfirm(onYes) {
   const opener = document.activeElement;
   const back = document.createElement("div");
   back.className = "confirm-back";
   back.innerHTML = `<div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
     <div class="confirm-star" aria-hidden="true">\u2726</div>
-    <h2 id="confirm-title">Clear the windows for this Advent season?</h2>
+    <h2 id="confirm-title">Close all the windows for this Advent season?</h2>
     <p id="confirm-desc">Every window you\u2019ve opened will close again. Don\u2019t worry, you can open them again anytime.</p>
     <div class="confirm-actions">
       <button type="button" class="confirm-keep">Keep them open</button>
-      <button type="button" class="confirm-clear">Clear calendar</button>
+      <button type="button" class="confirm-clear">Close All</button>
     </div>
   </div>`;
   document.body.appendChild(back);
@@ -2405,7 +2558,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.10";
+const APP_VERSION = "v3.11";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
@@ -2475,9 +2628,13 @@ function init() {
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
   }
   state.isOwner = isOwner;
-  state.preview = isOwner && q.get("preview") === "1";
+  let sneakOn = false;
+  try { sneakOn = !isOwner && sessionStorage.getItem(SNEAK_KEY) === "1"; } catch (e) {}
+  state.sneak = sneakOn;
+  state.preview = (isOwner && q.get("preview") === "1") || sneakOn;
   if (!isOwner) {
-    for (const id of ["preview-toggle", "preview-date-row", "preview-badge", "owner-sheet-row"]) {
+    // The date picker row is shown again (via its hidden attribute) during Sneak Preview.
+    for (const id of ["preview-toggle", "preview-badge", "owner-sheet-row"]) {
       const el = document.getElementById(id);
       const row = id === "preview-toggle" && el ? el.closest("p") : el;
       if (row) row.style.display = "none";
