@@ -868,6 +868,48 @@ body.kids header { position: relative; z-index: 1; }
    image is set from JS by date: empty manger before Dec 25, Christ Child from Dec 25. */
 #xmas-scene { position: fixed; inset: 0; z-index: 0; opacity: .2; pointer-events: none; background-repeat: no-repeat; background-size: cover; background-position: 30% 50%; }
 
+  
+/* v3.14: keep Mary and Joseph in view.
+   Wide screens: the photo is shown clearly with the stable on the left, and all
+   content sits in a column on the right over the open sky.
+   Phones / portrait: the stable is shown as a clear picture band at the top of
+   the page, and the calendar follows below it. */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  :root {
+    --bgW: max(100vw, 179.2vh);                         /* photo width (cover) */
+    --bgX: max(-25vh, calc(100vw - var(--bgW)));        /* trim the left border, never leave a gap */
+    --figR: calc(0.47 * var(--bgW) + var(--bgX));       /* right edge of Mary and Joseph */
+    --colW: min(760px, calc(100vw - var(--figR) - 40px));
+    --colL: calc(var(--figR) + (100vw - var(--figR) - var(--colW)) / 2);
+    --colC: calc(var(--colL) + var(--colW) / 2);
+  }
+  #xmas-scene { opacity: 1; background-size: var(--bgW) auto; background-position: var(--bgX) center; }
+  #xmas-scene::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(7,25,18,.12) 0, rgba(7,25,18,.12) calc(var(--figR) - 30px), rgba(7,25,18,.8) calc(var(--figR) + 60px), rgba(7,25,18,.86) 100%);
+  }
+  .wrap { max-width: none; width: var(--colW); margin-left: var(--colL); margin-right: 0; padding-left: 0; padding-right: 0; }
+  body.kids .kd-grid-l, body.kids .kd-grid-r { display: none; }
+  .cover {
+    background: linear-gradient(90deg, rgba(6,23,16,.08) 0, rgba(6,23,16,.08) calc(var(--figR) - 30px), rgba(6,23,16,.7) calc(var(--figR) + 80px), rgba(6,23,16,.78) 100%);
+    padding-left: calc(var(--figR) + 20px); padding-right: 20px;
+  }
+  body.cover-open .wrap { visibility: hidden; }
+  .overlay, .confirm-back { padding-left: calc(var(--figR) + 16px); }
+  .wait-toast { left: var(--colC); }
+  .app-version { left: var(--colC); }
+}
+@media (max-width: 899.98px), (max-aspect-ratio: 1249/1000) {
+  :root { --u: min(1vw, 6px); --bandH: calc(84 * var(--u)); }
+  #xmas-scene {
+    position: absolute; top: 0; left: 0; right: 0; bottom: auto; height: var(--bandH);
+    opacity: 1; background-size: calc(250 * var(--u)) auto;
+    background-position: calc(50vw - 82.5 * var(--u)) calc(-27 * var(--u));
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 72%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0, #000 72%, transparent 100%);
+  }
+  .wrap { padding-top: calc(var(--bandH) + 2px); }
+}
   </style>
 </head>
 <body>
@@ -921,7 +963,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.13</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.14</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -2133,10 +2175,20 @@ function startSnow() {
   // Christmas Day only: wrapped presents drift down with the snow.
   const gifts = [];
   const GIFT_COLORS = [["#9B1B30","#D4AF37"],["#1F6B4A","#F0D77A"],["#D4AF37","#9B1B30"],["#2C4F8C","#F2F2F2"],["#F2F2F2","#C62E3A"],["#6A2C70","#D4AF37"]];
+  // v3.14: on wide screens Mary and Joseph sit on the left, so most presents
+  // fall over the right-hand column and only a few drift over the stable.
+  function giftMinX() {
+    if (!(window.matchMedia && window.matchMedia("(min-width: 900px) and (min-aspect-ratio: 5/4)").matches)) return 0;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const W = Math.max(vw, 1.792 * vh);
+    const X = Math.max(-0.25 * vh, vw - W);
+    return Math.max(0, Math.min(vw - 200, 0.47 * W + X));
+  }
   function newGift(anyY) {
     const c = GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)];
+    const minX = Math.random() < 0.85 ? giftMinX() : 0;
     return {
-      x: Math.random() * canvas.width,
+      x: minX + Math.random() * (canvas.width - minX),
       y: anyY ? Math.random() * canvas.height : -40,
       w: 30 + Math.random() * 20, // big enough to read as presents, not snow
       s: 0.5 + Math.random() * 0.6,
@@ -2557,7 +2609,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.13";
+const APP_VERSION = "v3.14";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
