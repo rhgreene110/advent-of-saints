@@ -1058,7 +1058,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.20</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.21</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -1947,15 +1947,25 @@ function showWaitToast(day) {
 }
 function onDoorClick(day, btn) {
   if (!canOpen(day)) {
+    const active = document.activeElement;
+    const keepFocus = !active || active === btn || (btn.contains && btn.contains(active)) || active === document.body || active === document.documentElement;
     showWaitToast(day);
     state.tipDay = day;
     renderGrid();
     bindGrid();
+    const refocus = () => {
+      const el = document.querySelector('.door-btn[data-day="' + day + '"]');
+      if (el) el.focus();
+    };
+    if (keepFocus) refocus();
     clearTimeout(onDoorClick._t);
     onDoorClick._t = setTimeout(() => {
+      const cur = document.activeElement;
+      const still = cur && cur.getAttribute && cur.getAttribute("data-day") === String(day);
       state.tipDay = null;
       renderGrid();
       bindGrid();
+      if (still) refocus();
     }, 1800);
     return;
   }
@@ -2114,7 +2124,7 @@ function showSneakConfirm(onYes) {
   };
   function onKey(e) {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(false); }
-    else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === keep ? yes : keep).focus(); }
+    else if (e.key === "Tab") { trapFocusIn(e, back.querySelector(".confirm-box") || back); e.stopPropagation(); }
   }
   document.addEventListener("keydown", onKey, true);
   keep.addEventListener("click", () => close(false));
@@ -2149,10 +2159,7 @@ function showResetConfirm(onYes) {
   };
   function onKey(e) {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(false); }
-    else if (e.key === "Tab") {
-      e.preventDefault();
-      (document.activeElement === keep ? clear : keep).focus();
-    }
+    else if (e.key === "Tab") { trapFocusIn(e, back.querySelector(".confirm-box") || back); e.stopPropagation(); }
   }
   document.addEventListener("keydown", onKey, true);
   keep.addEventListener("click", () => close(false));
@@ -2160,20 +2167,35 @@ function showResetConfirm(onYes) {
   back.addEventListener("click", (e) => { if (e.target === back) close(false); });
 }
 
-function trapFocus(e) {
-  const overlay = document.getElementById("overlay");
-  const nodes = overlay.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-  const list = Array.from(nodes).filter((el) => !el.disabled);
-  if (!list.length) return;
+const FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+function isFocusable(el) {
+  if (!el || el.disabled || el.hidden) return false;
+  if (el.closest && el.closest("[hidden]")) return false;
+  const cs = window.getComputedStyle(el);
+  if (cs.display === "none" || cs.visibility === "hidden") return false;
+  return true;
+}
+function focusables(root) {
+  if (!root) return [];
+  return Array.from(root.querySelectorAll(FOCUSABLE_SEL)).filter(isFocusable);
+}
+function trapFocusIn(e, root) {
+  if (!e || e.key !== "Tab" || !root) return;
+  const list = focusables(root);
+  if (!list.length) { e.preventDefault(); return; }
   const first = list[0];
   const last = list[list.length - 1];
-  if (e.shiftKey && document.activeElement === first) {
-    e.preventDefault();
-    last.focus();
-  } else if (!e.shiftKey && document.activeElement === last) {
+  const active = document.activeElement;
+  const inside = root.contains(active);
+  if (e.shiftKey) {
+    if (!inside || active === first) { e.preventDefault(); last.focus(); }
+  } else if (!inside || active === last) {
     e.preventDefault();
     first.focus();
   }
+}
+function trapFocus(e) {
+  trapFocusIn(e, document.getElementById("overlay"));
 }
 
 // v3.13: faded nativity photo behind the page. Before Christmas the manger is
@@ -2182,8 +2204,8 @@ function trapFocus(e) {
 // v3.15: the picture also follows the window being viewed, so opening the
 // Dec 25 window (or any later one) in preview shows the Christ Child even when
 // no date is picked. The ?v= keeps browsers from showing an old cached copy.
-const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.20";
-const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.20";
+const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.21";
+const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.21";
 let sceneDateKey = "";
 function renderScene() {
   const el = document.getElementById("xmas-scene");
@@ -2652,6 +2674,7 @@ function showSendForm() {
   };
   function onKey(e) {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (e.key === "Tab") trapFocusIn(e, back.querySelector(".send-box") || back);
     e.stopPropagation();
   }
   document.addEventListener("keydown", onKey, true);
@@ -2765,15 +2788,17 @@ function showCover() {
   };
   function onKey(e) {
     if (document.querySelector(".send-box")) return;
+    if (e.key === "Tab") { trapFocusIn(e, cover); e.stopPropagation(); return; }
+    if (e.key === "Escape") { e.preventDefault(); enter(); return; }
     if (e.target && e.target.closest && e.target.closest(".edition-switch")) return;
-    if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); enter(); }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); }
   }
   document.addEventListener("keydown", onKey, true);
   cover.addEventListener("click", enter);
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.20";
+const APP_VERSION = "v3.21";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
@@ -2819,7 +2844,9 @@ function mountCopyright() {
   pop.addEventListener("click", (e) => e.stopPropagation());
   document.addEventListener("click", () => close(false));
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !pop.hidden) { e.preventDefault(); close(true); }
+    if (pop.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); close(true); }
+    else if (e.key === "Tab") { trapFocusIn(e, pop); e.stopPropagation(); }
   });
 }
 
@@ -2880,8 +2907,48 @@ function mountDedications() {
     close(false);
   }, true);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !pop.hidden) { e.preventDefault(); close(true); }
+    if (pop.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); close(true); }
+    else if (e.key === "Tab") { trapFocusIn(e, pop); e.stopPropagation(); }
   });
+}
+
+// Owner and admin tokens are compared to SHA-256 digests so the plaintext
+// never appears in the page source. ?owner= and ?admin= still accept the same values.
+const OWNER_KEY = "aos-owner";
+const OWNER_TOKEN_SHA256 = "52c410da1fe040959de9316d2d1e0f0e0fbce36d732284981b5b37bc52686168";
+const ADMIN_TOKEN_SHA256 = "401e7347fdbe98b104f223c9508075dbcbc955fffce62de0d7d959bc9aa63bb0";
+async function sha256hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str)));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function matchesToken(value, digest) {
+  try {
+    if (!value || !digest || !crypto.subtle) return false;
+    const hex = await sha256hex(value);
+    if (hex.length !== digest.length) return false;
+    let diff = 0;
+    for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ digest.charCodeAt(i);
+    return diff === 0;
+  } catch (err) {
+    return false;
+  }
+}
+function readOwnerFlag() {
+  try { return localStorage.getItem(OWNER_KEY) === "1"; } catch (e) { return false; }
+}
+function writeOwnerFlag(on) {
+  try {
+    if (on) localStorage.setItem(OWNER_KEY, "1");
+    else localStorage.removeItem(OWNER_KEY);
+  } catch (e) {}
+}
+function setOwnerChrome(isOwner) {
+  for (const id of ["preview-toggle", "preview-badge", "owner-sheet-row"]) {
+    const el = document.getElementById(id);
+    const row = id === "preview-toggle" && el ? el.closest("p") : el;
+    if (row) row.style.display = isOwner ? "" : "none";
+  }
 }
 
 function init() {
@@ -2890,57 +2957,80 @@ function init() {
   mountCopyright();
   mountDedications();
   const q = new URLSearchParams(location.search);
-  // Preview is only for Richard. Opening the site once with ?owner=greene-preview
-  // remembers this browser as his; ?owner=off forgets it.
-  const OWNER_KEY = "aos-owner";
-  try {
-    if (q.get("owner") === "greene-preview") localStorage.setItem(OWNER_KEY, "1");
-    if (q.get("owner") === "off") localStorage.removeItem(OWNER_KEY);
-  } catch (e) {}
-  let isOwner = false;
-  try { isOwner = localStorage.getItem(OWNER_KEY) === "1"; } catch (e) {}
-  if (q.has("owner") && history.replaceState) {
-    q.delete("owner");
-    const qs = q.toString();
-    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
-  }
-  state.isOwner = isOwner;
-  let sneakOn = false;
-  try { sneakOn = !isOwner && sessionStorage.getItem(SNEAK_KEY) === "1"; } catch (e) {}
-  state.sneak = sneakOn;
-  state.preview = (isOwner && q.get("preview") === "1") || sneakOn;
-  if (!isOwner) {
-    // The date picker row is shown again (via its hidden attribute) during Sneak Preview.
-    for (const id of ["preview-toggle", "preview-badge", "owner-sheet-row"]) {
-      const el = document.getElementById(id);
-      const row = id === "preview-toggle" && el ? el.closest("p") : el;
-      if (row) row.style.display = "none";
+  // Preview is only for Richard. Opening the site once with the owner token in
+  // ?owner= remembers this browser as his; ?owner=off forgets it.
+  const ownerParam = q.get("owner");
+  const adminParam = q.get("admin");
+  const stripOwnerParam = () => {
+    if (q.has("owner") && history.replaceState) {
+      q.delete("owner");
+      const qs = q.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
     }
+  };
+  const boot = (isOwner) => {
+    state.isOwner = isOwner;
+    let sneakOn = false;
+    try { sneakOn = !isOwner && sessionStorage.getItem(SNEAK_KEY) === "1"; } catch (e) {}
+    state.sneak = sneakOn;
+    state.preview = (isOwner && q.get("preview") === "1") || sneakOn;
+    // The date picker row is shown again (via its hidden attribute) during Sneak Preview.
+    setOwnerChrome(isOwner);
+    window.AOS_DEBUG = q.get("debug") === "1";
+    const dateQ = q.get("date");
+    if (state.preview && dateQ && /^\d{4}-\d{2}-\d{2}$/.test(dateQ)) {
+      state.previewDate = dateQ;
+      const input = document.getElementById("preview-date");
+      if (input) input.value = dateQ;
+    }
+    mountEditionUI();
+    setEdition(initialEdition(), false);
+    state.today = currentToday();
+    state.opened = loadOpened(state.today);
+    for (const d of Array.from(state.opened)) {
+      if (!canOpen(d)) state.opened.delete(d);
+    }
+    refresh();
+    bindChrome();
+    scheduleMidnight();
+    startSnow();
+    showCover();
+    const sf = document.getElementById("send-friend");
+    if (sf) sf.addEventListener("click", showSendForm);
+    const sft = document.getElementById("send-friend-top");
+    if (sft) sft.addEventListener("click", showSendForm);
+  };
+  const checkAdmin = () => {
+    if (!adminParam) return;
+    matchesToken(adminParam, ADMIN_TOKEN_SHA256).then((ok) => { if (ok) showAdminLog(); });
+  };
+  if (ownerParam === "off") {
+    writeOwnerFlag(false);
+    stripOwnerParam();
+    boot(false);
+    checkAdmin();
+  } else if (ownerParam) {
+    const already = readOwnerFlag();
+    if (already) {
+      stripOwnerParam();
+      boot(true);
+      checkAdmin();
+      matchesToken(ownerParam, OWNER_TOKEN_SHA256).then((ok) => { if (ok) writeOwnerFlag(true); });
+    } else {
+      // Hide owner-only controls until the token is confirmed, so a wrong
+      // or still-pending ?owner= value does not flash the owner UI.
+      setOwnerChrome(false);
+      matchesToken(ownerParam, OWNER_TOKEN_SHA256).then((ok) => {
+        if (ok) writeOwnerFlag(true);
+        stripOwnerParam();
+        boot(ok);
+        checkAdmin();
+      });
+    }
+  } else {
+    boot(readOwnerFlag());
+    checkAdmin();
   }
-  window.AOS_DEBUG = q.get("debug") === "1";
-  const dateQ = q.get("date");
-  if (state.preview && dateQ && /^\d{4}-\d{2}-\d{2}$/.test(dateQ)) {
-    state.previewDate = dateQ;
-    const input = document.getElementById("preview-date");
-    if (input) input.value = dateQ;
-  }
-  mountEditionUI();
-  setEdition(initialEdition(), false);
-  state.today = currentToday();
-  state.opened = loadOpened(state.today);
-  for (const d of Array.from(state.opened)) {
-    if (!canOpen(d)) state.opened.delete(d);
-  }
-  refresh();
-  bindChrome();
-  scheduleMidnight();
-  startSnow();
-  showCover();
-  const sf = document.getElementById("send-friend");
-  if (sf) sf.addEventListener("click", showSendForm);
-  const sft = document.getElementById("send-friend-top");
-  if (sft) sft.addEventListener("click", showSendForm);
-  if (new URLSearchParams(location.search).get("admin") === "greene-log") showAdminLog();
 }
 
 if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
