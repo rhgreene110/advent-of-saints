@@ -919,81 +919,53 @@ body.kids header { position: relative; z-index: 1; }
 }
 
   
-/* v3.13: faded nativity photo behind everything (static, no motion). The
-   image is set from JS by date: empty manger before Dec 25, Christ Child from Dec 25. */
-#xmas-hero { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-#xmas-scene { position: absolute; inset: 0; z-index: 0; opacity: .2; pointer-events: none; background-repeat: no-repeat; background-size: cover; background-position: 30% 50%; }
-.scene-scroll { display: none; }
-
-  
-/* v3.14: keep Mary and Joseph in view on wide screens (photo left, content right).
-   v3.23: on phones / portrait, the photo is a full-screen hero at the top of the
-   page; the calendar title, intro and grid follow below, reached by scrolling. */
-@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
-  :root {
-    --bgW: max(100vw, 179.2vh);                         /* photo width (cover) */
-    --bgX: max(-25vh, calc(100vw - var(--bgW)));        /* trim the left border, never leave a gap */
-    --figR: calc(0.47 * var(--bgW) + var(--bgX));       /* right edge of Mary and Joseph */
-    --colW: min(760px, calc(100vw - var(--figR) - 40px));
-    --colL: calc(var(--figR) + (100vw - var(--figR) - var(--colW)) / 2);
-    --colC: calc(var(--colL) + var(--colW) / 2);
-  }
-  #xmas-hero { position: fixed; inset: 0; height: auto; z-index: 0; pointer-events: none; }
-  #xmas-hero .scene-scroll { display: none; }
-  #xmas-scene { opacity: 1; background-size: var(--bgW) auto; background-position: var(--bgX) center; }
-  #xmas-scene::after {
-    content: ""; position: absolute; inset: 0;
-    background: linear-gradient(90deg, rgba(7,25,18,.12) 0, rgba(7,25,18,.12) calc(var(--figR) - 30px), rgba(7,25,18,.8) calc(var(--figR) + 60px), rgba(7,25,18,.86) 100%);
-  }
-  .wrap { max-width: none; width: var(--colW); margin-left: var(--colL); margin-right: 0; padding-left: 0; padding-right: 0; }
-  body.kids .kd-grid-l, body.kids .kd-grid-r { display: none; }
-  .cover {
-    background: linear-gradient(90deg, rgba(6,23,16,.08) 0, rgba(6,23,16,.08) calc(var(--figR) - 30px), rgba(6,23,16,.7) calc(var(--figR) + 80px), rgba(6,23,16,.78) 100%);
-    padding-left: calc(var(--figR) + 20px); padding-right: 20px;
-  }
-  body.cover-open .wrap { visibility: hidden; }
-  .overlay, .confirm-back { padding-left: calc(var(--figR) + 16px); }
-  .wait-toast { left: var(--colC); }
-  .app-version { left: var(--colC); }
+/* v3.13 / v3.25: a faint copy of the nativity photo sits behind the calendar.
+   The full-screen hero at the top of the page shows the same picture clearly.
+   Empty manger through Dec 24; Christ Child from Dec 25 (including preview and opened windows). */
+#xmas-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .2;
+  background-repeat: no-repeat; background-size: cover; background-position: 30% 50%;
 }
-@media (max-width: 899.98px), (max-aspect-ratio: 1249/1000) {
-  #xmas-hero {
-    position: relative; inset: auto; width: 100%;
-    height: 100vh; height: 100dvh; height: 100svh;
-    z-index: 2; overflow: hidden; pointer-events: auto;
-    background: #071912;
-  }
-  #xmas-scene {
-    position: absolute; inset: 0; height: auto; bottom: 0;
-    opacity: 1; background-size: cover; background-position: 30% 50%;
-    background-repeat: no-repeat;
-    -webkit-mask-image: none; mask-image: none;
-  }
-  .scene-scroll {
-    display: flex; align-items: center; justify-content: center;
-    position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%);
-    width: 48px; height: 48px; padding: 0; margin: 0;
-    border: 0; background: transparent; color: var(--gold-light);
-    cursor: pointer; z-index: 1; opacity: .85;
-    pointer-events: auto;
-    animation: sceneScrollBob 2.2s ease-in-out infinite;
-  }
-  .scene-scroll:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; border-radius: 999px; }
-  .scene-scroll-icon {
-    display: block; width: 14px; height: 14px; margin-top: -6px;
-    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
-    transform: rotate(45deg);
-    filter: drop-shadow(0 1px 3px rgba(0,0,0,.85));
-  }
-  @keyframes sceneScrollBob {
-    0%, 100% { opacity: .55; transform: translateX(-50%) translateY(0); }
-    50% { opacity: 1; transform: translateX(-50%) translateY(6px); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .scene-scroll { animation: none; }
-  }
-  .wrap { padding-top: 20px; }
+#xmas-hero {
+  position: relative; width: 100%;
+  height: 100vh; height: 100dvh; height: 100svh;
+  z-index: 2; overflow: hidden; pointer-events: auto;
+  background: #071912;
+}
+#xmas-scene {
+  position: absolute; inset: 0; opacity: 1; pointer-events: none;
+  background-repeat: no-repeat; background-size: cover; background-position: 30% 50%;
+}
+.scene-scroll {
+  display: flex; align-items: center; justify-content: center;
+  position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: 48px; height: 48px; padding: 0; margin: 0;
+  border: 0; background: transparent; color: var(--gold-light);
+  cursor: pointer; z-index: 1; opacity: .85;
+  pointer-events: auto;
+  animation: sceneScrollBob 2.2s ease-in-out infinite;
+}
+.scene-scroll:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; border-radius: 999px; }
+.scene-scroll-icon {
+  display: block; width: 14px; height: 14px; margin-top: -6px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.85));
+}
+@keyframes sceneScrollBob {
+  0%, 100% { opacity: .55; transform: translateX(-50%) translateY(0); }
+  50% { opacity: 1; transform: translateX(-50%) translateY(6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-scroll { animation: none; }
+}
+.wrap { padding-top: 28px; }
+
+/* Wide / landscape: show the whole photo (contain) on a matching dark backdrop
+   so Mary and Joseph are not cropped. Phones keep cover, positioned on their faces. */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  #xmas-scene { background-size: contain; background-position: center center; }
 }
   
 /* v3.15: Dedications button (bottom line, left of ©) and its popover */
@@ -1038,6 +1010,7 @@ body.kids header { position: relative; z-index: 1; }
   </style>
 </head>
 <body>
+  <div id="xmas-bg" aria-hidden="true"></div>
   <div id="xmas-hero">
     <div id="xmas-scene" aria-hidden="true"></div>
     <button type="button" class="scene-scroll" id="scene-scroll" aria-label="Scroll to the calendar">
@@ -1093,7 +1066,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.24</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.25</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -1700,7 +1673,7 @@ function doorNumber(day) {
 function renderTitle() {
   const y = seasonYear(state.today);
   const h1 = document.getElementById("title");
-  if (h1) h1.textContent = "Merry Christmas " + y;
+  if (h1) h1.textContent = "Merry Christmas";
   const todayLine = document.getElementById("today-line");
   if (todayLine) {
     const t = state.today;
@@ -2239,8 +2212,8 @@ function trapFocus(e) {
 // v3.15: the picture also follows the window being viewed, so opening the
 // Dec 25 window (or any later one) in preview shows the Christ Child even when
 // no date is picked. The ?v= keeps browsers from showing an old cached copy.
-const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.24";
-const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.24";
+const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.25";
+const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.25";
 let sceneDateKey = "";
 function renderScene() {
   const el = document.getElementById("xmas-scene");
@@ -2259,9 +2232,12 @@ function renderScene() {
     renderScene._warm = true;
     [SCENE_BEFORE, SCENE_XMAS].forEach((u) => { const im = new Image(); im.src = u; });
   }
-  if (el.dataset.src === src) return;
-  el.dataset.src = src;
-  el.style.backgroundImage = 'url("' + src + '")';
+  for (const node of [el, document.getElementById("xmas-bg")]) {
+    if (!node) continue;
+    if (node.dataset.src === src) continue;
+    node.dataset.src = src;
+    node.style.backgroundImage = 'url("' + src + '")';
+  }
 }
 
 function refresh() {
@@ -2762,7 +2738,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.24";
+const APP_VERSION = "v3.25";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
