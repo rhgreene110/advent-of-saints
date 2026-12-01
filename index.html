@@ -272,6 +272,42 @@ h1 {
   z-index: 5;
 }
 .door-scene.show-tip .tooltip { opacity: 1; }
+/* v3.27: date tip on flipped windows (hover / keyboard focus) */
+.date-tip {
+  position: absolute; left: 50%; bottom: calc(100% + 8px);
+  transform: translateX(calc(-50% + var(--tip-shift, 0px)));
+  width: max-content; max-width: min(230px, calc(100vw - 16px));
+  padding: 6px 10px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #163528, #0A2A20);
+  color: var(--cream);
+  font-size: 0.72rem; line-height: 1.35; letter-spacing: 0.01em;
+  text-align: center; white-space: normal;
+  box-shadow: 0 6px 16px rgba(0,0,0,.45);
+  opacity: 0; visibility: hidden;
+  pointer-events: none;
+  z-index: 8;
+  transition: opacity .15s ease, visibility .15s ease;
+}
+.date-tip::after {
+  content: ""; position: absolute; left: 50%; top: 100%;
+  transform: translateX(calc(-50% - var(--tip-shift, 0px)));
+  border: 6px solid transparent; border-top-color: var(--gold);
+}
+.date-tip.tip-below { bottom: auto; top: calc(100% + 8px); }
+.date-tip.tip-below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--gold); }
+@media (hover: hover) and (pointer: fine) {
+  .door-scene.opened:hover { z-index: 7; }
+  .door-scene.opened:hover .date-tip { opacity: 1; visibility: visible; }
+}
+.door-scene.opened:has(.door-btn:focus-visible),
+.door-scene.opened.show-date-tip { z-index: 7; }
+.door-scene.opened:has(.door-btn:focus-visible) .date-tip,
+.door-scene.opened.show-date-tip .date-tip { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .date-tip { transition: none; }
+}
 .wait-toast {
   position: fixed; left: 50%; top: 50%; z-index: 60;
   transform: translate(-50%, -50%) scale(0.94); opacity: 0; pointer-events: none;
@@ -329,6 +365,14 @@ h1 {
   from { transform: scale(0.6); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
+.modal-date {
+  margin: 0 40px 4px 0;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--gold-light);
+  letter-spacing: 0.02em;
+}
 .hint {
   text-align: center;
   color: var(--gold-light);
@@ -377,6 +421,29 @@ footer button, footer .linkish {
   font: inherit; text-decoration: underline;
 }
 .preview-row { margin: 12px 0 8px; }
+.sneak-row { text-align: center; margin: 12px 0 4px; }
+.sneak-row button {
+  appearance: none; background: none; border: 0; padding: 0;
+  color: var(--gold-light); cursor: pointer;
+  font: inherit; text-decoration: underline;
+}
+.sneak-row button:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+.preview-note {
+  text-align: center;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--cream-dim);
+  opacity: 0.9;
+  max-width: 34em;
+  margin: 18px auto 0;
+  padding: 0 12px 56px;
+}
+.preview-note[hidden] { display: none; }
+body.preview-note-on .wrap { padding-bottom: 96px; }
+@media (max-width: 400px) {
+  .preview-note { font-size: 0.68rem; padding: 0 16px 56px 12px; }
+  body.preview-note-on .wrap { padding-bottom: 108px; }
+}
 .preview-date {
   margin: 8px 0 0;
 }
@@ -1072,7 +1139,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.26</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.27</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -1099,19 +1166,19 @@ body.kids header { position: relative; z-index: 1; }
     </header>
     <div class="cal-weekdays" id="weekdays" aria-hidden="true"></div>
     <div class="grid" id="grid"></div>
+    <p class="sneak-row"><button type="button" id="sneak-preview" aria-pressed="false">Sneak Preview</button></p>
     <footer>
       <p class="preview-row">
         <button type="button" id="preview-toggle" aria-pressed="false">Preview mode is off</button>
-        — unlocks all windows (December 1 to January 1) for testing. Pick a date and only the windows through that date open, just like the real calendar. Only you see this; visitors get one window per day.
       </p>
       <p class="owner-sheet" id="owner-sheet-row"><a href="https://docs.google.com/spreadsheets/d/11OyzWDGtdDl1UM9kc6higvAgnQNUPfatuYV1cM5YcoE/edit" target="_blank" rel="noopener">📊 Open tracking sheet (sends and window clicks)</a></p>
-      <p class="sneak-row"><button type="button" id="sneak-preview" aria-pressed="false">Sneak Preview</button></p>
       <p class="preview-date" id="preview-date-row" hidden>
         <label for="preview-date">Simulate a date</label>
         <input type="date" id="preview-date" aria-label="Simulate a date">
       </p>
       <p><button type="button" id="send-friend" class="send-link">✉ Send this Advent calendar to a friend</button></p>
       <p><button type="button" id="reset" class="linkish">Close All</button></p>
+      <p class="preview-note" id="preview-note" hidden>Preview mode is on — unlocks all windows (December 1 to January 1) for testing. Pick a date and only the windows through that date open, just like the real calendar. Only you see this; visitors get one window per day.</p>
     </footer>
   </div>
   <div id="overlay" class="overlay" aria-hidden="true"></div>
@@ -1415,6 +1482,16 @@ function opensLabel(day, today) {
   if (day === 32) return "January 1, " + (y + 1);
   return "December " + day;
 }
+function windowDateLabel(day) {
+  if (day === 32) return "January 1";
+  return "December " + day;
+}
+function flippedDateText(day, today) {
+  const date = windowDateLabel(day);
+  const s = saintFor(day, today);
+  const name = s && s.name ? String(s.name) : "";
+  return name ? date + " · " + name : date;
+}
 function saintFor(day, today) {
   if (day === 30 && holyFamilyIsDec30(seasonYear(today)) && typeof HOLY_FAMILY !== "undefined") {
     return HOLY_FAMILY;
@@ -1715,18 +1792,25 @@ function renderGrid() {
       day === 32 ? "newyear" : "",
     ].filter(Boolean).join(" ");
     const leafClass = "door-leaf" + (day % 2 === 0 && day !== 32 ? " green" : "");
+    const dateText = flippedDateText(day, state.today);
     const label = unlocked
-      ? (opened ? "Reopen " + opensLabel(day, state.today) : "Open " + opensLabel(day, state.today))
+      ? (opened
+          ? dateText + ". Reopen this window."
+          : "Open " + opensLabel(day, state.today))
       : "Locked. Opens " + opensLabel(day, state.today);
     const tip = unlocked ? "" : `<span class="tooltip">Opens ${opensLabel(day, state.today)}</span>`;
+    const dateTip = opened
+      ? `<span class="date-tip" aria-hidden="true">${escapeHtml(dateText)}</span>`
+      : "";
     const thumb = opened ? doorThumb(day, year) : "";
     return `<div class="${classes}" data-day="${day}">
-      <button type="button" class="door-btn" data-day="${day}" aria-label="${label}" ${unlocked ? "" : 'aria-disabled="true"'}>
+      <button type="button" class="door-btn" data-day="${day}" aria-label="${escapeHtml(label)}" ${unlocked ? "" : 'aria-disabled="true"'}>
         <span class="door-flip">
           <span class="${leafClass}"><span class="door-num">${doorNumber(day)}${unlocked ? "" : lockSvg()}</span></span>
           <span class="door-back" aria-hidden="true">${thumb}</span>
         </span>
       </button>
+      ${dateTip}
       ${tip}
     </div>`;
   }).join("");
@@ -1752,7 +1836,21 @@ function renderBanner() {
   } else {
     bannerEl.textContent = "";
   }
-  bannerEl.hidden = !state.preview;
+  // Owner preview shows the long explanation on the lowest footer line instead
+  // of repeating it in the header banner. Keep a short status when a date is
+  // picked, and keep the generic banner for Sneak Preview (non-owner) visitors.
+  if (state.preview && !state.previewDate && state.isOwner) {
+    bannerEl.textContent = "";
+    bannerEl.hidden = true;
+  } else {
+    bannerEl.hidden = !state.preview;
+  }
+  const note = document.getElementById("preview-note");
+  if (note) {
+    const showNote = !!(state.isOwner && state.preview);
+    note.hidden = !showNote;
+    document.body.classList.toggle("preview-note-on", showNote);
+  }
   document.getElementById("preview-badge").classList.toggle("on", state.preview);
   document.getElementById("preview-toggle").setAttribute("aria-pressed", state.preview ? "true" : "false");
   document.getElementById("preview-toggle").textContent = state.preview ? "Preview mode is on" : "Preview mode is off";
@@ -1884,6 +1982,7 @@ function paintModal() {
   const dialogLabel = isXmas ? "Christmas day" : isNewYear ? "New Year's Day" : "Saint of the day";
   overlay.innerHTML = `<div class="modal${state.edition === "kids" ? " kid-modal" : ""}" role="dialog" aria-modal="true" aria-label="${dialogLabel}">
     <button type="button" class="close-x" id="close-x" aria-label="Close">×</button>
+    <p class="modal-date">${escapeHtml(flippedDateText(day, state.today))}</p>
     <button type="button" class="pic-btn" id="pic-btn" aria-label="${aria}" aria-expanded="${state.revealed ? "true" : "false"}">
       ${picture}
     </button>
@@ -2004,9 +2103,39 @@ function onDoorClick(day, btn) {
   setTimeout(finish, 680);
 }
 
+function placeDateTip(scene) {
+  const tip = scene && scene.querySelector(".date-tip");
+  if (!tip) return;
+  tip.classList.remove("tip-below");
+  tip.style.setProperty("--tip-shift", "0px");
+  const pad = 8;
+  const r = tip.getBoundingClientRect();
+  let shift = 0;
+  if (r.left < pad) shift = pad - r.left;
+  if (r.right > window.innerWidth - pad) shift += (window.innerWidth - pad) - r.right;
+  tip.style.setProperty("--tip-shift", shift + "px");
+  const r2 = tip.getBoundingClientRect();
+  if (r2.top < pad) tip.classList.add("tip-below");
+}
+function setDateTip(scene, on) {
+  if (!scene) return;
+  scene.classList.toggle("show-date-tip", !!on);
+  if (on) placeDateTip(scene);
+}
 function bindGrid() {
   document.querySelectorAll(".door-btn").forEach((btn) => {
     btn.addEventListener("click", () => onDoorClick(Number(btn.getAttribute("data-day")), btn));
+    const scene = btn.closest(".door-scene");
+    if (scene && scene.classList.contains("opened") && scene.querySelector(".date-tip")) {
+      btn.addEventListener("mouseenter", () => setDateTip(scene, true));
+      btn.addEventListener("mouseleave", () => setDateTip(scene, false));
+      btn.addEventListener("focus", () => {
+        if (btn.matches(":focus-visible")) setDateTip(scene, true);
+      });
+      btn.addEventListener("blur", (e) => {
+        if (!scene.contains(e.relatedTarget)) setDateTip(scene, false);
+      });
+    }
   });
 }
 
@@ -2213,7 +2342,7 @@ function trapFocus(e) {
 // v3.26: the full-screen hero always shows the no-baby nativity photo, on every
 // date (including Dec 25 through Jan 1, preview, and opened windows). The ?v=
 // keeps browsers from showing an old cached copy.
-const SCENE_PHOTO = "img/mary-and-joseph-without-baby.jpg?v=3.26";
+const SCENE_PHOTO = "img/mary-and-joseph-without-baby.jpg?v=3.27";
 function renderScene() {
   const el = document.getElementById("xmas-scene");
   if (!el) return;
@@ -2721,7 +2850,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.26";
+const APP_VERSION = "v3.27";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
