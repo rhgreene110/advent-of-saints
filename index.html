@@ -864,14 +864,14 @@ body.kids header { position: relative; z-index: 1; }
 }
 
   
-/* v3.11: faded Christmas night scene behind everything (static, no motion) */
-#xmas-scene { position: fixed; left: 0; right: 0; bottom: 0; height: min(72vh, 600px); z-index: 0; opacity: .18; pointer-events: none; }
-#xmas-scene svg { width: 100%; height: 100%; display: block; }
+/* v3.13: faded nativity photo behind everything (static, no motion). The
+   image is set from JS by date: empty manger before Dec 25, Christ Child from Dec 25. */
+#xmas-scene { position: fixed; inset: 0; z-index: 0; opacity: .2; pointer-events: none; background-repeat: no-repeat; background-size: cover; background-position: 30% 50%; }
 
   </style>
 </head>
 <body>
-  <div id="xmas-scene" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice"><defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6d0" stop-opacity=".9"/><stop offset=".35" stop-color="#ffe59a" stop-opacity=".35"/><stop offset="1" stop-color="#ffe59a" stop-opacity="0"/></radialGradient><radialGradient id="m" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3c0"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient></defs><circle cx="600" cy="78" r="120" fill="url(#g)"/><path d="M600 18 L608 70 L652 78 L608 86 L600 190 L592 86 L548 78 L592 70 Z" fill="#fff8dc"/><path d="M600 78 L560 40 M600 78 L640 40 M600 78 L566 112 M600 78 L634 112" stroke="#fff3c0" stroke-width="2" opacity=".7"/><path d="M600 190 L600 300" stroke="#fff3c0" stroke-width="3" opacity=".35"/><path d="M0 360 Q160 300 330 338 Q470 368 600 318 Q740 270 900 330 Q1060 380 1200 330 V520 H0 Z" fill="#a9bccf"/><path d="M0 420 Q220 380 420 410 Q620 440 820 400 Q1010 366 1200 404 V520 H0 Z" fill="#c3d2e0"/><g fill="#0e2033"><path d="M70 352 l40 -34 l40 34 v44 h-80 Z"/><path d="M150 360 h60 v40 h-60 Z"/><path d="M146 360 l34 -26 l34 26 Z"/><path d="M232 344 h44 v56 h-44 Z"/><path d="M226 346 q28 -42 56 0 Z"/><path d="M252 302 v-14 M246 296 h12" stroke="#0e2033" stroke-width="3"/><path d="M300 350 l34 -28 l34 28 v46 h-68 Z"/><path d="M850 346 l38 -32 l38 32 v52 h-76 Z"/><path d="M930 356 h56 v44 h-56 Z"/><path d="M926 358 l32 -24 l32 24 Z"/><path d="M1000 340 h30 v60 h-30 Z"/><path d="M996 342 l19 -30 l19 30 Z"/><path d="M1050 352 l36 -30 l36 30 v48 h-72 Z"/></g><g fill="#ffffff"><path d="M70 352 l40 -34 l40 34 l-6 0 l-34 -28 l-34 28 Z"/><path d="M300 350 l34 -28 l34 28 l-6 0 l-28 -22 l-28 22 Z"/><path d="M850 346 l38 -32 l38 32 l-6 0 l-32 -26 l-32 26 Z"/><path d="M1050 352 l36 -30 l36 30 l-6 0 l-30 -24 l-30 24 Z"/><path d="M146 360 l34 -26 l34 26 l-6 0 l-28 -20 l-28 20 Z"/><path d="M926 358 l32 -24 l32 24 l-6 0 l-26 -18 l-26 18 Z"/></g><g fill="#ffd36b"><rect x="84" y="364" width="12" height="12"/><rect x="122" y="364" width="12" height="12"/><rect x="162" y="372" width="10" height="10"/><rect x="190" y="372" width="10" height="10"/><rect x="246" y="360" width="16" height="20" rx="8"/><rect x="314" y="362" width="12" height="12"/><rect x="342" y="362" width="12" height="12"/><rect x="866" y="360" width="12" height="12"/><rect x="898" y="360" width="12" height="12"/><rect x="942" y="368" width="10" height="10"/><rect x="966" y="368" width="10" height="10"/><rect x="1009" y="356" width="12" height="16"/><rect x="1064" y="366" width="12" height="12"/><rect x="1096" y="366" width="12" height="12"/></g><g><circle cx="110" cy="386" r="7" fill="none" stroke="#2e9e5b" stroke-width="4"/><path d="M106 380 l4 3 l4 -3" stroke="#d7263d" stroke-width="2.5" fill="none"/><circle cx="888" cy="384" r="7" fill="none" stroke="#2e9e5b" stroke-width="4"/><path d="M884 378 l4 3 l4 -3" stroke="#d7263d" stroke-width="2.5" fill="none"/></g><path d="M60 344 q30 10 60 0 q30 10 60 0" stroke="#2e9e5b" stroke-width="3" fill="none"/><g fill="#d7263d"><circle cx="90" cy="347" r="2.5"/><circle cx="150" cy="347" r="2.5"/></g><g><circle cx="600" cy="300" r="70" fill="url(#m)" opacity=".7"/><path d="M520 262 L600 214 L680 262 Z" fill="#3a2412"/><path d="M516 264 L600 212 L684 264 L676 266 L600 220 L524 266 Z" fill="#ffffff"/><path d="M532 262 V330 M668 262 V330" stroke="#3a2412" stroke-width="7"/><path d="M528 330 H672" stroke="#3a2412" stroke-width="5"/><path d="M568 330 q-4 -38 10 -50 q10 -8 16 4 q4 12 -2 22 q12 8 10 24 Z" fill="#14263a"/><circle cx="584" cy="276" r="8" fill="#14263a"/><path d="M640 330 v-52 q0 -12 10 -12 q10 0 10 12 v52 Z" fill="#14263a"/><circle cx="650" cy="258" r="8" fill="#14263a"/><path d="M666 330 V246" stroke="#14263a" stroke-width="3"/><path d="M596 318 h34 l-5 12 h-24 Z" fill="#5c3a1e"/><ellipse cx="613" cy="316" rx="13" ry="6" fill="#fff3c0"/></g><g transform="translate(1130 300)"><path d="M0 -70 L28 -20 H14 L36 18 H18 L42 58 H-42 L-18 18 H-36 L-14 -20 H-28 Z" fill="#1f6b45"/><rect x="-6" y="58" width="12" height="14" fill="#5c3a1e"/><path d="M0 -84 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1z" fill="#ffd36b"/><g fill="#ffd36b"><circle cx="-10" cy="-26" r="3"/><circle cx="12" cy="-10" r="3" fill="#ff6b6b"/><circle cx="-18" cy="10" r="3" fill="#7fd1ff"/><circle cx="16" cy="26" r="3"/><circle cx="-24" cy="44" r="3" fill="#ff6b6b"/><circle cx="26" cy="46" r="3" fill="#7fd1ff"/><circle cx="2" cy="40" r="3"/></g></g><g fill="#ffffff" opacity=".8"><circle cx="120" cy="120" r="2"/><circle cx="260" cy="70" r="1.5"/><circle cx="380" cy="150" r="2"/><circle cx="470" cy="60" r="1.5"/><circle cx="760" cy="120" r="2"/><circle cx="860" cy="60" r="1.5"/><circle cx="980" cy="150" r="2"/><circle cx="1100" cy="90" r="1.5"/><circle cx="40" cy="220" r="1.5"/><circle cx="1170" cy="220" r="1.5"/></g></svg></div>
+  <div id="xmas-scene" aria-hidden="true"></div>
   <div id="festive-bg" aria-hidden="true">
   <div class="festive-stars"></div>
   <div class="festive-sleigh-wrap">
@@ -921,7 +921,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.12</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.13</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -2037,10 +2037,27 @@ function trapFocus(e) {
   }
 }
 
+// v3.13: faded nativity photo behind the page. Before Christmas the manger is
+// empty; from December 25 on (by the calendar's own "today", so preview dates
+// count too) the Christ Child is there. Only the photo in use is loaded.
+const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg";
+const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg";
+function renderScene() {
+  const el = document.getElementById("xmas-scene");
+  if (!el) return;
+  const t = state.today;
+  const xmas = new Date(seasonYear(t), 11, 25);
+  const src = startOfLocalDay(t).getTime() >= xmas.getTime() ? SCENE_XMAS : SCENE_BEFORE;
+  if (el.dataset.src === src) return;
+  el.dataset.src = src;
+  el.style.backgroundImage = 'url("' + src + '")';
+}
+
 function refresh() {
   state.today = currentToday();
   renderTitle();
   renderBanner();
+  renderScene();
   renderWeekdays();
   renderGrid();
   bindGrid();
@@ -2540,7 +2557,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.12";
+const APP_VERSION = "v3.13";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
