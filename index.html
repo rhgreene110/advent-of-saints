@@ -534,6 +534,16 @@ body.send-open { overflow: hidden; }
 .send-box input[type=text]::placeholder { color: var(--cream-dim); opacity: .5; font-style: italic; }
 .send-box input[type=text]:focus { outline: 2px solid var(--gold-light); outline-offset: 1px; }
 .send-box .send-note { font-size: .8rem; opacity: .75; margin: 6px 0 0; text-align: left; }
+.send-fields {
+  display: grid; grid-template-columns: 3.7em 1fr; column-gap: 8px; row-gap: 8px;
+  align-items: center; margin-top: 8px;
+}
+.send-fields label {
+  margin: 0; padding: 0; font-size: .85rem; line-height: 1.2; white-space: nowrap;
+  text-align: right; color: var(--gold-light);
+}
+.send-fields input[type=text] { min-width: 0; }
+.send-fields .send-note { grid-column: 2; margin: 0; }
 .send-box .confirm-actions { margin-top: 0; justify-content: center; width: 100%; }
 .send-result { margin-top: 14px; }
 .send-result textarea {
@@ -2491,16 +2501,18 @@ function showSendForm() {
     </div>
     <div class="send-body">
       <form id="send-form" novalidate>
-        <label for="send-from">From</label>
-        <input type="text" id="send-from" maxlength="80" autocomplete="name">
-        <p class="send-note">Type your own name, or leave it blank to sign it from the name shown.</p>
-        <label for="send-to">To</label>
-        <input type="text" id="send-to" maxlength="80" placeholder="John and Sally Smith">
-        <label for="send-email">Their email</label>
-        <input type="text" id="send-email" inputmode="email" maxlength="120" placeholder="name@example.com" autocomplete="off">
-        <label for="send-phone">Their mobile number, for a text</label>
-        <input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off">
-        <p class="send-note">Fill in either one, or both.</p>
+        <div class="send-fields">
+          <label for="send-from">From:</label>
+          <input type="text" id="send-from" maxlength="80" autocomplete="name">
+          <p class="send-note">Type your own name, or leave it blank to sign it from the name shown.</p>
+          <label for="send-to">To:</label>
+          <input type="text" id="send-to" maxlength="80" placeholder="John and Sally Smith">
+          <label for="send-email">Email</label>
+          <input type="text" id="send-email" inputmode="email" maxlength="120" placeholder="name@example.com" autocomplete="off">
+          <label for="send-phone">Phone</label>
+          <input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off">
+          <p class="send-note">Fill in either one, or both.</p>
+        </div>
         <div class="send-edition-row">
           <span class="send-ed-lbl" aria-hidden="true">Send</span>
           ${editionSwitchHtml("ed-send", "send-switch edition-switch--compact", "Version to send")}
