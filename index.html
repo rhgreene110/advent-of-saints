@@ -753,13 +753,20 @@ body.kids header { position: relative; z-index: 1; }
 }
 
   
-/* v3.7: send row = "Send" + the same Adults/Children switch as the page */
-.send-box .send-edition-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: nowrap; margin: 16px 0 2px; }
-.send-box .send-ed-lbl { font-size: .95rem; color: var(--gold-light); }
+/* v3.7 / v3.17: send row = "Send" + Adults/Children switch + "version" */
+.send-box .send-edition-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: nowrap; margin: 16px 0 2px; white-space: nowrap; }
+.send-box .send-ed-lbl { font-size: .95rem; color: var(--gold-light); flex: 0 0 auto; }
 .edition-switch--compact .ed-btn { font-size: .86rem; padding: 7px 12px; min-height: 38px; }
 @media (max-width: 420px) {
-  .edition-switch--compact .ed-btn { font-size: .76rem; padding: 7px 9px; min-height: 36px; }
+  .send-box .send-edition-row { gap: 5px; }
+  .send-box .send-ed-lbl { font-size: .82rem; }
+  .edition-switch--compact .ed-btn { font-size: .76rem; padding: 7px 8px; min-height: 36px; }
   .edition-switch--compact { gap: 2px; padding: 3px; }
+}
+@media (max-width: 370px) {
+  .send-box .send-edition-row { gap: 4px; }
+  .send-box .send-ed-lbl { font-size: .78rem; }
+  .edition-switch--compact .ed-btn { font-size: .72rem; padding: 6px 7px; }
 }
 
   
@@ -942,6 +949,13 @@ body.kids header { position: relative; z-index: 1; }
 .dedications-list li { padding: 5px 0; }
 .dedications-list li + li { border-top: 1px dotted rgba(212,175,55,.22); }
 .dedications-list:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+  
+/* v3.17: Open email / Open text are <a> tags; their inline display was
+   overriding the hidden attribute, so an unused button still appeared. */
+.send-box .confirm-actions a.confirm-clear {
+  text-decoration: none; display: inline-block; padding: 10px 18px; border-radius: 999px;
+}
+.send-box .confirm-actions [hidden] { display: none !important; }
   </style>
 </head>
 <body>
@@ -995,7 +1009,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.16</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.17</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -2119,8 +2133,8 @@ function trapFocus(e) {
 // v3.15: the picture also follows the window being viewed, so opening the
 // Dec 25 window (or any later one) in preview shows the Christ Child even when
 // no date is picked. The ?v= keeps browsers from showing an old cached copy.
-const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.16";
-const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.16";
+const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.17";
+const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.17";
 let sceneDateKey = "";
 function renderScene() {
   const el = document.getElementById("xmas-scene");
@@ -2446,6 +2460,7 @@ function showSendForm() {
       <div class="send-edition-row">
         <span class="send-ed-lbl" aria-hidden="true">Send</span>
         ${editionSwitchHtml("ed-send", "send-switch edition-switch--compact", "Version to send")}
+        <span class="send-ed-lbl" aria-hidden="true">version</span>
       </div>
       <label for="send-personal">Your own greeting (optional; leave blank to use ours)</label>
       <textarea id="send-personal" maxlength="600" rows="6"></textarea>
@@ -2462,8 +2477,8 @@ function showSendForm() {
       <textarea id="send-msg" readonly></textarea>
       <div class="confirm-actions">
         <button type="button" class="confirm-keep" id="send-copy">Copy</button>
-        <a class="confirm-clear" id="send-mail" style="text-decoration:none;display:inline-block;padding:10px 18px;border-radius:999px" href="#" hidden>Open email</a>
-        <a class="confirm-clear" id="send-sms" style="text-decoration:none;display:inline-block;padding:10px 18px;border-radius:999px" href="#" hidden>Open text message</a>
+        <a class="confirm-clear" id="send-mail" href="#" hidden>Open email</a>
+        <a class="confirm-clear" id="send-sms" href="#" hidden>Open text message</a>
         <button type="button" class="confirm-keep" id="send-share" hidden>Share\u2026</button>
       </div>
       <p class="send-note">This opens your own email or messages app with the greeting filled in. Nothing is sent until you press send there.</p>
@@ -2519,6 +2534,15 @@ function showSendForm() {
   $("send-to").addEventListener("input", showDefault);
   $("send-from").addEventListener("input", showDefault);
   showDefault();
+  // Show Open email / Open text only when that field has a value, and
+  // update this as the sender types (and again after the greeting is created).
+  const paintSendActions = () => {
+    const email = String($("send-email").value || "").trim();
+    const phone = String($("send-phone").value || "").trim();
+    $("send-mail").hidden = !email;
+    $("send-sms").hidden = !phone;
+  };
+  $("send-email").addEventListener("input", paintSendActions);
   const phoneInput = $("send-phone");
   phoneInput.addEventListener("input", (e) => {
     const before = phoneInput.value;
@@ -2529,7 +2553,9 @@ function showSendForm() {
     }
     phoneInput.value = formatPhone(digits);
     phoneInput.dataset.prev = phoneInput.value;
+    paintSendActions();
   });
+  paintSendActions();
   const close = () => {
     document.removeEventListener("keydown", onKey, true);
     back.classList.remove("show");
@@ -2565,15 +2591,14 @@ function showSendForm() {
     $("send-msg-label").textContent = from + " sending to " + to + " (" + editionLabel(edition) + ")";
     $("send-msg").value = msg;
     if (email) {
-      $("send-mail").hidden = false;
       $("send-mail").href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Merry Christmas, " + to + "!") + "&body=" + encodeURIComponent(msg);
     }
     if (phone) {
-      $("send-sms").hidden = false;
       const num = phone.replace(/[^\d+]/g, "");
       const sep = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?";
       $("send-sms").href = "sms:" + num + sep + "body=" + encodeURIComponent(sms);
     }
+    paintSendActions();
     const go = email ? $("send-mail") : $("send-sms");
     if (navigator.share) {
       $("send-share").hidden = false;
@@ -2657,7 +2682,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.16";
+const APP_VERSION = "v3.17";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
