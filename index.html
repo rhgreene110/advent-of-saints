@@ -910,6 +910,38 @@ body.kids header { position: relative; z-index: 1; }
   }
   .wrap { padding-top: calc(var(--bandH) + 2px); }
 }
+  
+/* v3.15: Dedications button (bottom line, left of ©) and its popover */
+.dedications-btn {
+  position: fixed; z-index: 9;
+  right: calc(44px + env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  height: 28px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--gold-dim); background: rgba(10, 42, 32, 0.8); color: var(--gold-light);
+  font: italic .8rem/1 Georgia, serif; letter-spacing: .03em; cursor: pointer; opacity: .8;
+  box-shadow: 0 2px 6px rgba(0,0,0,.4); transition: opacity .2s ease, border-color .2s ease;
+}
+.dedications-btn:hover, .dedications-btn:focus-visible, .dedications-btn[aria-expanded="true"] { opacity: 1; border-color: var(--gold-light); outline: none; }
+.dedications-btn:focus-visible { box-shadow: 0 0 0 2px var(--gold-light); }
+.dedications-pop {
+  position: fixed; z-index: 9;
+  right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+  width: min(280px, calc(100vw - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  padding: 12px 14px 12px; border-radius: 12px;
+  border: 1px solid var(--gold); background: linear-gradient(180deg, #163528, #0A2A20);
+  box-shadow: 0 10px 28px rgba(0,0,0,.55); color: var(--cream);
+  font-family: Georgia, serif; text-align: center;
+}
+.dedications-pop[hidden] { display: none; }
+.dedications-title { margin: 2px 30px 8px; font-size: 1.05rem; font-weight: normal; font-style: italic; color: var(--gold-light); letter-spacing: .04em; }
+.dedications-list {
+  list-style: none; margin: 0; padding: 4px 6px;
+  max-height: min(46vh, 260px); overflow-y: auto; overscroll-behavior: contain;
+  border-top: 1px solid rgba(212,175,55,.35); border-bottom: 1px solid rgba(212,175,55,.35);
+  font-size: .95rem; line-height: 1.5;
+}
+.dedications-list li { padding: 5px 0; }
+.dedications-list li + li { border-top: 1px dotted rgba(212,175,55,.22); }
+.dedications-list:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -963,7 +995,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.14</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.15</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -1660,6 +1692,8 @@ function openModal(day, doorBtn) {
   const s = saintFor(day, state.today);
   if (!s) return;
   state.modalDay = day;
+  state.sceneDay = day; // v3.15: background follows the opened window (Dec 25 on shows the Christ Child)
+  renderScene();
   state.revealed = true; // show picture and saint's details together, no extra tap
   state.lastDoor = doorBtn;
   const overlay = document.getElementById("overlay");
@@ -2082,14 +2116,28 @@ function trapFocus(e) {
 // v3.13: faded nativity photo behind the page. Before Christmas the manger is
 // empty; from December 25 on (by the calendar's own "today", so preview dates
 // count too) the Christ Child is there. Only the photo in use is loaded.
-const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg";
-const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg";
+// v3.15: the picture also follows the window being viewed, so opening the
+// Dec 25 window (or any later one) in preview shows the Christ Child even when
+// no date is picked. The ?v= keeps browsers from showing an old cached copy.
+const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.15";
+const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.15";
+let sceneDateKey = "";
 function renderScene() {
   const el = document.getElementById("xmas-scene");
   if (!el) return;
   const t = state.today;
+  // A new date (picked, or midnight) starts fresh from that date.
+  const key = t.toDateString() + (state.preview ? "|preview" : "");
+  if (key !== sceneDateKey) { sceneDateKey = key; state.sceneDay = null; }
   const xmas = new Date(seasonYear(t), 11, 25);
-  const src = startOfLocalDay(t).getTime() >= xmas.getTime() ? SCENE_XMAS : SCENE_BEFORE;
+  const byDate = startOfLocalDay(t).getTime() >= xmas.getTime();
+  const byWindow = state.sceneDay != null && state.sceneDay >= 25;
+  const src = byDate || byWindow ? SCENE_XMAS : SCENE_BEFORE;
+  if (state.preview && !renderScene._warm) {
+    // In preview the date can jump either way, so fetch the other picture now.
+    renderScene._warm = true;
+    [SCENE_BEFORE, SCENE_XMAS].forEach((u) => { const im = new Image(); im.src = u; });
+  }
   if (el.dataset.src === src) return;
   el.dataset.src = src;
   el.style.backgroundImage = 'url("' + src + '")';
@@ -2609,7 +2657,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.14";
+const APP_VERSION = "v3.15";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
@@ -2659,10 +2707,72 @@ function mountCopyright() {
   });
 }
 
+// v3.15: "Dedications" button on the bottom line, just left of the © button.
+// Opens a small popover with a scrolling list of names.
+const DEDICATIONS = [
+  "Karen Greene",
+  "Christian Cockerham",
+  "Rachael Stover",
+  "Gabriele Vianna",
+  "Tabitha Duncan",
+  "Richard Greene Jr.",
+  "Ken Tobola",
+];
+function mountDedications() {
+  if (document.getElementById("dedications-btn")) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "dedications-btn";
+  btn.className = "dedications-btn";
+  btn.textContent = "Dedications";
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", "dedications-pop");
+  btn.setAttribute("aria-haspopup", "dialog");
+  const pop = document.createElement("div");
+  pop.id = "dedications-pop";
+  pop.className = "dedications-pop";
+  pop.setAttribute("role", "dialog");
+  pop.setAttribute("aria-labelledby", "dedications-title");
+  pop.hidden = true;
+  pop.innerHTML = `<button type="button" class="copyright-x dedications-x" aria-label="Close dedications">\u00D7</button>
+    <h2 id="dedications-title" class="dedications-title">Dedications</h2>
+    <ul class="dedications-list" tabindex="0" aria-label="Dedicated to"></ul>`;
+  const list = pop.querySelector(".dedications-list");
+  DEDICATIONS.forEach((n) => { const li = document.createElement("li"); li.textContent = n; list.appendChild(li); });
+  document.body.appendChild(btn);
+  document.body.appendChild(pop);
+  const close = (refocus) => {
+    if (pop.hidden) return;
+    pop.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    if (refocus) btn.focus();
+  };
+  btn.addEventListener("click", () => {
+    if (pop.hidden) {
+      pop.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      list.scrollTop = 0;
+      pop.querySelector(".dedications-x").focus();
+    } else close(false);
+  });
+  pop.querySelector(".dedications-x").addEventListener("click", () => close(true));
+  // Any click outside the button and the popover closes it (capture phase, so
+  // other buttons that stop their own clicks still close it).
+  document.addEventListener("click", (e) => {
+    if (pop.hidden) return;
+    if (btn.contains(e.target) || pop.contains(e.target)) return;
+    close(false);
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !pop.hidden) { e.preventDefault(); close(true); }
+  });
+}
+
 function init() {
   const ver = document.getElementById("app-version");
   if (ver) ver.textContent = APP_VERSION;
   mountCopyright();
+  mountDedications();
   const q = new URLSearchParams(location.search);
   // Preview is only for Richard. Opening the site once with ?owner=greene-preview
   // remembers this browser as his; ?owner=off forgets it.
