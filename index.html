@@ -38,14 +38,6 @@ body {
   width: 100%; height: 100%;
   pointer-events: none; z-index: 4; /* above the calendar so heavy snow is visible on phones; below modal (10) and toast (60) */
 }
-#gifts {
-  position: fixed; inset: 0;
-  width: 100%; height: 100%;
-  pointer-events: none; z-index: 4; /* before Dec 25: same stacking as today, in front of the calendar */
-}
-/* v3.23: when the Christ Child photo is up, presents fall behind the calendar
-   (visible in gaps and around the edges) but stay in front of the background photo. */
-body.scene-xmas #gifts { z-index: 2; }
 .wrap {
   position: relative; z-index: 3;
   max-width: 880px;
@@ -1101,8 +1093,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <canvas id="gifts" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.23</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.24</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -2248,8 +2239,8 @@ function trapFocus(e) {
 // v3.15: the picture also follows the window being viewed, so opening the
 // Dec 25 window (or any later one) in preview shows the Christ Child even when
 // no date is picked. The ?v= keeps browsers from showing an old cached copy.
-const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.23";
-const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.23";
+const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.24";
+const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.24";
 let sceneDateKey = "";
 function renderScene() {
   const el = document.getElementById("xmas-scene");
@@ -2263,7 +2254,6 @@ function renderScene() {
   const byWindow = state.sceneDay != null && state.sceneDay >= 25;
   const xmasPhoto = byDate || byWindow;
   const src = xmasPhoto ? SCENE_XMAS : SCENE_BEFORE;
-  document.body.classList.toggle("scene-xmas", xmasPhoto);
   if (state.preview && !renderScene._warm) {
     // In preview the date can jump either way, so fetch the other picture now.
     renderScene._warm = true;
@@ -2313,21 +2303,13 @@ function syncPreviewURL() {
 function startSnow() {
   const canvas = document.getElementById("snow");
   if (!canvas || !canvas.getContext) return;
-  // Presents live on their own canvas so they can stack behind the calendar
-  // from Dec 25 while snow stays in front.
-  const giftCanvas = document.getElementById("gifts") || canvas;
-  // Reduced-motion devices still get the snow and presents, just drifting slower.
+  // Reduced-motion devices still get the snow, just drifting slower.
   const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.4 : 1;
   const ctx = canvas.getContext("2d");
-  const gctx = giftCanvas.getContext("2d") || ctx;
   const flakes = [];
   function resize() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    if (giftCanvas !== canvas) {
-      giftCanvas.width = window.innerWidth;
-      giftCanvas.height = window.innerHeight;
-    }
   }
   resize();
   window.addEventListener("resize", resize);
@@ -2359,78 +2341,6 @@ function startSnow() {
     dbg.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:80;background:rgba(0,0,0,.75);color:#F0D77A;font:12px/1.4 monospace;padding:6px 8px;border-radius:6px;pointer-events:none";
     document.body.appendChild(dbg);
   }
-  // Christmas Day only: wrapped presents drift down with the snow.
-  const gifts = [];
-  const GIFT_COLORS = [["#9B1B30","#D4AF37"],["#1F6B4A","#F0D77A"],["#D4AF37","#9B1B30"],["#2C4F8C","#F2F2F2"],["#F2F2F2","#C62E3A"],["#6A2C70","#D4AF37"]];
-  // v3.14: on wide screens Mary and Joseph sit on the left, so most presents
-  // fall over the right-hand column and only a few drift over the stable.
-  function giftMinX() {
-    if (!(window.matchMedia && window.matchMedia("(min-width: 900px) and (min-aspect-ratio: 5/4)").matches)) return 0;
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const W = Math.max(vw, 1.792 * vh);
-    const X = Math.max(-0.25 * vh, vw - W);
-    return Math.max(0, Math.min(vw - 200, 0.47 * W + X));
-  }
-  function newGift(anyY) {
-    const c = GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)];
-    const minX = Math.random() < 0.85 ? giftMinX() : 0;
-    return {
-      x: minX + Math.random() * ((giftCanvas.width || canvas.width) - minX),
-      y: anyY ? Math.random() * (giftCanvas.height || canvas.height) : -40,
-      w: 30 + Math.random() * 20, // big enough to read as presents, not snow
-      s: 0.5 + Math.random() * 0.6,
-      rot: Math.random() * Math.PI * 2,
-      vr: (Math.random() - 0.5) * 0.02,
-      sway: Math.random() * Math.PI * 2,
-      box: c[0], ribbon: c[1],
-    };
-  }
-  function drawGift(g) {
-    const w = g.w, h = w * 0.8;
-    gctx.save();
-    gctx.translate(g.x, g.y);
-    gctx.rotate(g.rot);
-    gctx.shadowColor = "rgba(0,0,0,0.55)"; // dark edge so every color stands out on the night sky
-    gctx.shadowBlur = 6;
-    gctx.fillStyle = g.box;
-    gctx.fillRect(-w / 2, -h / 2, w, h);
-    gctx.shadowBlur = 0;
-    gctx.strokeStyle = "rgba(255,255,255,0.55)";
-    gctx.lineWidth = 1;
-    gctx.strokeRect(-w / 2, -h / 2, w, h);
-    gctx.fillStyle = "rgba(255,255,255,0.18)";
-    gctx.fillRect(-w / 2, -h / 2, w, h * 0.22); // lid
-    gctx.fillStyle = g.ribbon;
-    gctx.fillRect(-w * 0.09, -h / 2, w * 0.18, h);
-    gctx.fillRect(-w / 2, -h * 0.09, w, h * 0.18);
-    gctx.beginPath(); // bow loops
-    gctx.ellipse(-w * 0.17, -h / 2 - w * 0.08, w * 0.17, w * 0.1, -0.5, 0, Math.PI * 2);
-    gctx.ellipse(w * 0.17, -h / 2 - w * 0.08, w * 0.17, w * 0.1, 0.5, 0, Math.PI * 2);
-    gctx.fill();
-    gctx.beginPath();
-    gctx.arc(0, -h / 2 - w * 0.04, w * 0.07, 0, Math.PI * 2);
-    gctx.fill();
-    gctx.restore();
-  }
-  function isChristmasDay() {
-    const now = (typeof state !== "undefined" && state.today) ? state.today : new Date();
-    return now.getMonth() === 11 && now.getDate() === 25;
-  }
-  function drawGifts(small) {
-    const want = isChristmasDay() ? (small ? 22 : 28) : 0;
-    while (gifts.length < want) gifts.push(newGift(true));
-    if (gifts.length > want) gifts.length = want;
-    giftCanvas.setAttribute("data-gifts", String(gifts.length));
-    if (gctx !== ctx) gctx.clearRect(0, 0, giftCanvas.width, giftCanvas.height);
-    for (const g of gifts) {
-      g.y += g.s * calm;
-      g.sway += 0.015;
-      g.x += Math.sin(g.sway) * 0.5;
-      g.rot += g.vr;
-      if (g.y > giftCanvas.height + 40) Object.assign(g, newGift(false));
-      drawGift(g);
-    }
-  }
   function tick() {
     const k = snowLevel();
     const small = window.innerWidth < 700;
@@ -2442,10 +2352,9 @@ function startSnow() {
       canvas.setAttribute("data-flakes", String(target));
       if (window.AOS_DEBUG) console.log("[advent] snow level", k.toFixed(2), "flakes", target, "date", state.today.toDateString());
     }
-    if (dbg) dbg.textContent = "date " + state.today.toDateString() + " | preview " + (state.preview ? "on" : "off") + " | snow " + k.toFixed(2) + " | flakes " + flakes.length + " | presents " + gifts.length + (calm < 1 ? " | reduced motion" : "");
+    if (dbg) dbg.textContent = "date " + state.today.toDateString() + " | preview " + (state.preview ? "on" : "off") + " | snow " + k.toFixed(2) + " | flakes " + flakes.length + (calm < 1 ? " | reduced motion" : "");
     const big = 1 + k * 0.6, fast = 1 + k * 0.8, amax = 0.45 + k * 0.25;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    drawGifts(small);
     for (const f of flakes) {
       f.y += f.s0 * fast * calm;
       f.x += Math.sin(f.y * 0.02) * 0.3;
@@ -2853,7 +2762,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.23";
+const APP_VERSION = "v3.24";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
