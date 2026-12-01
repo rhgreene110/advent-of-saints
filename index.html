@@ -38,6 +38,14 @@ body {
   width: 100%; height: 100%;
   pointer-events: none; z-index: 4; /* above the calendar so heavy snow is visible on phones; below modal (10) and toast (60) */
 }
+#gifts {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none; z-index: 4; /* before Dec 25: same stacking as today, in front of the calendar */
+}
+/* v3.23: when the Christ Child photo is up, presents fall behind the calendar
+   (visible in gaps and around the edges) but stay in front of the background photo. */
+body.scene-xmas #gifts { z-index: 2; }
 .wrap {
   position: relative; z-index: 3;
   max-width: 880px;
@@ -921,14 +929,14 @@ body.kids header { position: relative; z-index: 1; }
   
 /* v3.13: faded nativity photo behind everything (static, no motion). The
    image is set from JS by date: empty manger before Dec 25, Christ Child from Dec 25. */
-#xmas-scene { position: fixed; inset: 0; z-index: 0; opacity: .2; pointer-events: none; background-repeat: no-repeat; background-size: cover; background-position: 30% 50%; }
+#xmas-hero { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#xmas-scene { position: absolute; inset: 0; z-index: 0; opacity: .2; pointer-events: none; background-repeat: no-repeat; background-size: cover; background-position: 30% 50%; }
+.scene-scroll { display: none; }
 
   
-/* v3.14: keep Mary and Joseph in view.
-   Wide screens: the photo is shown clearly with the stable on the left, and all
-   content sits in a column on the right over the open sky.
-   Phones / portrait: the stable is shown as a clear picture band at the top of
-   the page, and the calendar follows below it. */
+/* v3.14: keep Mary and Joseph in view on wide screens (photo left, content right).
+   v3.23: on phones / portrait, the photo is a full-screen hero at the top of the
+   page; the calendar title, intro and grid follow below, reached by scrolling. */
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
   :root {
     --bgW: max(100vw, 179.2vh);                         /* photo width (cover) */
@@ -938,6 +946,8 @@ body.kids header { position: relative; z-index: 1; }
     --colL: calc(var(--figR) + (100vw - var(--figR) - var(--colW)) / 2);
     --colC: calc(var(--colL) + var(--colW) / 2);
   }
+  #xmas-hero { position: fixed; inset: 0; height: auto; z-index: 0; pointer-events: none; }
+  #xmas-hero .scene-scroll { display: none; }
   #xmas-scene { opacity: 1; background-size: var(--bgW) auto; background-position: var(--bgX) center; }
   #xmas-scene::after {
     content: ""; position: absolute; inset: 0;
@@ -955,15 +965,43 @@ body.kids header { position: relative; z-index: 1; }
   .app-version { left: var(--colC); }
 }
 @media (max-width: 899.98px), (max-aspect-ratio: 1249/1000) {
-  :root { --u: min(1vw, 6px); --bandH: calc(84 * var(--u)); }
-  #xmas-scene {
-    position: absolute; top: 0; left: 0; right: 0; bottom: auto; height: var(--bandH);
-    opacity: 1; background-size: calc(250 * var(--u)) auto;
-    background-position: calc(50vw - 82.5 * var(--u)) calc(-27 * var(--u));
-    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 72%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 0, #000 72%, transparent 100%);
+  #xmas-hero {
+    position: relative; inset: auto; width: 100%;
+    height: 100vh; height: 100dvh; height: 100svh;
+    z-index: 2; overflow: hidden; pointer-events: auto;
+    background: #071912;
   }
-  .wrap { padding-top: calc(var(--bandH) + 2px); }
+  #xmas-scene {
+    position: absolute; inset: 0; height: auto; bottom: 0;
+    opacity: 1; background-size: cover; background-position: 30% 50%;
+    background-repeat: no-repeat;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  .scene-scroll {
+    display: flex; align-items: center; justify-content: center;
+    position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: 48px; height: 48px; padding: 0; margin: 0;
+    border: 0; background: transparent; color: var(--gold-light);
+    cursor: pointer; z-index: 1; opacity: .85;
+    pointer-events: auto;
+    animation: sceneScrollBob 2.2s ease-in-out infinite;
+  }
+  .scene-scroll:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; border-radius: 999px; }
+  .scene-scroll-icon {
+    display: block; width: 14px; height: 14px; margin-top: -6px;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,.85));
+  }
+  @keyframes sceneScrollBob {
+    0%, 100% { opacity: .55; transform: translateX(-50%) translateY(0); }
+    50% { opacity: 1; transform: translateX(-50%) translateY(6px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene-scroll { animation: none; }
+  }
+  .wrap { padding-top: 20px; }
 }
   
 /* v3.15: Dedications button (bottom line, left of ©) and its popover */
@@ -1008,7 +1046,12 @@ body.kids header { position: relative; z-index: 1; }
   </style>
 </head>
 <body>
-  <div id="xmas-scene" aria-hidden="true"></div>
+  <div id="xmas-hero">
+    <div id="xmas-scene" aria-hidden="true"></div>
+    <button type="button" class="scene-scroll" id="scene-scroll" aria-label="Scroll to the calendar">
+      <span class="scene-scroll-icon" aria-hidden="true"></span>
+    </button>
+  </div>
   <div id="festive-bg" aria-hidden="true">
   <div class="festive-stars"></div>
   <div class="festive-sleigh-wrap">
@@ -1058,7 +1101,8 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.22</div>
+  <canvas id="gifts" aria-hidden="true"></canvas>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.23</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -2204,8 +2248,8 @@ function trapFocus(e) {
 // v3.15: the picture also follows the window being viewed, so opening the
 // Dec 25 window (or any later one) in preview shows the Christ Child even when
 // no date is picked. The ?v= keeps browsers from showing an old cached copy.
-const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.22";
-const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.22";
+const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.23";
+const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.23";
 let sceneDateKey = "";
 function renderScene() {
   const el = document.getElementById("xmas-scene");
@@ -2217,7 +2261,9 @@ function renderScene() {
   const xmas = new Date(seasonYear(t), 11, 25);
   const byDate = startOfLocalDay(t).getTime() >= xmas.getTime();
   const byWindow = state.sceneDay != null && state.sceneDay >= 25;
-  const src = byDate || byWindow ? SCENE_XMAS : SCENE_BEFORE;
+  const xmasPhoto = byDate || byWindow;
+  const src = xmasPhoto ? SCENE_XMAS : SCENE_BEFORE;
+  document.body.classList.toggle("scene-xmas", xmasPhoto);
   if (state.preview && !renderScene._warm) {
     // In preview the date can jump either way, so fetch the other picture now.
     renderScene._warm = true;
@@ -2267,13 +2313,21 @@ function syncPreviewURL() {
 function startSnow() {
   const canvas = document.getElementById("snow");
   if (!canvas || !canvas.getContext) return;
+  // Presents live on their own canvas so they can stack behind the calendar
+  // from Dec 25 while snow stays in front.
+  const giftCanvas = document.getElementById("gifts") || canvas;
   // Reduced-motion devices still get the snow and presents, just drifting slower.
   const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.4 : 1;
   const ctx = canvas.getContext("2d");
+  const gctx = giftCanvas.getContext("2d") || ctx;
   const flakes = [];
   function resize() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
+    if (giftCanvas !== canvas) {
+      giftCanvas.width = window.innerWidth;
+      giftCanvas.height = window.innerHeight;
+    }
   }
   resize();
   window.addEventListener("resize", resize);
@@ -2321,8 +2375,8 @@ function startSnow() {
     const c = GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)];
     const minX = Math.random() < 0.85 ? giftMinX() : 0;
     return {
-      x: minX + Math.random() * (canvas.width - minX),
-      y: anyY ? Math.random() * canvas.height : -40,
+      x: minX + Math.random() * ((giftCanvas.width || canvas.width) - minX),
+      y: anyY ? Math.random() * (giftCanvas.height || canvas.height) : -40,
       w: 30 + Math.random() * 20, // big enough to read as presents, not snow
       s: 0.5 + Math.random() * 0.6,
       rot: Math.random() * Math.PI * 2,
@@ -2333,30 +2387,30 @@ function startSnow() {
   }
   function drawGift(g) {
     const w = g.w, h = w * 0.8;
-    ctx.save();
-    ctx.translate(g.x, g.y);
-    ctx.rotate(g.rot);
-    ctx.shadowColor = "rgba(0,0,0,0.55)"; // dark edge so every color stands out on the night sky
-    ctx.shadowBlur = 6;
-    ctx.fillStyle = g.box;
-    ctx.fillRect(-w / 2, -h / 2, w, h);
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = "rgba(255,255,255,0.55)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(-w / 2, -h / 2, w, h);
-    ctx.fillStyle = "rgba(255,255,255,0.18)";
-    ctx.fillRect(-w / 2, -h / 2, w, h * 0.22); // lid
-    ctx.fillStyle = g.ribbon;
-    ctx.fillRect(-w * 0.09, -h / 2, w * 0.18, h);
-    ctx.fillRect(-w / 2, -h * 0.09, w, h * 0.18);
-    ctx.beginPath(); // bow loops
-    ctx.ellipse(-w * 0.17, -h / 2 - w * 0.08, w * 0.17, w * 0.1, -0.5, 0, Math.PI * 2);
-    ctx.ellipse(w * 0.17, -h / 2 - w * 0.08, w * 0.17, w * 0.1, 0.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(0, -h / 2 - w * 0.04, w * 0.07, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    gctx.save();
+    gctx.translate(g.x, g.y);
+    gctx.rotate(g.rot);
+    gctx.shadowColor = "rgba(0,0,0,0.55)"; // dark edge so every color stands out on the night sky
+    gctx.shadowBlur = 6;
+    gctx.fillStyle = g.box;
+    gctx.fillRect(-w / 2, -h / 2, w, h);
+    gctx.shadowBlur = 0;
+    gctx.strokeStyle = "rgba(255,255,255,0.55)";
+    gctx.lineWidth = 1;
+    gctx.strokeRect(-w / 2, -h / 2, w, h);
+    gctx.fillStyle = "rgba(255,255,255,0.18)";
+    gctx.fillRect(-w / 2, -h / 2, w, h * 0.22); // lid
+    gctx.fillStyle = g.ribbon;
+    gctx.fillRect(-w * 0.09, -h / 2, w * 0.18, h);
+    gctx.fillRect(-w / 2, -h * 0.09, w, h * 0.18);
+    gctx.beginPath(); // bow loops
+    gctx.ellipse(-w * 0.17, -h / 2 - w * 0.08, w * 0.17, w * 0.1, -0.5, 0, Math.PI * 2);
+    gctx.ellipse(w * 0.17, -h / 2 - w * 0.08, w * 0.17, w * 0.1, 0.5, 0, Math.PI * 2);
+    gctx.fill();
+    gctx.beginPath();
+    gctx.arc(0, -h / 2 - w * 0.04, w * 0.07, 0, Math.PI * 2);
+    gctx.fill();
+    gctx.restore();
   }
   function isChristmasDay() {
     const now = (typeof state !== "undefined" && state.today) ? state.today : new Date();
@@ -2366,13 +2420,14 @@ function startSnow() {
     const want = isChristmasDay() ? (small ? 22 : 28) : 0;
     while (gifts.length < want) gifts.push(newGift(true));
     if (gifts.length > want) gifts.length = want;
-    canvas.setAttribute("data-gifts", String(gifts.length));
+    giftCanvas.setAttribute("data-gifts", String(gifts.length));
+    if (gctx !== ctx) gctx.clearRect(0, 0, giftCanvas.width, giftCanvas.height);
     for (const g of gifts) {
       g.y += g.s * calm;
       g.sway += 0.015;
       g.x += Math.sin(g.sway) * 0.5;
       g.rot += g.vr;
-      if (g.y > canvas.height + 40) Object.assign(g, newGift(false));
+      if (g.y > giftCanvas.height + 40) Object.assign(g, newGift(false));
       drawGift(g);
     }
   }
@@ -2798,7 +2853,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.22";
+const APP_VERSION = "v3.23";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
@@ -2960,11 +3015,25 @@ function setOwnerChrome(isOwner) {
   }
 }
 
+function mountSceneScroll() {
+  const btn = document.getElementById("scene-scroll");
+  if (!btn || btn.dataset.bound) return;
+  btn.dataset.bound = "1";
+  btn.addEventListener("click", () => {
+    const t = document.getElementById("title") || document.querySelector(".wrap");
+    if (t) {
+      try { t.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      catch (err) { t.scrollIntoView(); }
+    }
+  });
+}
+
 function init() {
   const ver = document.getElementById("app-version");
   if (ver) ver.textContent = APP_VERSION;
   mountCopyright();
   mountDedications();
+  mountSceneScroll();
   const q = new URLSearchParams(location.search);
   // Preview is only for Richard. Opening the site once with the owner token in
   // ?owner= remembers this browser as his; ?owner=off forgets it.
