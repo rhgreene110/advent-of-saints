@@ -1058,7 +1058,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.21</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.22</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -2204,8 +2204,8 @@ function trapFocus(e) {
 // v3.15: the picture also follows the window being viewed, so opening the
 // Dec 25 window (or any later one) in preview shows the Christ Child even when
 // no date is picked. The ?v= keeps browsers from showing an old cached copy.
-const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.21";
-const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.21";
+const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.22";
+const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.22";
 let sceneDateKey = "";
 function renderScene() {
   const el = document.getElementById("xmas-scene");
@@ -2798,7 +2798,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.21";
+const APP_VERSION = "v3.22";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
@@ -2914,10 +2914,12 @@ function mountDedications() {
 }
 
 // Owner and admin tokens are compared to SHA-256 digests so the plaintext
-// never appears in the page source. ?owner= and ?admin= still accept the same values.
-const OWNER_KEY = "aos-owner";
-const OWNER_TOKEN_SHA256 = "52c410da1fe040959de9316d2d1e0f0e0fbce36d732284981b5b37bc52686168";
-const ADMIN_TOKEN_SHA256 = "401e7347fdbe98b104f223c9508075dbcbc955fffce62de0d7d959bc9aa63bb0";
+// never appears in the page source. The storage key is versioned so an older
+// owner flag cannot unlock the page after a token rotation.
+const OWNER_KEY = "aos-owner-v2";
+const OWNER_KEY_LEGACY = "aos-owner";
+const OWNER_TOKEN_SHA256 = "a7649f581cf8471f2fae0af9f56cb3f2b77ec37f0c7b919dedfcfb13f02552b9";
+const ADMIN_TOKEN_SHA256 = "0d15a959ec5f784b7bff9183737832d59b467fd7825229b990268b66f67649dd";
 async function sha256hex(str) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str)));
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -2934,11 +2936,18 @@ async function matchesToken(value, digest) {
     return false;
   }
 }
+function clearLegacyOwnerFlag() {
+  try { localStorage.removeItem(OWNER_KEY_LEGACY); } catch (e) {}
+}
 function readOwnerFlag() {
-  try { return localStorage.getItem(OWNER_KEY) === "1"; } catch (e) { return false; }
+  try {
+    clearLegacyOwnerFlag();
+    return localStorage.getItem(OWNER_KEY) === "1";
+  } catch (e) { return false; }
 }
 function writeOwnerFlag(on) {
   try {
+    clearLegacyOwnerFlag();
     if (on) localStorage.setItem(OWNER_KEY, "1");
     else localStorage.removeItem(OWNER_KEY);
   } catch (e) {}
