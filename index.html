@@ -501,10 +501,18 @@ body.send-open { overflow: hidden; }
   max-height: 100%;
   padding: 0; overflow: hidden;
 }
-.send-header { flex: 0 0 auto; text-align: center; padding: 16px 22px 8px; }
+.send-header { flex: 0 0 auto; text-align: center; position: relative; padding: 16px 52px 8px; }
 .send-header .confirm-star { margin: 0; }
 .send-header h2 { margin: 6px 0 4px; }
 .send-header p { margin: 0; }
+.send-box .send-close {
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; margin: 0;
+  border: 0; background: transparent; color: var(--gold-light);
+  font-size: 1.7rem; line-height: 1; cursor: pointer; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+}
+.send-box .send-close:hover { color: var(--cream); }
+.send-box .send-close:focus-visible { outline: 2px solid var(--gold-light); outline-offset: -4px; color: var(--cream); }
 .send-body {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
   -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
@@ -526,7 +534,7 @@ body.send-open { overflow: hidden; }
 .send-box input[type=text]::placeholder { color: var(--cream-dim); opacity: .5; font-style: italic; }
 .send-box input[type=text]:focus { outline: 2px solid var(--gold-light); outline-offset: 1px; }
 .send-box .send-note { font-size: .8rem; opacity: .75; margin: 6px 0 0; text-align: left; }
-.send-box .confirm-actions { margin-top: 16px; }
+.send-box .confirm-actions { margin-top: 0; justify-content: center; width: 100%; }
 .send-result { margin-top: 14px; }
 .send-result textarea {
   width: 100%; min-height: 190px; line-height: 1.45; font: inherit; font-size: .92rem; padding: 9px 11px; border-radius: 8px;
@@ -1040,7 +1048,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.19</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.20</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -2164,8 +2172,8 @@ function trapFocus(e) {
 // v3.15: the picture also follows the window being viewed, so opening the
 // Dec 25 window (or any later one) in preview shows the Christ Child even when
 // no date is picked. The ?v= keeps browsers from showing an old cached copy.
-const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.19";
-const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.19";
+const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.20";
+const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.20";
 let sceneDateKey = "";
 function renderScene() {
   const el = document.getElementById("xmas-scene");
@@ -2476,6 +2484,7 @@ function showSendForm() {
   back.classList.add("send-back");
   back.innerHTML = `<div class="confirm-box send-box" role="dialog" aria-modal="true" aria-labelledby="send-title">
     <div class="send-header">
+      <button type="button" class="send-close" id="send-close" aria-label="Close">\u00D7</button>
       <div class="confirm-star" aria-hidden="true">\u2726</div>
       <h2 id="send-title">Send to a friend</h2>
       <p>A custom greeting addressed to them.</p>
@@ -2511,7 +2520,6 @@ function showSendForm() {
     </div>
     <div class="send-footer">
       <div class="confirm-actions" id="send-form-actions">
-        <button type="button" class="confirm-keep" id="send-cancel">Close</button>
         <button type="submit" class="confirm-clear" id="send-create" form="send-form">Create their greeting</button>
       </div>
       <div class="confirm-actions" id="send-result-actions" hidden>
@@ -2519,7 +2527,6 @@ function showSendForm() {
         <a class="confirm-clear" id="send-mail" href="#" hidden>Open email</a>
         <a class="confirm-clear" id="send-sms" href="#" hidden>Open text message</a>
         <button type="button" class="confirm-keep" id="send-share" hidden>Share\u2026</button>
-        <button type="button" class="confirm-keep" id="send-done">Close</button>
       </div>
     </div>
   </div>`;
@@ -2637,8 +2644,7 @@ function showSendForm() {
   }
   document.addEventListener("keydown", onKey, true);
   back.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === back) close(); });
-  $("send-cancel").addEventListener("click", close);
-  $("send-done").addEventListener("click", close);
+  $("send-close").addEventListener("click", close);
   $("send-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const from = cleanName($("send-from").value) || defaultFrom;
@@ -2755,7 +2761,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.19";
+const APP_VERSION = "v3.20";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
