@@ -487,8 +487,37 @@ footer button, footer .linkish {
 }
 .send-link:hover, .send-link:focus-visible { border-color: var(--gold-light); outline: none; }
 .cover-to { margin: 0 0 6px; font-family: Georgia, serif; font-style: italic; color: var(--cream); font-size: clamp(1.05rem, 3.6vw, 1.3rem); }
-.send-box { text-align: left; max-width: 440px; }
-.send-box h2, .send-box .confirm-star, .send-box > p { text-align: center; }
+/* v3.18: header / scrolling body / pinned footer so actions stay on screen */
+body.send-open { overflow: hidden; }
+.send-back {
+  align-items: center; justify-content: center; overflow: hidden;
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  height: 100vh; height: 100dvh; height: var(--send-vvh, 100dvh);
+  top: 0; bottom: auto;
+}
+.send-box {
+  text-align: left; width: min(440px, 100%); max-width: 440px;
+  display: flex; flex-direction: column; min-height: 0;
+  max-height: 100%;
+  padding: 0; overflow: hidden;
+}
+.send-header { flex: 0 0 auto; text-align: center; padding: 16px 22px 8px; }
+.send-header .confirm-star { margin: 0; }
+.send-header h2 { margin: 6px 0 4px; }
+.send-header p { margin: 0; }
+.send-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 4px 22px 12px;
+}
+.send-footer {
+  flex: 0 0 auto;
+  padding: 12px 22px max(14px, env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(212,175,55,.28);
+  background: linear-gradient(180deg, #0F3D2E, #0A2A20);
+}
+.send-box h2, .send-box .confirm-star, .send-box .send-header p { text-align: center; }
+.send-err:empty { display: none; margin: 0; min-height: 0; }
 .send-box label { display: block; font-size: .9rem; color: var(--gold-light); margin: 10px 0 4px; }
 .send-box input[type=text] {
   width: 100%; font: inherit; font-size: 1rem; padding: 9px 11px; border-radius: 8px;
@@ -955,6 +984,7 @@ body.kids header { position: relative; z-index: 1; }
 .send-box .confirm-actions a.confirm-clear {
   text-decoration: none; display: inline-block; padding: 10px 18px; border-radius: 999px;
 }
+.send-box .confirm-actions[hidden],
 .send-box .confirm-actions [hidden] { display: none !important; }
   </style>
 </head>
@@ -1009,7 +1039,7 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.17</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.18</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -2133,8 +2163,8 @@ function trapFocus(e) {
 // v3.15: the picture also follows the window being viewed, so opening the
 // Dec 25 window (or any later one) in preview shows the Christ Child even when
 // no date is picked. The ?v= keeps browsers from showing an old cached copy.
-const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.17";
-const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.17";
+const SCENE_BEFORE = "img/mary-and-joseph-without-baby.jpg?v=3.18";
+const SCENE_XMAS = "img/mary-and-joseph-with-baby.jpg?v=3.18";
 let sceneDateKey = "";
 function renderScene() {
   const el = document.getElementById("xmas-scene");
@@ -2442,46 +2472,54 @@ function showSendForm() {
   const viewer = cleanName(params.get("to"));
   const back = document.createElement("div");
   back.className = "confirm-back";
+  back.classList.add("send-back");
   back.innerHTML = `<div class="confirm-box send-box" role="dialog" aria-modal="true" aria-labelledby="send-title">
-    <div class="confirm-star" aria-hidden="true">\u2726</div>
-    <h2 id="send-title">Send to a friend</h2>
-    <p>A custom greeting addressed to them.</p>
-    <form id="send-form" novalidate>
-      <label for="send-from">From</label>
-      <input type="text" id="send-from" maxlength="80" autocomplete="name">
-      <p class="send-note">Type your own name, or leave it blank to sign it from the name shown.</p>
-      <label for="send-to">To</label>
-      <input type="text" id="send-to" maxlength="80" placeholder="John and Sally Smith">
-      <label for="send-email">Their email</label>
-      <input type="text" id="send-email" inputmode="email" maxlength="120" placeholder="name@example.com" autocomplete="off">
-      <label for="send-phone">Their mobile number, for a text</label>
-      <input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off">
-      <p class="send-note">Fill in either one, or both.</p>
-      <div class="send-edition-row">
-        <span class="send-ed-lbl" aria-hidden="true">Send</span>
-        ${editionSwitchHtml("ed-send", "send-switch edition-switch--compact", "Version to send")}
-        <span class="send-ed-lbl" aria-hidden="true">version</span>
+    <div class="send-header">
+      <div class="confirm-star" aria-hidden="true">\u2726</div>
+      <h2 id="send-title">Send to a friend</h2>
+      <p>A custom greeting addressed to them.</p>
+    </div>
+    <div class="send-body">
+      <form id="send-form" novalidate>
+        <label for="send-from">From</label>
+        <input type="text" id="send-from" maxlength="80" autocomplete="name">
+        <p class="send-note">Type your own name, or leave it blank to sign it from the name shown.</p>
+        <label for="send-to">To</label>
+        <input type="text" id="send-to" maxlength="80" placeholder="John and Sally Smith">
+        <label for="send-email">Their email</label>
+        <input type="text" id="send-email" inputmode="email" maxlength="120" placeholder="name@example.com" autocomplete="off">
+        <label for="send-phone">Their mobile number, for a text</label>
+        <input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off">
+        <p class="send-note">Fill in either one, or both.</p>
+        <div class="send-edition-row">
+          <span class="send-ed-lbl" aria-hidden="true">Send</span>
+          ${editionSwitchHtml("ed-send", "send-switch edition-switch--compact", "Version to send")}
+          <span class="send-ed-lbl" aria-hidden="true">version</span>
+        </div>
+        <label for="send-personal">Your own greeting (optional; leave blank to use ours)</label>
+        <textarea id="send-personal" maxlength="600" rows="6"></textarea>
+        <p class="send-note">Anything you type here replaces our greeting. The calendar link is added at the end for you.</p>
+        <div class="send-suggest-row"><button type="button" class="send-suggest" id="send-suggest">\u2726 Suggest a greeting</button></div>
+        <p class="send-err" id="send-err" role="alert"></p>
+      </form>
+      <div class="send-result" id="send-result" hidden>
+        <label for="send-msg" id="send-msg-label" class="send-head">Their greeting</label>
+        <textarea id="send-msg" readonly></textarea>
+        <p class="send-note">This opens your own email or messages app with the greeting filled in. Nothing is sent until you press send there.</p>
       </div>
-      <label for="send-personal">Your own greeting (optional; leave blank to use ours)</label>
-      <textarea id="send-personal" maxlength="600" rows="6"></textarea>
-      <p class="send-note">Anything you type here replaces our greeting. The calendar link is added at the end for you.</p>
-      <div class="send-suggest-row"><button type="button" class="send-suggest" id="send-suggest">\u2726 Suggest a greeting</button></div>
-      <p class="send-err" id="send-err" role="alert"></p>
-      <div class="confirm-actions">
+    </div>
+    <div class="send-footer">
+      <div class="confirm-actions" id="send-form-actions">
         <button type="button" class="confirm-keep" id="send-cancel">Close</button>
-        <button type="submit" class="confirm-clear">Create their greeting</button>
+        <button type="submit" class="confirm-clear" id="send-create" form="send-form">Create their greeting</button>
       </div>
-    </form>
-    <div class="send-result" id="send-result" hidden>
-      <label for="send-msg" id="send-msg-label" class="send-head">Their greeting</label>
-      <textarea id="send-msg" readonly></textarea>
-      <div class="confirm-actions">
+      <div class="confirm-actions" id="send-result-actions" hidden>
         <button type="button" class="confirm-keep" id="send-copy">Copy</button>
         <a class="confirm-clear" id="send-mail" href="#" hidden>Open email</a>
         <a class="confirm-clear" id="send-sms" href="#" hidden>Open text message</a>
         <button type="button" class="confirm-keep" id="send-share" hidden>Share\u2026</button>
+        <button type="button" class="confirm-keep" id="send-done">Close</button>
       </div>
-      <p class="send-note">This opens your own email or messages app with the greeting filled in. Nothing is sent until you press send there.</p>
     </div>
   </div>`;
   document.body.appendChild(back);
@@ -2556,8 +2594,44 @@ function showSendForm() {
     paintSendActions();
   });
   paintSendActions();
+  // Keep the modal inside the visible screen (and above the iOS keyboard)
+  // by following visualViewport, and scroll the focused field into the body.
+  const box = back.querySelector(".send-box");
+  const bodyEl = back.querySelector(".send-body");
+  const fitSend = () => {
+    const vv = window.visualViewport;
+    const h = vv && vv.height ? vv.height : window.innerHeight;
+    const top = vv && vv.offsetTop ? vv.offsetTop : 0;
+    back.style.top = Math.round(top) + "px";
+    back.style.height = Math.round(h) + "px";
+    back.style.bottom = "auto";
+    box.style.setProperty("--send-vh", Math.round(h) + "px");
+  };
+  const onFocusIn = (e) => {
+    const el = e.target;
+    if (!el || !bodyEl.contains(el)) return;
+    if (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA") return;
+    setTimeout(() => {
+      try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (err) { el.scrollIntoView(); }
+    }, 250);
+  };
+  fitSend();
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", fitSend);
+    window.visualViewport.addEventListener("scroll", fitSend);
+  }
+  window.addEventListener("resize", fitSend);
+  back.addEventListener("focusin", onFocusIn);
+  document.body.classList.add("send-open");
   const close = () => {
     document.removeEventListener("keydown", onKey, true);
+    window.removeEventListener("resize", fitSend);
+    if (window.visualViewport) {
+      window.visualViewport.removeEventListener("resize", fitSend);
+      window.visualViewport.removeEventListener("scroll", fitSend);
+    }
+    back.removeEventListener("focusin", onFocusIn);
+    document.body.classList.remove("send-open");
     back.classList.remove("show");
     setTimeout(() => back.remove(), 200);
     if (opener && opener.focus) opener.focus();
@@ -2569,6 +2643,7 @@ function showSendForm() {
   document.addEventListener("keydown", onKey, true);
   back.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === back) close(); });
   $("send-cancel").addEventListener("click", close);
+  $("send-done").addEventListener("click", close);
   $("send-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const from = cleanName($("send-from").value) || defaultFrom;
@@ -2576,7 +2651,7 @@ function showSendForm() {
     const email = String($("send-email").value || "").trim().slice(0, 120);
     const phone = String($("send-phone").value || "").trim().slice(0, 40);
     const err = $("send-err");
-    if (!to) { err.textContent = "Please add who it\u2019s for."; $("send-to").focus(); return; }
+    if (!to) { err.textContent = ""; $("send-to").focus(); return; }
     if (!email && !phone) { err.textContent = "Please add their email, their mobile number, or both."; $("send-email").focus(); return; }
     if (email && contactKind(email) !== "email") { err.textContent = "That email address doesn\u2019t look right."; $("send-email").focus(); return; }
     if (phone && phone.replace(/\D/g, "").length !== 10) { err.textContent = "Please enter the full 10-digit mobile number."; $("send-phone").focus(); return; }
@@ -2612,6 +2687,9 @@ function showSendForm() {
     logSend({ time: new Date().toISOString(), from, to, note: custom, custom: !!custom, email, phone, contact, kind, link, greeting: email ? msg : sms, sms: phone ? sms : "", referrer: cleanName(params.get("from")), edition });
     $("send-form").hidden = true;
     $("send-result").hidden = false;
+    $("send-form-actions").hidden = true;
+    $("send-result-actions").hidden = false;
+    if (bodyEl) bodyEl.scrollTop = 0;
     go.focus();
   });
 }
@@ -2682,7 +2760,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.17";
+const APP_VERSION = "v3.18";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
