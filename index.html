@@ -434,11 +434,21 @@ footer button, footer .linkish {
   font: inherit; text-decoration: underline;
 }
 .preview-row { margin: 12px 0 8px; }
-.sneak-row { text-align: center; margin: 12px 0 4px; }
+.sneak-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 3rem;
+  margin: 12px 0 4px;
+  white-space: nowrap;
+  text-align: center;
+}
 .sneak-row button {
   appearance: none; background: none; border: 0; padding: 0;
   color: var(--gold-light); cursor: pointer;
   font: inherit; text-decoration: underline;
+  flex: 0 0 auto;
 }
 .sneak-row button:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
 .preview-note {
@@ -654,6 +664,35 @@ body.send-open { overflow: hidden; }
   min-height: 42px; display: flex; align-items: center; justify-content: center;
 }
 .send-footer-hint[hidden] { display: none !important; }
+/* v3.46: on narrow phones, tighten the send form so the greeting/notes
+   field stays on screen without scrolling the form body. Desktop is unchanged. */
+@media (max-width: 430px) {
+  .send-back {
+    padding: max(4px, env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+  }
+  .send-box {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 8px);
+    max-height: calc(var(--send-vh, 100dvh) - 8px);
+  }
+  .send-header { padding: 8px 44px 2px; }
+  .send-header h2 { margin: 2px 0; font-size: 1.15rem; }
+  .send-header .confirm-star { font-size: 1.2rem; }
+  .send-header p { font-size: 0.9rem; }
+  .send-body { padding: 0 14px 6px; }
+  .send-fields { margin-top: 2px; row-gap: 5px; }
+  .send-box .send-clear-row { margin: 0; }
+  .send-box .send-clear { min-height: 32px; padding: 0 10px; }
+  .send-box input[type=text] { padding: 6px 10px; }
+  .send-box .send-edition-row { margin: 8px 0 0; }
+  .send-box label[for="send-personal"] { margin: 6px 0 2px; }
+  .send-box textarea#send-personal { min-height: calc(2.5lh + 12px); padding: 6px 10px; }
+  .send-box .send-suggest-row { margin: 2px 0 0; }
+  .send-app-note { padding: 4px 14px; font-size: .72rem; line-height: 1.3; }
+  .send-footer { padding: 8px 14px max(10px, env(safe-area-inset-bottom, 0px)); }
+  .send-footer-hint { min-height: 0; padding: 2px 0 6px; }
+}
 .send-box textarea#send-personal {
   width: 100%; font: inherit; font-size: 1rem; padding: 9px 11px; border-radius: 8px;
   min-height: calc(3lh + 20px);
@@ -1069,8 +1108,9 @@ body.kids header { position: relative; z-index: 1; }
 }
 
 /* ---- v3.40 UX fixes ---- */
-/* (6) 44px hit areas for Sneak Preview and Close All; room above the pinned chips */
-.sneak-row button, footer #reset {
+/* (6) 44px hit areas for Sneak Preview and Close all; room above the pinned chips */
+/* v3.46: Close all sits on this row, 3rem (48px) from Sneak Preview, no wrap. */
+.sneak-row button {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px; min-width: 44px; padding: 0 14px;
 }
@@ -1266,7 +1306,7 @@ main:focus { outline: none; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.45</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.46</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -1302,7 +1342,7 @@ main:focus { outline: none; }
     <main id="main" tabindex="-1">
     <div class="cal-weekdays" id="weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
     <div class="grid" id="grid"><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div></div>
-    <p class="sneak-row"><button type="button" id="sneak-preview" aria-pressed="false">Sneak Preview</button></p>
+    <p class="sneak-row"><button type="button" id="sneak-preview" aria-pressed="false">Sneak Preview</button><button type="button" id="reset" class="close-all">Close all</button></p>
     </main>
     <footer>
       <p class="preview-row">
@@ -1313,7 +1353,6 @@ main:focus { outline: none; }
         <input type="date" id="preview-date" aria-label="Simulate a date">
       </p>
       <p><button type="button" id="send-friend" class="send-link">✉ Send this Advent calendar to a friend</button></p>
-      <p><button type="button" id="reset" class="linkish">Close All</button></p>
       <p class="preview-note" id="preview-note" hidden>Preview mode is on — unlocks all windows (December 1 to January 1) for testing. Pick a date and only the windows through that date open, just like the real calendar. Only you see this; visitors get one window per day.</p>
       <p class="terms-row"><a href="terms.html" id="terms-link">Terms</a><button type="button" id="privacy-link">Privacy</button></p>
     </footer>
@@ -2413,8 +2452,13 @@ function bindChrome() {
     dateInput.addEventListener("change", onDate);
     dateInput.addEventListener("input", onDate);
   }
-  document.getElementById("reset").addEventListener("click", () => {
+  const closeAllBtn = document.getElementById("reset");
+  if (closeAllBtn) closeAllBtn.addEventListener("click", () => {
     showResetConfirm(() => {
+      // Same path as the old footer Close All: clear the opened set and
+      // persist it under the current key (advent-opened-{year}, or
+      // advent-opened-{year}-preview while preview/sneak is on).
+      if (state.modalDay != null) closeModal();
       state.opened = new Set();
       saveOpened(state.today, state.opened);
       refresh();
@@ -2853,20 +2897,20 @@ function showSendForm() {
       <p>A custom greeting addressed to them.</p>
     </div>
     <div class="send-body">
-      <form id="send-form" novalidate>
+      <form id="send-form" novalidate autocomplete="off">
         <div class="send-clear-row">
           <button type="button" class="send-clear" id="send-clear" aria-label="Clear all fields">Clear all fields</button>
         </div>
         <div class="send-fields">
           <label for="send-from">From:<span class="req" aria-hidden="true">*</span></label>
-          <input type="text" id="send-from" maxlength="80" autocomplete="name" placeholder="Your name" required aria-required="true">
+          <input type="text" id="send-from" maxlength="80" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Your name" required aria-required="true">
           <label for="send-to">To:<span class="req" aria-hidden="true">*</span></label>
-          <input type="text" id="send-to" maxlength="80" placeholder="John and Sally Smith" required aria-required="true">
+          <input type="text" id="send-to" maxlength="80" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="John and Sally Smith" required aria-required="true">
           <label for="send-email">Emails</label>
-          <input type="text" id="send-email" inputmode="email" maxlength="400" placeholder="name@example.com, friend@example.com" autocomplete="off">
+          <input type="text" id="send-email" inputmode="email" maxlength="400" placeholder="name@example.com, friend@example.com" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
           <p class="field-err" id="send-email-err" hidden></p>
           <label for="send-phone">Phone</label>
-          <input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off">
+          <input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
           <p class="field-err" id="send-phone-err" hidden></p>
           <p class="send-note">Several emails are allowed, separated by commas. Email or phone required.</p>
         </div>
@@ -2876,7 +2920,7 @@ function showSendForm() {
           <span class="send-ed-lbl" aria-hidden="true">version</span>
         </div>
         <label for="send-personal">Your greeting<span class="req" aria-hidden="true">*</span></label>
-        <textarea id="send-personal" maxlength="600" rows="3" placeholder="Type a greeting or tap Suggest a greeting" required aria-required="true"></textarea>
+        <textarea id="send-personal" maxlength="600" rows="3" placeholder="Type a greeting or tap Suggest a greeting" required aria-required="true" autocomplete="off" data-lpignore="true" data-1p-ignore="true"></textarea>
         <div class="send-suggest-row"><button type="button" class="send-suggest" id="send-suggest">\u2726 Suggest a greeting</button></div>
         <p class="send-err" id="send-err" role="alert"></p>
       </form>
@@ -2910,6 +2954,9 @@ function showSendForm() {
     const sFrom = cleanName($("send-from").value) || "your name";
     box.value = "Merry Christmas, " + sTo + "!\n\n" + SUGGESTIONS[suggestAt % SUGGESTIONS.length] + "\n\nWith love,\n" + sFrom;
     suggestAt++;
+    const sug = $("send-suggest");
+    sug.textContent = "\u2726 Suggest another greeting";
+    sug.setAttribute("aria-label", "Suggest another greeting");
     box.dispatchEvent(new Event("input", { bubbles: true }));
     box.focus();
     box.setSelectionRange(box.value.length, box.value.length);
@@ -3136,7 +3183,7 @@ function showSendForm() {
     back.appendChild(a);
     a.click();
     a.remove();
-    saveDraft();
+    try { sessionStorage.removeItem(SEND_DRAFT_KEY); } catch (e) {}
     setTimeout(() => {
       close();
       showInfoToast(channel === "email"
@@ -3145,35 +3192,40 @@ function showSendForm() {
     }, 50);
   };
   const defaultSendEd = state.edition === "kids" ? "kids" : "saints";
-  // v3.40: keep the draft for this tab (sessionStorage), so closing the form
-  // or a mail app that never opened does not lose the greeting. Clear empties it.
-  function saveDraft() {
-    try {
-      const d = {
-        from: $("send-from").value, to: $("send-to").value, email: $("send-email").value,
-        phone: $("send-phone").value, greeting: $("send-personal").value, edition: sendEd,
-      };
-      if (Object.keys(d).some((k) => k !== "edition" && String(d[k] || "").trim())) sessionStorage.setItem(SEND_DRAFT_KEY, JSON.stringify(d));
-      else sessionStorage.removeItem(SEND_DRAFT_KEY);
-    } catch (e) {}
-  }
+  // v3.46: every time the form opens it is blank. Do not restore a prior
+  // draft from sessionStorage, and drop any leftover key from older versions.
   function clearDraft() { try { sessionStorage.removeItem(SEND_DRAFT_KEY); } catch (e) {} }
-  ["send-from", "send-to", "send-email", "send-phone", "send-personal"].forEach((id) => $(id).addEventListener("input", saveDraft));
-  back.querySelectorAll(".send-switch .ed-btn").forEach((b) => b.addEventListener("click", saveDraft));
-  (function restoreDraft() {
-    let d = null;
-    try { d = JSON.parse(sessionStorage.getItem(SEND_DRAFT_KEY) || "null"); } catch (e) { d = null; }
-    if (!d || typeof d !== "object") return;
-    const s = (v, n) => String(v == null ? "" : v).slice(0, n);
-    $("send-from").value = s(d.from, 80);
-    $("send-to").value = s(d.to, 80);
-    $("send-email").value = s(d.email, 400);
-    $("send-phone").value = formatPhone(s(d.phone, 20));
-    $("send-phone").dataset.prev = $("send-phone").value;
-    $("send-personal").value = s(d.greeting, 600);
-    if (d.edition === "kids" || d.edition === "saints") { sendEd = d.edition; paintSendSwitch(); }
+  function wipeSendFields() {
+    clearDraft();
+    ["send-from", "send-to", "send-email", "send-phone", "send-personal"].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.value = "";
+      el.removeAttribute("aria-invalid");
+      el.removeAttribute("aria-describedby");
+    });
+    if ($("send-phone")) $("send-phone").dataset.prev = "";
+    setFieldErr("send-email", false);
+    setFieldErr("send-phone", false);
+    if ($("send-err")) $("send-err").textContent = "";
+    const sug = $("send-suggest");
+    if (sug) {
+      sug.textContent = "\u2726 Suggest a greeting";
+      sug.setAttribute("aria-label", "Suggest a greeting");
+    }
+    sendEd = defaultSendEd;
+    paintSendSwitch();
     paintSendActions();
-  })();
+  }
+  let sendTouched = false;
+  ["send-from", "send-to", "send-email", "send-phone", "send-personal"].forEach((id) => {
+    $(id).addEventListener("input", () => { sendTouched = true; }, { once: true });
+  });
+  wipeSendFields();
+  const wipeIfPristine = () => { if (!sendTouched) wipeSendFields(); };
+  requestAnimationFrame(wipeIfPristine);
+  setTimeout(wipeIfPristine, 50);
+  setTimeout(wipeIfPristine, 200);
   $("send-clear").addEventListener("click", () => showClearConfirm(() => {
     clearDraft();
     setFieldErr("send-email", false);
@@ -3281,7 +3333,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.45";
+const APP_VERSION = "v3.46";
 
 
 // Copyright button (bottom-right). The version shown is read from APP_VERSION,
@@ -3682,6 +3734,9 @@ if (typeof module !== "undefined") {
   };
 }
 
+  
+  
+  
   
   
   
