@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Merry Christmas — A Catholic Christmas Calendar</title>
   <meta name="description" content="A date-gated Catholic calendar for December 1–31 and January 1, with a saint or feast for each day, from Advent through New Year’s Day.">
+  <link rel="canonical" href="https://smwcal.com/">
+  <meta property="og:title" content="Merry Christmas — A Digital Advent Calendar">
+  <meta property="og:description" content="A new window opens each day of Advent, with a saint or feast through Christmas.">
+  <meta property="og:image" content="https://smwcal.com/img/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://smwcal.com/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://smwcal.com/img/og-card.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/img/favicon.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <style>
 :root {
   --evergreen: #0F3D2E;
@@ -2430,6 +2443,16 @@ function personalLink(to, from, edition) {
   const qs = q.toString();
   return "https://smwcal.com/" + (qs ? "?" + qs : "");
 }
+function emailSubject(to) {
+  return "Merry Christmas, " + to + "! \u2726 Your Advent calendar";
+}
+function emailBody(greeting, link) {
+  return greeting + "\r\n\r\nOpen your Advent calendar:\r\n" + link +
+    "\r\n\r\n\u2014 A new window opens each day of Advent.";
+}
+function smsBody(greeting, link) {
+  return greeting + "\n\n" + link;
+}
 // Text-message version: one warm paragraph, then the link on its own line.
 function calendarPhrase(edition) {
   return edition === "kids"
@@ -2702,15 +2725,15 @@ function showSendForm() {
     err.textContent = "";
     const edition = sendEdition();
     const link = personalLink(to, from, edition);
-    const msg = withLink(custom, link);
-    const sms = withLink(custom, link);
+    const msg = emailBody(custom, link);
+    const sms = smsBody(custom, link);
     const kind = channel === "email" ? "email" : "phone";
     const greeting = channel === "email" ? msg : sms;
     logSend({ time: new Date().toISOString(), from, to, note: custom, custom: true, email, phone, contact: channel === "email" ? email : phone, kind, link, greeting, sms: channel === "phone" ? sms : "", referrer: cleanName(params.get("from")), edition });
     // Opening mailto:/sms: leaves this form open, matching the old
     // "Open email" / "Open text message" links on the result screen.
     const url = channel === "email"
-      ? "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Merry Christmas, " + to + "!") + "&body=" + encodeURIComponent(msg)
+      ? "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent(emailSubject(to)) + "&body=" + encodeURIComponent(msg)
       : "sms:" + phone.replace(/[^\d+]/g, "") + (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(sms);
     const a = document.createElement("a");
     a.href = url;
@@ -2799,7 +2822,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.32";
+const APP_VERSION = "v3.33";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
