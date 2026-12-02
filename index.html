@@ -1256,7 +1256,7 @@ main:focus { outline: none; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.43</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.44</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -2712,6 +2712,36 @@ function contactKind(c) {
   if (/^\+?[\d\s().-]+$/.test(v) && digits.length >= 7 && digits.length <= 15) return "phone";
   return "";
 }
+function isEmailAddr(v) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim());
+}
+// Split a typed or pasted list on commas, semicolons, colons, or whitespace
+// (including newlines). Trim, drop empties, and dedupe case-insensitively,
+// keeping the first spelling of each address.
+function parseEmails(raw) {
+  const tokens = String(raw || "").split(/[,;:\s]+/).map((t) => t.trim()).filter(Boolean);
+  const emails = [];
+  const invalid = [];
+  const seen = new Set();
+  for (const t of tokens) {
+    if (isEmailAddr(t)) {
+      const key = t.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      emails.push(t);
+    } else {
+      invalid.push(t);
+    }
+  }
+  return { emails, invalid };
+}
+function emailListError(parsed) {
+  const bad = (parsed && parsed.invalid) || [];
+  if (!bad.length) return "";
+  const shown = bad.map((s) => String(s).slice(0, 80));
+  if (shown.length === 1) return "This address doesn\u2019t look right: " + shown[0];
+  return "These addresses don\u2019t look right: " + shown.join(", ");
+}
 function personalLink(to, from, edition) {
   const q = new URLSearchParams();
   if (to) q.set("to", to);
@@ -2822,13 +2852,13 @@ function showSendForm() {
           <input type="text" id="send-from" maxlength="80" autocomplete="name" placeholder="Your name" required aria-required="true">
           <label for="send-to">To:<span class="req" aria-hidden="true">*</span></label>
           <input type="text" id="send-to" maxlength="80" placeholder="John and Sally Smith" required aria-required="true">
-          <label for="send-email">Email</label>
-          <input type="text" id="send-email" inputmode="email" maxlength="120" placeholder="name@example.com" autocomplete="off">
+          <label for="send-email">Emails</label>
+          <input type="text" id="send-email" inputmode="email" maxlength="400" placeholder="name@example.com, friend@example.com" autocomplete="off">
           <p class="field-err" id="send-email-err" hidden></p>
           <label for="send-phone">Phone</label>
           <input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off">
           <p class="field-err" id="send-phone-err" hidden></p>
-          <p class="send-note">Email or phone required.</p>
+          <p class="send-note">Several emails are allowed, separated by commas. Email or phone required.</p>
         </div>
         <div class="send-edition-row">
           <span class="send-ed-lbl" aria-hidden="true">Send</span>
@@ -2895,7 +2925,7 @@ function showSendForm() {
     from: !!cleanName($("send-from").value),
     to: !!cleanName($("send-to").value),
     greeting: !!cleanGreeting($("send-personal").value),
-    emailOk: contactKind(String($("send-email").value || "").trim()) === "email",
+    emailOk: (function () { const p = parseEmails($("send-email").value); return p.emails.length > 0 && p.invalid.length === 0; })(),
     phoneOk: String($("send-phone").value || "").replace(/\D/g, "").length === 10,
   });
   const missingHint = (f) => {
@@ -2939,13 +2969,18 @@ function showSendForm() {
   const fieldBad = (id) => {
     const v = String($(id).value || "").trim();
     if (!v) return false;
-    return id === "send-email" ? contactKind(v) !== "email" : v.replace(/\D/g, "").length !== 10;
+    if (id === "send-email") {
+      const p = parseEmails(v);
+      return p.invalid.length > 0 || p.emails.length === 0;
+    }
+    return v.replace(/\D/g, "").length !== 10;
   };
-  const setFieldErr = (id, on) => {
+  const setFieldErr = (id, on, custom) => {
     const input = $(id), msg = $(id + "-err");
     if (!input || !msg) return;
     if (on) {
-      msg.textContent = FIELD_MSG[id];
+      const text = custom || (id === "send-email" ? (emailListError(parseEmails(input.value)) || FIELD_MSG[id]) : FIELD_MSG[id]);
+      msg.textContent = text;
       msg.hidden = false;
       input.setAttribute("aria-invalid", "true");
       input.setAttribute("aria-describedby", id + "-err");
@@ -3042,14 +3077,21 @@ function showSendForm() {
     const from = cleanName($("send-from").value);
     const to = cleanName($("send-to").value);
     const custom = cleanGreeting($("send-personal").value);
-    const email = String($("send-email").value || "").trim().slice(0, 120);
+    const emailRaw = String($("send-email").value || "").trim().slice(0, 400);
+    const parsedMail = parseEmails(emailRaw);
     const phone = String($("send-phone").value || "").trim().slice(0, 40);
     const err = $("send-err");
     if (!from) { err.textContent = "Please add your name."; markRequired("send-from"); $("send-from").focus(); return; }
     if (!to) { err.textContent = "Please add their name."; markRequired("send-to"); $("send-to").focus(); return; }
     if (!custom) { err.textContent = "Please add a greeting."; markRequired("send-personal"); $("send-personal").focus(); return; }
     if (channel === "email") {
-      if (!email || contactKind(email) !== "email") { err.textContent = ""; setFieldErr("send-email", true); if (!email) $("send-email-err").textContent = "Please add their email address."; $("send-email").focus(); return; }
+      if (!parsedMail.emails.length || parsedMail.invalid.length) {
+        err.textContent = "";
+        const emsg = !emailRaw ? "Please add their email address." : (emailListError(parsedMail) || "That email address doesn\u2019t look right.");
+        setFieldErr("send-email", true, emsg);
+        $("send-email").focus();
+        return;
+      }
     } else if (!phone || phone.replace(/\D/g, "").length !== 10) {
       err.textContent = "";
       setFieldErr("send-phone", true);
@@ -3063,11 +3105,20 @@ function showSendForm() {
     const sms = smsBody(custom, link);
     const kind = channel === "email" ? "email" : "phone";
     const greeting = channel === "email" ? msg : sms;
-    logSend({ time: new Date().toISOString(), from, to, note: custom, custom: true, email, phone, contact: channel === "email" ? email : phone, kind, link, greeting, sms: channel === "phone" ? sms : "", referrer: cleanName(params.get("from")), edition });
+    // Tracking: one row per email recipient so the sheet's email/contact
+    // columns stay a single address, as they always have been. SMS is unchanged.
+    if (channel === "email") {
+      const at = new Date().toISOString();
+      parsedMail.emails.forEach((addr) => {
+        logSend({ time: at, from, to, note: custom, custom: true, email: addr, phone, contact: addr, kind, link, greeting, sms: "", referrer: cleanName(params.get("from")), edition });
+      });
+    } else {
+      logSend({ time: new Date().toISOString(), from, to, note: custom, custom: true, email: emailRaw, phone, contact: phone, kind, link, greeting, sms: sms, referrer: cleanName(params.get("from")), edition });
+    }
     // Launch mailto:/sms: first, then close the same way the X button does
     // so the mail/messages handoff is not cancelled.
     const url = channel === "email"
-      ? "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent(emailSubject(to)) + "&body=" + encodeURIComponent(msg)
+      ? "mailto:" + parsedMail.emails.map((addr) => encodeURIComponent(addr)).join(",") + "?subject=" + encodeURIComponent(emailSubject(to)) + "&body=" + encodeURIComponent(msg)
       : "sms:" + phone.replace(/[^\d+]/g, "") + (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(sms);
     const a = document.createElement("a");
     a.href = url;
@@ -3106,7 +3157,7 @@ function showSendForm() {
     const s = (v, n) => String(v == null ? "" : v).slice(0, n);
     $("send-from").value = s(d.from, 80);
     $("send-to").value = s(d.to, 80);
-    $("send-email").value = s(d.email, 120);
+    $("send-email").value = s(d.email, 400);
     $("send-phone").value = formatPhone(s(d.phone, 20));
     $("send-phone").dataset.prev = $("send-phone").value;
     $("send-personal").value = s(d.greeting, 600);
@@ -3220,7 +3271,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.43";
+const APP_VERSION = "v3.44";
 
 
 // Copyright button (bottom-right). The version shown is read from APP_VERSION,
@@ -3600,6 +3651,7 @@ if (typeof module !== "undefined") {
   };
 }
 
+  
   
   
   </script>
