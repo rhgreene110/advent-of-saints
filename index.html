@@ -649,7 +649,6 @@ body.send-open { overflow: hidden; }
 .send-box textarea#send-personal:focus { outline: 2px solid var(--gold-light); outline-offset: 1px; }
 .send-box .req { color: var(--gold-light); opacity: .75; font-size: .8em; margin-left: 2px; }
 .send-box .send-suggest-row { text-align: center; margin: 4px 0 0; }
-.send-box .send-suggest-row + .send-note { margin-top: 8px; }
 .send-box .send-suggest { display: inline-block; margin: 0; padding: 5px 12px; font-family: Georgia, serif; font-size: .82rem; color: var(--gold-light); background: transparent; border: 1px solid rgba(212,175,55,.55); border-radius: 999px; cursor: pointer; }
 .send-box .send-suggest:hover, .send-box .send-suggest:focus-visible { border-color: var(--gold-light); background: rgba(212,175,55,.1); outline: none; }
 .send-box label.send-head { text-align: center; font-family: Georgia, serif; font-style: italic; font-size: 1.05rem; color: var(--gold-light); margin: 4px 0 8px; }
@@ -2555,7 +2554,6 @@ function showSendForm() {
         <label for="send-personal">Your greeting<span class="req" aria-hidden="true">*</span></label>
         <textarea id="send-personal" maxlength="600" rows="3" placeholder="Type a greeting or tap Suggest a greeting" required aria-required="true"></textarea>
         <div class="send-suggest-row"><button type="button" class="send-suggest" id="send-suggest">\u2726 Suggest a greeting</button></div>
-        <p class="send-note">The calendar link is added at the end for you.</p>
         <p class="send-err" id="send-err" role="alert"></p>
       </form>
     </div>
