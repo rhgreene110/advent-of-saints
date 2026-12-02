@@ -701,7 +701,7 @@ body.send-open { overflow: hidden; }
   box-shadow: 0 18px 50px rgba(0,0,0,.55), inset 0 0 40px rgba(212,175,55,.08);
 }
 .cover-stars { color: var(--gold); letter-spacing: .6em; font-size: 1rem; margin: 0 0 14px; text-shadow: 0 0 10px rgba(240,215,122,.6); }
-.cover-card h2 {
+.cover-card h1, .cover-card h2 {
   margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 400;
   font-size: clamp(2.6rem, 9vw, 4.2rem); line-height: 1.05; color: var(--gold-light);
   text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 22px rgba(212,175,55,.45);
@@ -1096,9 +1096,62 @@ body.kids header { position: relative; z-index: 1; }
   outline-offset: 3px;
   border-radius: 4px;
 }
+
+/* ---- v3.40 UX fixes ---- */
+/* (6) 44px hit areas for Sneak Preview and Close All; room above the pinned chips */
+.sneak-row button, footer #reset {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 44px; padding: 0 14px;
+}
+.sneak-row { margin: 6px 0 0; }
+.wrap { padding-bottom: 104px; }
+/* (7) reserve space before the script runs */
+.cal-weekdays:empty { min-height: 1.4em; }
+/* (8) hide the version and chips while a dialog is open */
+body.modal-open .app-version,
+body.modal-open .copyright-btn,
+body.modal-open .copyright-pop,
+body.modal-open .dedications-btn,
+body.modal-open .dedications-pop { visibility: hidden; }
+/* (5) recipient line in the header */
+.for-line {
+  margin: -2px 0 8px;
+  font-family: Georgia, "Times New Roman", serif; font-style: italic;
+  font-size: 1.08rem; color: var(--cream);
+}
+.for-line[hidden] { display: none; }
+/* (4) Clear sits at the top of the form body, away from Send */
+.send-box .send-clear-row { justify-content: flex-end; margin: 2px 0 0; }
+.send-box .send-clear {
+  min-height: 44px; padding: 0 14px; border-color: transparent;
+  text-decoration: underline; text-underline-offset: 3px; font-size: 0.8rem; opacity: .9;
+}
+/* (11) field-level errors */
+.send-fields .field-err { grid-column: 2; margin: -4px 0 0; color: #F2B8B8; font-size: .8rem; line-height: 1.3; }
+.send-fields .field-err[hidden] { display: none; }
+.send-box input[aria-invalid="true"], .send-box textarea[aria-invalid="true"] { border-color: #F2B8B8; }
+/* (10) offline banner */
+.offline-banner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 90;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
+  text-align: center; font-family: Georgia, serif; font-size: .9rem; line-height: 1.35;
+  background: #6E1322; color: #FFF8E7; border-bottom: 1px solid #D4AF37;
+  box-shadow: 0 2px 10px rgba(0,0,0,.4);
+}
+.offline-banner[hidden] { display: none; }
+/* (12) skip link */
+.skip-link {
+  position: absolute; left: 8px; top: -60px; z-index: 95;
+  padding: 10px 16px; border-radius: 8px;
+  background: #F0D77A; color: #0A2A20; font-weight: 700; text-decoration: none;
+}
+.skip-link:focus { top: 8px; outline: 2px solid #FFF8E7; outline-offset: 2px; }
+main:focus { outline: none; }
 </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to calendar</a>
+  <div class="offline-banner" id="offline-banner" role="status" aria-live="polite" hidden>You’re offline. Some things may not work until you reconnect.</div>
   <div id="festive-bg" aria-hidden="true">
   <div class="festive-stars"></div>
   <div class="festive-sleigh-wrap">
@@ -1148,16 +1201,19 @@ body.kids header { position: relative; z-index: 1; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.27</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.40</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
       <p class="cover-to" id="cover-to" hidden></p>
-      <h2 id="cover-title">Merry Christmas</h2>
+      <h1 id="cover-title">Merry Christmas</h1>
       <div class="cover-rule" aria-hidden="true"></div>
       <p class="cover-line">Here’s your digital Advent calendar.</p>
       <p class="cover-sign" id="cover-sign">from Richard and Karen Greene</p>
-      <div class="edition-cover" id="edition-cover"></div>
+      <div class="edition-cover" id="edition-cover"><div class="edition-switch" role="group" aria-label="Choose a version of the calendar">
+    <button type="button" class="ed-btn" id="ed-cover-saints" data-edition="saints" aria-pressed="true">✝ Adults</button>
+    <button type="button" class="ed-btn" id="ed-cover-kids" data-edition="kids" aria-pressed="false">🧸 Children</button>
+  </div></div>
       <button type="button" class="cover-enter" id="cover-enter">Enter Advent ✦</button>
       <p class="cover-hint">Tap anywhere to begin</p>
     </div>
@@ -1166,16 +1222,23 @@ body.kids header { position: relative; z-index: 1; }
     <header>
       <p class="eyebrow" id="today-line">December 1–31 and January 1</p>
       <h1 id="title">Merry Christmas</h1>
+      <p class="for-line" id="for-line" hidden></p>
+      <script>(function(){try{var q=new URLSearchParams(location.search),c=function(s){return String(s||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,80)},to=c(q.get("to")),fr=c(q.get("from")),x=to&&fr?"For "+to+", from "+fr:to?"For "+to:fr?"From "+fr:"",e=document.getElementById("for-line");if(x){e.textContent=x;e.hidden=false}}catch(_){}})();</script>
       <p class="subtitle" id="subtitle"><span id="sub-main">Click or tap the days to open each window to see the Catholic liturgical calendar day’s saint.</span><span class="sub-note" id="sub-note" hidden></span></p>
       <p class="banner" id="banner" hidden></p>
       <p class="edition-label" id="edition-label">Version</p>
-      <div class="edition-top" id="edition-top"></div>
+      <div class="edition-top" id="edition-top"><div class="edition-switch" role="group" aria-label="Choose a version of the calendar">
+    <button type="button" class="ed-btn" id="ed-top-saints" data-edition="saints" aria-pressed="true">✝ Adults</button>
+    <button type="button" class="ed-btn" id="ed-top-kids" data-edition="kids" aria-pressed="false">🧸 Children</button>
+  </div></div>
       <p class="send-top"><button type="button" id="send-friend-top" class="send-link">✉ Send this Advent calendar to a friend</button></p>
       <p class="preview-badge" id="preview-badge">Preview mode</p>
     </header>
-    <div class="cal-weekdays" id="weekdays" aria-hidden="true"></div>
-    <div class="grid" id="grid"></div>
+    <main id="main" tabindex="-1">
+    <div class="cal-weekdays" id="weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+    <div class="grid" id="grid"><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div><div class="cal-pad" aria-hidden="true"></div></div>
     <p class="sneak-row"><button type="button" id="sneak-preview" aria-pressed="false">Sneak Preview</button></p>
+    </main>
     <footer>
       <p class="preview-row">
         <button type="button" id="preview-toggle" aria-pressed="false">Preview mode is off</button>
@@ -2065,6 +2128,20 @@ function showWaitToast(day) {
   clearTimeout(showWaitToast._t);
   showWaitToast._t = setTimeout(() => t.classList.remove("show"), 3200);
 }
+// v3.40: a short status toast that reuses the wait-toast look.
+function showInfoToast(text, ms) {
+  let t = document.getElementById("wait-toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "wait-toast"; t.className = "wait-toast";
+    t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
+    document.body.appendChild(t);
+  }
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(showWaitToast._t);
+  showWaitToast._t = setTimeout(() => t.classList.remove("show"), ms || 5000);
+}
 function onDoorClick(day, btn) {
   if (!canOpen(day)) {
     const active = document.activeElement;
@@ -2317,6 +2394,42 @@ function showResetConfirm(onYes) {
   back.addEventListener("click", (e) => { if (e.target === back) close(false); });
 }
 
+// v3.40: confirm before Clear wipes the Send to a friend form (same pattern as Close All).
+function showClearConfirm(onYes) {
+  const opener = document.activeElement;
+  const back = document.createElement("div");
+  back.className = "confirm-back clear-confirm-back";
+  back.innerHTML = `<div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="clear-title" aria-describedby="clear-desc">
+    <div class="confirm-star" aria-hidden="true">\u2726</div>
+    <h2 id="clear-title">Clear all fields?</h2>
+    <p id="clear-desc">Everything typed in this form will be erased.</p>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-keep">Keep them</button>
+      <button type="button" class="confirm-clear">Clear</button>
+    </div>
+  </div>`;
+  document.body.appendChild(back);
+  requestAnimationFrame(() => back.classList.add("show"));
+  const keep = back.querySelector(".confirm-keep");
+  const clear = back.querySelector(".confirm-clear");
+  keep.focus();
+  const close = (yes) => {
+    document.removeEventListener("keydown", onKey, true);
+    back.classList.remove("show");
+    setTimeout(() => back.remove(), 200);
+    if (yes) onYes();
+    else if (opener && opener.focus) opener.focus();
+  };
+  function onKey(e) {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(false); }
+    else if (e.key === "Tab") { trapFocusIn(e, back.querySelector(".confirm-box") || back); e.stopPropagation(); }
+  }
+  document.addEventListener("keydown", onKey, true);
+  keep.addEventListener("click", (e) => { e.stopPropagation(); close(false); });
+  clear.addEventListener("click", (e) => { e.stopPropagation(); close(true); });
+  back.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === back) close(false); });
+}
+
 const FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 function isFocusable(el) {
   if (!el || el.disabled || el.hidden) return false;
@@ -2383,11 +2496,28 @@ function syncPreviewURL() {
   history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
 }
 
+function mqOn(mq, fn) { if (mq.addEventListener) mq.addEventListener("change", fn); else if (mq.addListener) mq.addListener(fn); }
+function mqOff(mq, fn) { if (mq.removeEventListener) mq.removeEventListener("change", fn); else if (mq.removeListener) mq.removeListener(fn); }
 function startSnow() {
   const canvas = document.getElementById("snow");
   if (!canvas || !canvas.getContext) return;
-  // Reduced-motion devices still get the snow, just drifting slower.
-  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.4 : 1;
+  // v3.40: no falling snow at all under prefers-reduced-motion (WCAG 2.2.2).
+  // If the setting changes later, the snow stops or starts to match.
+  const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  const reduced = () => !!(mq && mq.matches);
+  if (startSnow._running) return;
+  if (reduced()) {
+    canvas.style.display = "none";
+    if (mq && !startSnow._waiting) {
+      startSnow._waiting = true;
+      const onChange = () => { if (!reduced()) { startSnow._waiting = false; mqOff(mq, onChange); canvas.style.display = ""; startSnow(); } };
+      mqOn(mq, onChange);
+    }
+    return;
+  }
+  startSnow._running = true;
+  canvas.style.display = "";
+  const calm = 1;
   const ctx = canvas.getContext("2d");
   const flakes = [];
   function resize() {
@@ -2425,6 +2555,12 @@ function startSnow() {
     document.body.appendChild(dbg);
   }
   function tick() {
+    if (reduced()) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      startSnow._running = false;
+      startSnow();
+      return;
+    }
     const k = snowLevel();
     const small = window.innerWidth < 700;
     const target = Math.round((30 + k * 190) * (small ? 0.6 : 1));
@@ -2435,7 +2571,7 @@ function startSnow() {
       canvas.setAttribute("data-flakes", String(target));
       if (window.AOS_DEBUG) console.log("[advent] snow level", k.toFixed(2), "flakes", target, "date", state.today.toDateString());
     }
-    if (dbg) dbg.textContent = "date " + state.today.toDateString() + " | preview " + (state.preview ? "on" : "off") + " | snow " + k.toFixed(2) + " | flakes " + flakes.length + (calm < 1 ? " | reduced motion" : "");
+    if (dbg) dbg.textContent = "date " + state.today.toDateString() + " | preview " + (state.preview ? "on" : "off") + " | snow " + k.toFixed(2) + " | flakes " + flakes.length + "";
     const big = 1 + k * 0.6, fast = 1 + k * 0.8, amax = 0.45 + k * 0.25;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const f of flakes) {
@@ -2457,6 +2593,7 @@ function startSnow() {
 const SEND_LOG_ENDPOINT = "https://script.google.com/macros/s/AKfycbzKLvNSmuWNQAew-A3SUOCdLfE9Bd_5A-6W5hdbj7IuDaY0SwL0_l7kHO7lmZz0mt5-Gw/exec";
 const DEFAULT_SENDER = "Richard and Karen Greene";
 const SEND_LOG_KEY = "aos-send-log";
+const SEND_DRAFT_KEY = "aos-send-draft";
 
 function cleanName(s) {
   return String(s || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
@@ -2581,6 +2718,9 @@ function showSendForm() {
     </div>
     <div class="send-body">
       <form id="send-form" novalidate>
+        <div class="send-clear-row">
+          <button type="button" class="send-clear" id="send-clear" aria-label="Clear all fields">Clear all fields</button>
+        </div>
         <div class="send-fields">
           <label for="send-from">From:<span class="req" aria-hidden="true">*</span></label>
           <input type="text" id="send-from" maxlength="80" autocomplete="name" placeholder="Your name" required aria-required="true">
@@ -2588,8 +2728,10 @@ function showSendForm() {
           <input type="text" id="send-to" maxlength="80" placeholder="John and Sally Smith" required aria-required="true">
           <label for="send-email">Email</label>
           <input type="text" id="send-email" inputmode="email" maxlength="120" placeholder="name@example.com" autocomplete="off">
+          <p class="field-err" id="send-email-err" hidden></p>
           <label for="send-phone">Phone</label>
           <input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off">
+          <p class="field-err" id="send-phone-err" hidden></p>
           <p class="send-note">Email or phone required.</p>
         </div>
         <div class="send-edition-row">
@@ -2606,9 +2748,6 @@ function showSendForm() {
     <p class="send-note send-app-note">This opens your own email or messages app with the greeting filled in. Nothing is sent until you press send there.</p>
     <div class="send-footer">
       <p class="send-footer-hint" id="send-footer-hint">Add an email or phone to send</p>
-      <div class="send-clear-row">
-        <button type="button" class="send-clear" id="send-clear" aria-label="Clear all fields">Clear</button>
-      </div>
       <div class="confirm-actions" id="send-form-actions">
         <button type="button" class="confirm-clear" id="send-mail" hidden aria-label="Send Greeting by email">Send Greeting by email</button>
         <button type="button" class="confirm-clear" id="send-sms" hidden aria-label="Send Greeting by text">Send Greeting by text</button>
@@ -2668,7 +2807,12 @@ function showSendForm() {
     if (!f.from) parts.push("your name");
     if (!f.to) parts.push("their name");
     if (!f.greeting) parts.push("a greeting");
-    if (!f.emailOk && !f.phoneOk) parts.push("an email or phone");
+    if (!f.emailOk && !f.phoneOk) {
+      const em = String($("send-email").value || "").trim(), ph = String($("send-phone").value || "").replace(/\D/g, "");
+      if (em && !f.emailOk && !ph) parts.push("a valid email");
+      else if (ph && !f.phoneOk && !em) parts.push("the full 10-digit phone number");
+      else parts.push("an email or phone");
+    }
     if (!parts.length) return "";
     if (parts.length === 1) return "Add " + parts[0] + " to send";
     if (parts.length === 2) return "Add " + parts[0] + " and " + parts[1] + " to send";
@@ -2689,6 +2833,51 @@ function showSendForm() {
   ["send-from", "send-to", "send-email", "send-personal"].forEach((id) => {
     $(id).addEventListener("input", paintSendActions);
   });
+  // v3.40: field-level errors for a typed-but-invalid email or phone.
+  // Shown when the field loses focus (or on a send attempt), then kept live
+  // while the sender corrects it.
+  const FIELD_MSG = {
+    "send-email": "That email address doesn\u2019t look right.",
+    "send-phone": "Please enter the full 10-digit mobile number.",
+  };
+  const fieldBad = (id) => {
+    const v = String($(id).value || "").trim();
+    if (!v) return false;
+    return id === "send-email" ? contactKind(v) !== "email" : v.replace(/\D/g, "").length !== 10;
+  };
+  const setFieldErr = (id, on) => {
+    const input = $(id), msg = $(id + "-err");
+    if (!input || !msg) return;
+    if (on) {
+      msg.textContent = FIELD_MSG[id];
+      msg.hidden = false;
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", id + "-err");
+    } else {
+      msg.textContent = "";
+      msg.hidden = true;
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+    }
+  };
+  const checkField = (id, force) => {
+    const input = $(id);
+    if (force || input.getAttribute("aria-invalid") === "true") setFieldErr(id, fieldBad(id));
+  };
+  ["send-email", "send-phone"].forEach((id) => {
+    $(id).addEventListener("blur", () => checkField(id, true));
+    $(id).addEventListener("input", () => checkField(id, false));
+  });
+  // Required fields: flag the one a send attempt stopped on.
+  const markRequired = (id) => {
+    const input = $(id);
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", "send-err");
+    const clearMark = () => {
+      if (input.value.trim()) { input.removeAttribute("aria-invalid"); input.removeAttribute("aria-describedby"); input.removeEventListener("input", clearMark); }
+    };
+    input.addEventListener("input", clearMark);
+  };
   const phoneInput = $("send-phone");
   phoneInput.addEventListener("input", (e) => {
     const before = phoneInput.value;
@@ -2745,6 +2934,7 @@ function showSendForm() {
     if (opener && opener.focus) opener.focus();
   };
   function onKey(e) {
+    if (document.querySelector(".clear-confirm-back")) return;
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
     else if (e.key === "Tab") trapFocusIn(e, back.querySelector(".send-box") || back);
     e.stopPropagation();
@@ -2759,13 +2949,14 @@ function showSendForm() {
     const email = String($("send-email").value || "").trim().slice(0, 120);
     const phone = String($("send-phone").value || "").trim().slice(0, 40);
     const err = $("send-err");
-    if (!from) { err.textContent = "Please add your name."; $("send-from").focus(); return; }
-    if (!to) { err.textContent = "Please add their name."; $("send-to").focus(); return; }
-    if (!custom) { err.textContent = "Please add a greeting."; $("send-personal").focus(); return; }
+    if (!from) { err.textContent = "Please add your name."; markRequired("send-from"); $("send-from").focus(); return; }
+    if (!to) { err.textContent = "Please add their name."; markRequired("send-to"); $("send-to").focus(); return; }
+    if (!custom) { err.textContent = "Please add a greeting."; markRequired("send-personal"); $("send-personal").focus(); return; }
     if (channel === "email") {
-      if (!email || contactKind(email) !== "email") { err.textContent = "That email address doesn\u2019t look right."; $("send-email").focus(); return; }
+      if (!email || contactKind(email) !== "email") { err.textContent = ""; setFieldErr("send-email", true); if (!email) $("send-email-err").textContent = "Please add their email address."; $("send-email").focus(); return; }
     } else if (!phone || phone.replace(/\D/g, "").length !== 10) {
-      err.textContent = "Please enter the full 10-digit mobile number.";
+      err.textContent = "";
+      setFieldErr("send-phone", true);
       $("send-phone").focus();
       return;
     }
@@ -2788,10 +2979,49 @@ function showSendForm() {
     back.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(close, 50);
+    saveDraft();
+    setTimeout(() => {
+      close();
+      showInfoToast(channel === "email"
+        ? "Opened your email app \u2014 nothing is sent until you press Send there."
+        : "Opened your messages app \u2014 nothing is sent until you press Send there.", 6000);
+    }, 50);
   };
   const defaultSendEd = state.edition === "kids" ? "kids" : "saints";
-  $("send-clear").addEventListener("click", () => {
+  // v3.40: keep the draft for this tab (sessionStorage), so closing the form
+  // or a mail app that never opened does not lose the greeting. Clear empties it.
+  function saveDraft() {
+    try {
+      const d = {
+        from: $("send-from").value, to: $("send-to").value, email: $("send-email").value,
+        phone: $("send-phone").value, greeting: $("send-personal").value, edition: sendEd,
+      };
+      if (Object.keys(d).some((k) => k !== "edition" && String(d[k] || "").trim())) sessionStorage.setItem(SEND_DRAFT_KEY, JSON.stringify(d));
+      else sessionStorage.removeItem(SEND_DRAFT_KEY);
+    } catch (e) {}
+  }
+  function clearDraft() { try { sessionStorage.removeItem(SEND_DRAFT_KEY); } catch (e) {} }
+  ["send-from", "send-to", "send-email", "send-phone", "send-personal"].forEach((id) => $(id).addEventListener("input", saveDraft));
+  back.querySelectorAll(".send-switch .ed-btn").forEach((b) => b.addEventListener("click", saveDraft));
+  (function restoreDraft() {
+    let d = null;
+    try { d = JSON.parse(sessionStorage.getItem(SEND_DRAFT_KEY) || "null"); } catch (e) { d = null; }
+    if (!d || typeof d !== "object") return;
+    const s = (v, n) => String(v == null ? "" : v).slice(0, n);
+    $("send-from").value = s(d.from, 80);
+    $("send-to").value = s(d.to, 80);
+    $("send-email").value = s(d.email, 120);
+    $("send-phone").value = formatPhone(s(d.phone, 20));
+    $("send-phone").dataset.prev = $("send-phone").value;
+    $("send-personal").value = s(d.greeting, 600);
+    if (d.edition === "kids" || d.edition === "saints") { sendEd = d.edition; paintSendSwitch(); }
+    paintSendActions();
+  })();
+  $("send-clear").addEventListener("click", () => showClearConfirm(() => {
+    clearDraft();
+    setFieldErr("send-email", false);
+    setFieldErr("send-phone", false);
+    ["send-from", "send-to", "send-personal"].forEach((id) => { $(id).removeAttribute("aria-invalid"); $(id).removeAttribute("aria-describedby"); });
     $("send-from").value = "";
     $("send-to").value = "";
     $("send-email").value = "";
@@ -2803,7 +3033,7 @@ function showSendForm() {
     paintSendSwitch();
     paintSendActions();
     $("send-from").focus();
-  });
+  }));
   $("send-mail").addEventListener("click", () => sendGreeting("email"));
   $("send-sms").addEventListener("click", () => sendGreeting("phone"));
   $("send-form").addEventListener("submit", (e) => {
@@ -2831,6 +3061,16 @@ function showAdminLog() {
   wrap.appendChild(box);
 }
 
+// v3.40: keep "For {to}, from {from}" in the calendar header (textContent only).
+function renderForLine() {
+  const el = document.getElementById("for-line");
+  if (!el) return;
+  const q = new URLSearchParams(location.search);
+  const to = cleanName(q.get("to")), from = cleanName(q.get("from"));
+  const text = to && from ? "For " + to + ", from " + from : to ? "For " + to : from ? "From " + from : "";
+  el.textContent = text;
+  el.hidden = !text;
+}
 function showCover() {
   const cover = document.getElementById("cover");
   if (!cover) return;
@@ -2884,7 +3124,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.39";
+const APP_VERSION = "v3.40";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
@@ -3047,6 +3287,32 @@ function setOwnerChrome(isOwner) {
 }
 
 
+// v3.40: while any dialog is open (cover, saint window, send form, confirms),
+// hide the version label and the Dedications / \u00A9 chips.
+function watchModalChrome() {
+  const sync = () => {
+    const open = !!document.querySelector("#cover:not(.leaving), .overlay.open, .confirm-back");
+    document.body.classList.toggle("modal-open", open);
+  };
+  sync();
+  if (window.MutationObserver) {
+    new MutationObserver(sync).observe(document.body, { childList: true, subtree: false });
+    const ov = document.getElementById("overlay");
+    if (ov) new MutationObserver(sync).observe(ov, { attributes: true, attributeFilter: ["class"] });
+    const cv = document.getElementById("cover");
+    if (cv) new MutationObserver(sync).observe(cv, { attributes: true, attributeFilter: ["class"] });
+  }
+}
+// v3.40: offline banner driven by navigator.onLine and the online/offline events.
+function watchOnline() {
+  const bar = document.getElementById("offline-banner");
+  if (!bar) return;
+  const sync = () => { bar.hidden = navigator.onLine !== false; };
+  sync();
+  window.addEventListener("online", sync);
+  window.addEventListener("offline", sync);
+}
+
 function bindTermsLink() {
   const link = document.getElementById("terms-link");
   if (!link) return;
@@ -3064,6 +3330,8 @@ function init() {
   const ver = document.getElementById("app-version");
   if (ver) ver.textContent = APP_VERSION;
   bindTermsLink();
+  renderForLine();
+  watchOnline();
   mountCopyright();
   mountDedications();
   const q = new URLSearchParams(location.search);
@@ -3105,6 +3373,7 @@ function init() {
     scheduleMidnight();
     startSnow();
     showCover();
+    watchModalChrome();
     const sf = document.getElementById("send-friend");
     if (sf) sf.addEventListener("click", showSendForm);
     const sft = document.getElementById("send-friend-top");
