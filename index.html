@@ -998,49 +998,8 @@ body.kids header { position: relative; z-index: 1; }
 }
 
   
-/* v3.26: the calendar sits on the page's solid/gradient background. The
-   nativity photo is only in the full-screen hero at the top of the page. */
-#xmas-hero {
-  position: relative; width: 100%;
-  height: 100vh; height: 100dvh; height: 100svh;
-  z-index: 2; overflow: hidden; pointer-events: auto;
-  background: #071912;
-}
-#xmas-scene {
-  position: absolute; inset: 0; opacity: 1; pointer-events: none;
-  background-repeat: no-repeat; background-size: cover; background-position: 30% 50%;
-}
-.scene-scroll {
-  display: flex; align-items: center; justify-content: center;
-  position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
-  width: 48px; height: 48px; padding: 0; margin: 0;
-  border: 0; background: transparent; color: var(--gold-light);
-  cursor: pointer; z-index: 1; opacity: .85;
-  pointer-events: auto;
-  animation: sceneScrollBob 2.2s ease-in-out infinite;
-}
-.scene-scroll:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; border-radius: 999px; }
-.scene-scroll-icon {
-  display: block; width: 14px; height: 14px; margin-top: -6px;
-  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-  filter: drop-shadow(0 1px 3px rgba(0,0,0,.85));
-}
-@keyframes sceneScrollBob {
-  0%, 100% { opacity: .55; transform: translateX(-50%) translateY(0); }
-  50% { opacity: 1; transform: translateX(-50%) translateY(6px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .scene-scroll { animation: none; }
-}
+/* v3.31: the page opens straight to the calendar on the evergreen background. */
 .wrap { padding-top: 28px; }
-
-/* Wide / landscape: show the whole photo (contain) on a matching dark backdrop
-   so Mary and Joseph are not cropped. Phones keep cover, positioned on their faces. */
-@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
-  #xmas-scene { background-size: contain; background-position: center center; }
-}
   
 /* v3.15: Dedications button (bottom line, left of ©) and its popover */
 .dedications-btn {
@@ -1084,12 +1043,6 @@ body.kids header { position: relative; z-index: 1; }
   </style>
 </head>
 <body>
-  <div id="xmas-hero">
-    <div id="xmas-scene" aria-hidden="true"></div>
-    <button type="button" class="scene-scroll" id="scene-scroll" aria-label="Scroll to the calendar">
-      <span class="scene-scroll-icon" aria-hidden="true"></span>
-    </button>
-  </div>
   <div id="festive-bg" aria-hidden="true">
   <div class="festive-stars"></div>
   <div class="festive-sleigh-wrap">
@@ -2338,24 +2291,10 @@ function trapFocus(e) {
   trapFocusIn(e, document.getElementById("overlay"));
 }
 
-// v3.26: the full-screen hero always shows the no-baby nativity photo, on every
-// date (including Dec 25 through Jan 1, preview, and opened windows). The ?v=
-// keeps browsers from showing an old cached copy.
-const SCENE_PHOTO = "img/mary-and-joseph-without-baby.jpg?v=3.30";
-function renderScene() {
-  const el = document.getElementById("xmas-scene");
-  if (!el) return;
-  const src = SCENE_PHOTO;
-  if (el.dataset.src === src) return;
-  el.dataset.src = src;
-  el.style.backgroundImage = 'url("' + src + '")';
-}
-
 function refresh() {
   state.today = currentToday();
   renderTitle();
   renderBanner();
-  renderScene();
   renderWeekdays();
   renderGrid();
   bindGrid();
@@ -2859,7 +2798,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.30";
+const APP_VERSION = "v3.31";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
@@ -3021,25 +2960,11 @@ function setOwnerChrome(isOwner) {
   }
 }
 
-function mountSceneScroll() {
-  const btn = document.getElementById("scene-scroll");
-  if (!btn || btn.dataset.bound) return;
-  btn.dataset.bound = "1";
-  btn.addEventListener("click", () => {
-    const t = document.getElementById("title") || document.querySelector(".wrap");
-    if (t) {
-      try { t.scrollIntoView({ behavior: "smooth", block: "start" }); }
-      catch (err) { t.scrollIntoView(); }
-    }
-  });
-}
-
 function init() {
   const ver = document.getElementById("app-version");
   if (ver) ver.textContent = APP_VERSION;
   mountCopyright();
   mountDedications();
-  mountSceneScroll();
   const q = new URLSearchParams(location.search);
   // Preview is only for Richard. Opening the site once with the owner token in
   // ?owner= remembers this browser as his; ?owner=off forgets it.
