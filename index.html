@@ -627,6 +627,14 @@ body.send-open { overflow: hidden; }
 }
 .send-fields input[type=text] { min-width: 0; }
 .send-fields .send-note { grid-column: 2; margin: 0; }
+.send-box .send-clear-row { display: flex; justify-content: center; margin: 0 0 8px; }
+.send-box .send-clear {
+  font: inherit; font-size: 0.82rem; padding: 6px 18px; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--gold-light); border: 1px solid rgba(212,175,55,.55);
+}
+.send-box .send-clear:hover, .send-box .send-clear:focus-visible {
+  border-color: var(--gold-light); background: rgba(212,175,55,.1); outline: none;
+}
 .send-box .confirm-actions { margin-top: 0; justify-content: center; width: 100%; gap: 8px; flex-wrap: nowrap; }
 .send-box .confirm-actions button {
   flex: 1 1 0; min-width: 0; max-width: 100%;
@@ -2567,6 +2575,9 @@ function showSendForm() {
     <p class="send-note send-app-note">This opens your own email or messages app with the greeting filled in. Nothing is sent until you press send there.</p>
     <div class="send-footer">
       <p class="send-footer-hint" id="send-footer-hint">Add an email or phone to send</p>
+      <div class="send-clear-row">
+        <button type="button" class="send-clear" id="send-clear" aria-label="Clear all fields">Clear</button>
+      </div>
       <div class="confirm-actions" id="send-form-actions">
         <button type="button" class="confirm-clear" id="send-mail" hidden aria-label="Send Greeting by email">Send Greeting by email</button>
         <button type="button" class="confirm-clear" id="send-sms" hidden aria-label="Send Greeting by text">Send Greeting by text</button>
@@ -2748,6 +2759,20 @@ function showSendForm() {
     a.remove();
     setTimeout(close, 50);
   };
+  const defaultSendEd = state.edition === "kids" ? "kids" : "saints";
+  $("send-clear").addEventListener("click", () => {
+    $("send-from").value = "";
+    $("send-to").value = "";
+    $("send-email").value = "";
+    $("send-phone").value = "";
+    $("send-phone").dataset.prev = "";
+    $("send-personal").value = "";
+    $("send-err").textContent = "";
+    sendEd = defaultSendEd;
+    paintSendSwitch();
+    paintSendActions();
+    $("send-from").focus();
+  });
   $("send-mail").addEventListener("click", () => sendGreeting("email"));
   $("send-sms").addEventListener("click", () => sendGreeting("phone"));
   $("send-form").addEventListener("submit", (e) => {
@@ -2828,7 +2853,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.36";
+const APP_VERSION = "v3.37";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
