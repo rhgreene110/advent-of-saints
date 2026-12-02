@@ -627,7 +627,13 @@ body.send-open { overflow: hidden; }
 }
 .send-fields input[type=text] { min-width: 0; }
 .send-fields .send-note { grid-column: 2; margin: 0; }
-.send-box .confirm-actions { margin-top: 0; justify-content: center; width: 100%; }
+.send-box .confirm-actions { margin-top: 0; justify-content: center; width: 100%; gap: 8px; flex-wrap: nowrap; }
+.send-box .confirm-actions button {
+  flex: 1 1 0; min-width: 0; max-width: 100%;
+  font-size: 0.86rem; padding: 9px 10px;
+  white-space: normal; text-align: center; line-height: 1.2;
+  box-sizing: border-box;
+}
 .send-app-note {
   flex: 0 0 auto;
   font-size: .78rem; line-height: 1.4;
@@ -2562,8 +2568,8 @@ function showSendForm() {
     <div class="send-footer">
       <p class="send-footer-hint" id="send-footer-hint">Add an email or phone to send</p>
       <div class="confirm-actions" id="send-form-actions">
-        <button type="button" class="confirm-clear" id="send-mail" hidden>Email greeting</button>
-        <button type="button" class="confirm-clear" id="send-sms" hidden>Text greeting</button>
+        <button type="button" class="confirm-clear" id="send-mail" hidden aria-label="Send Greeting by email">Send Greeting by email</button>
+        <button type="button" class="confirm-clear" id="send-sms" hidden aria-label="Send Greeting by text">Send Greeting by text</button>
       </div>
     </div>
   </div>`;
@@ -2606,7 +2612,7 @@ function showSendForm() {
     sendEd = b.dataset.edition === "kids" ? "kids" : "saints";
     paintSendSwitch();
   }));
-  // Show Email greeting / Text greeting only when From, To, and the greeting
+  // Show Send Greeting by email / Send Greeting by text only when From, To, and the greeting
   // are filled and that contact field is valid. Update this as the sender types.
   const fieldsFilled = () => ({
     from: !!cleanName($("send-from").value),
@@ -2821,7 +2827,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.34";
+const APP_VERSION = "v3.35";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
