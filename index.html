@@ -1066,7 +1066,37 @@ body.kids header { position: relative; z-index: 1; }
 }
 .send-box .confirm-actions[hidden],
 .send-box .confirm-actions [hidden] { display: none !important; }
-  </style>
+
+/* v3.38: Terms link at the very bottom of the page, in normal document flow
+   so it stays above the fixed Dedications / © controls and version label. */
+.terms-row {
+  text-align: center;
+  margin: 20px 0 8px;
+}
+.terms-row a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  min-width: 48px;
+  padding: 6px 16px;
+  color: var(--gold-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font: inherit;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.terms-row a:hover { color: var(--cream); }
+.terms-row a:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+</style>
 </head>
 <body>
   <div id="festive-bg" aria-hidden="true">
@@ -1157,6 +1187,7 @@ body.kids header { position: relative; z-index: 1; }
       <p><button type="button" id="send-friend" class="send-link">✉ Send this Advent calendar to a friend</button></p>
       <p><button type="button" id="reset" class="linkish">Close All</button></p>
       <p class="preview-note" id="preview-note" hidden>Preview mode is on — unlocks all windows (December 1 to January 1) for testing. Pick a date and only the windows through that date open, just like the real calendar. Only you see this; visitors get one window per day.</p>
+      <p class="terms-row"><a href="terms.html" id="terms-link">Terms</a></p>
     </footer>
   </div>
   <div id="overlay" class="overlay" aria-hidden="true"></div>
@@ -2853,7 +2884,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.37";
+const APP_VERSION = "v3.38";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
@@ -3015,9 +3046,24 @@ function setOwnerChrome(isOwner) {
   }
 }
 
+
+function bindTermsLink() {
+  const link = document.getElementById("terms-link");
+  if (!link) return;
+  const q = new URLSearchParams(location.search);
+  const keep = new URLSearchParams();
+  for (const key of ["to", "from", "edition"]) {
+    const v = q.get(key);
+    if (v) keep.set(key, v);
+  }
+  const qs = keep.toString();
+  link.href = "terms.html" + (qs ? "?" + qs : "");
+}
+
 function init() {
   const ver = document.getElementById("app-version");
   if (ver) ver.textContent = APP_VERSION;
+  bindTermsLink();
   mountCopyright();
   mountDedications();
   const q = new URLSearchParams(location.search);
