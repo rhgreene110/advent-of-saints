@@ -51,6 +51,32 @@ body {
   width: 100%; height: 100%;
   pointer-events: none; z-index: 4; /* above the calendar so heavy snow is visible on phones; below modal (10) and toast (60) */
 }
+/* v3.49: Dec 25 falling symbols. Behind calendar (.wrap z-index 3) and all pop-ups (10+). */
+.xmas-fall {
+  position: fixed; inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+.xmas-fall[hidden] { display: none !important; }
+.xmas-item {
+  position: absolute;
+  top: -12%;
+  left: var(--left, 50%);
+  width: var(--size, 36px);
+  height: var(--size, 36px);
+  animation: xmas-fall-down var(--dur, 18s) linear var(--delay, 0s) infinite;
+  will-change: transform;
+  opacity: .92;
+}
+.xmas-item svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes xmas-fall-down {
+  from { transform: translate3d(0, -12vh, 0) rotate(var(--rot0, -10deg)); }
+  to { transform: translate3d(var(--drift, 24px), 120vh, 0) rotate(var(--rot1, 16deg)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-fall, .xmas-item { display: none !important; animation: none !important; }
+}
 .wrap {
   position: relative; z-index: 3;
   max-width: 880px;
@@ -1321,7 +1347,8 @@ main:focus { outline: none; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version"><span id="app-version-num">v3.48</span><span id="send-count" class="send-count" hidden></span></div>
+  <div id="xmas-fall" class="xmas-fall" aria-hidden="true" hidden></div>
+  <div class="app-version" id="app-version" title="Advent of Saints version"><span id="app-version-num">v3.49</span><span id="send-count" class="send-count" hidden></span></div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -2633,6 +2660,7 @@ function refresh() {
   renderWeekdays();
   renderGrid();
   bindGrid();
+  syncXmasFall();
 }
 
 function scheduleMidnight() {
@@ -2751,6 +2779,78 @@ function startSnow() {
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
+}
+
+
+function isChristmasDay(d) {
+  return !!(d && d.getMonth() === 11 && d.getDate() === 25);
+}
+
+// v3.49: gentle falling Christmas symbols, Dec 25 only. Inline SVG, site palette.
+const XMAS_FALL_KINDS = [
+  { id: "present", name: "wrapped present", size0: 28, sizeJ: 18, svg: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="10" y="26" width="44" height="30" rx="3" fill="#9B1B30"/><rect x="8" y="18" width="48" height="10" rx="2" fill="#6E1322"/><rect x="29" y="18" width="6" height="38" fill="#D4AF37"/><rect x="10" y="31" width="44" height="5" fill="#D4AF37"/><path d="M32 18 C28 6 18 10 22 18 C26 22 32 18 32 18 C36 6 46 10 42 18 C38 22 32 18 32 18" fill="#F0D77A"/></svg>' },
+  { id: "reindeer", name: "reindeer", size0: 34, sizeJ: 16, svg: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="#5C3A1E" stroke="#3A2412" stroke-width="1" stroke-linejoin="round"><ellipse cx="36" cy="38" rx="16" ry="9"/><ellipse cx="18" cy="32" rx="8" ry="6"/><path d="M14 28 L8 16 M18 27 L16 13 M22 28 L26 16" fill="none" stroke="#5C3A1E" stroke-width="1.8" stroke-linecap="round"/><path d="M28 46 L24 58 M42 46 L46 58" fill="none" stroke="#3A2412" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="30" r="1.5" fill="#9B1B30" stroke="none"/></g></svg>' },
+  { id: "bethlehem", name: "Star of Bethlehem", size0: 36, sizeJ: 18, svg: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M32 2 L35 26 L58 14 L40 32 L62 36 L38 38 L48 60 L32 42 L16 60 L26 38 L2 36 L24 32 L6 14 L29 26 Z" fill="#F0D77A" stroke="#D4AF37" stroke-width="1" stroke-linejoin="round"/><circle cx="32" cy="32" r="4" fill="#FFF8E7"/></svg>' },
+  { id: "star", name: "star", size0: 16, sizeJ: 12, svg: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M32 6 L38 24 H58 L42 36 L48 56 L32 44 L16 56 L22 36 L6 24 H26 Z" fill="#F0D77A" stroke="#D4AF37" stroke-width=".8" stroke-linejoin="round"/></svg>' },
+  { id: "snowflake", name: "snowflake", size0: 20, sizeJ: 14, svg: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="none" stroke="#FFF8E7" stroke-width="3" stroke-linecap="round"><path d="M32 6 V58 M10 19 L54 45 M10 45 L54 19"/><path d="M32 14 L27 10 M32 14 L37 10 M32 50 L27 54 M32 50 L37 54"/><path d="M18 23 L12 23 M18 23 L16 17 M46 41 L52 41 M46 41 L48 47"/><path d="M18 41 L12 41 M18 41 L16 47 M46 23 L52 23 M46 23 L48 17"/></g></svg>' },
+  { id: "holly", name: "holly sprig", size0: 26, sizeJ: 14, svg: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 36 C10 20 28 8 34 22 C26 28 22 34 18 36 Z" fill="#164A39"/><path d="M46 36 C54 18 34 8 30 22 C38 28 44 34 46 36 Z" fill="#0F3D2E"/><path d="M22 42 C16 50 30 58 34 46 C28 48 24 46 22 42 Z" fill="#164A39"/><circle cx="30" cy="36" r="4.2" fill="#9B1B30"/><circle cx="36" cy="34" r="4" fill="#9B1B30"/><circle cx="33" cy="41" r="3.6" fill="#6E1322"/></svg>' },
+  { id: "bell", name: "bell", size0: 22, sizeJ: 14, svg: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M32 8 C20 8 16 22 16 32 V42 H48 V32 C48 22 44 8 32 8 Z" fill="#D4AF37" stroke="#A6862A" stroke-width="1"/><path d="M14 42 Q32 52 50 42" fill="#F0D77A" stroke="#A6862A" stroke-width="1"/><rect x="28" y="4" width="8" height="6" rx="2" fill="#A6862A"/><circle cx="32" cy="50" r="4" fill="#F0D77A" stroke="#A6862A" stroke-width="1"/></svg>' },
+  { id: "ornament", name: "ornament", size0: 22, sizeJ: 14, svg: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="32" cy="38" r="18" fill="#9B1B30" stroke="#6E1322" stroke-width="1"/><path d="M22 30 Q32 26 42 30" fill="none" stroke="#F0D77A" stroke-width="2" stroke-linecap="round"/><rect x="26" y="16" width="12" height="7" rx="1.5" fill="#D4AF37"/><path d="M32 16 C32 8 40 8 40 14" fill="none" stroke="#F0D77A" stroke-width="2" stroke-linecap="round"/></svg>' },
+  { id: "cane", name: "candy cane", size0: 26, sizeJ: 16, svg: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 58 C24 30 24 22 32 14 C38 8 50 10 50 20" fill="none" stroke="#FFF8E7" stroke-width="9" stroke-linecap="round"/><path d="M24 58 C24 30 24 22 32 14 C38 8 50 10 50 20" fill="none" stroke="#9B1B30" stroke-width="9" stroke-linecap="round" stroke-dasharray="6 7"/></svg>' }
+];
+
+function syncXmasFall() {
+  const layer = document.getElementById("xmas-fall");
+  if (!layer) return;
+  const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const on = isChristmasDay(state.today) && !reduce;
+  if (!on) {
+    if (layer.dataset.on === "1" || layer.childElementCount) {
+      layer.hidden = true;
+      layer.innerHTML = "";
+      layer.dataset.on = "0";
+    }
+    return;
+  }
+  if (layer.dataset.on === "1" && layer.childElementCount) return;
+  layer.innerHTML = "";
+  const n = window.innerWidth < 700 ? 10 : 14;
+  const kinds = XMAS_FALL_KINDS.slice();
+  while (kinds.length < n) kinds.push(XMAS_FALL_KINDS[kinds.length % XMAS_FALL_KINDS.length]);
+  for (let i = kinds.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = kinds[i]; kinds[i] = kinds[j]; kinds[j] = t;
+  }
+  kinds.slice(0, n).forEach((kind) => {
+    const el = document.createElement("span");
+    el.className = "xmas-item xmas-item--" + kind.id;
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = kind.svg;
+    const size = kind.size0 + Math.random() * kind.sizeJ;
+    const dur = 14 + Math.random() * 16;
+    el.style.setProperty("--size", size + "px");
+    el.style.setProperty("--dur", dur + "s");
+    el.style.setProperty("--delay", (-Math.random() * dur) + "s");
+    el.style.setProperty("--left", (4 + Math.random() * 92) + "%");
+    el.style.setProperty("--drift", (Math.random() * 80 - 40) + "px");
+    el.style.setProperty("--rot0", (Math.random() * 40 - 20) + "deg");
+    el.style.setProperty("--rot1", (Math.random() * 80 - 40) + "deg");
+    layer.appendChild(el);
+  });
+  layer.hidden = false;
+  layer.dataset.on = "1";
+}
+
+function watchXmasFall() {
+  const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  if (mq) {
+    const onChange = () => {
+      const layer = document.getElementById("xmas-fall");
+      if (layer) { layer.dataset.on = "0"; layer.innerHTML = ""; }
+      syncXmasFall();
+    };
+    mqOn(mq, onChange);
+  }
 }
 
 // ---- Send to a friend ----
@@ -3414,7 +3514,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.48";
+const APP_VERSION = "v3.49";
 
 
 // Copyright button (bottom-right). The version shown is read from APP_VERSION,
@@ -3760,6 +3860,8 @@ function init() {
     bindChrome();
     scheduleMidnight();
     startSnow();
+    watchXmasFall();
+    syncXmasFall();
     showCover();
     watchModalChrome();
     preloadToday();
