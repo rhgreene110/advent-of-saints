@@ -615,11 +615,18 @@ body.send-open { overflow: hidden; }
 .send-fields input[type=text] { min-width: 0; }
 .send-fields .send-note { grid-column: 2; margin: 0; }
 .send-box .confirm-actions { margin-top: 0; justify-content: center; width: 100%; }
-.send-result { margin-top: 14px; }
-.send-result textarea {
-  width: 100%; min-height: 190px; line-height: 1.45; font: inherit; font-size: .92rem; padding: 9px 11px; border-radius: 8px;
-  border: 1px solid var(--gold-dim); background: rgba(0,0,0,.25); color: var(--cream); resize: vertical;
+.send-app-note {
+  flex: 0 0 auto;
+  font-size: .78rem; line-height: 1.4;
+  margin: 0; padding: 6px 22px 8px;
+  opacity: .8;
 }
+.send-footer-hint {
+  margin: 0; text-align: center; font-size: .78rem; line-height: 1.4;
+  color: var(--cream-dim); opacity: .9;
+  min-height: 42px; display: flex; align-items: center; justify-content: center;
+}
+.send-footer-hint[hidden] { display: none !important; }
 .send-box textarea#send-personal {
   width: 100%; font: inherit; font-size: 1rem; padding: 9px 11px; border-radius: 8px;
   min-height: calc(3lh + 20px);
@@ -2332,7 +2339,7 @@ function trapFocus(e) {
 // v3.26: the full-screen hero always shows the no-baby nativity photo, on every
 // date (including Dec 25 through Jan 1, preview, and opened windows). The ?v=
 // keeps browsers from showing an old cached copy.
-const SCENE_PHOTO = "img/mary-and-joseph-without-baby.jpg?v=3.28";
+const SCENE_PHOTO = "img/mary-and-joseph-without-baby.jpg?v=3.29";
 function renderScene() {
   const el = document.getElementById("xmas-scene");
   if (!el) return;
@@ -2588,21 +2595,13 @@ function showSendForm() {
         <div class="send-suggest-row"><button type="button" class="send-suggest" id="send-suggest">\u2726 Suggest a greeting</button></div>
         <p class="send-err" id="send-err" role="alert"></p>
       </form>
-      <div class="send-result" id="send-result" hidden>
-        <label for="send-msg" id="send-msg-label" class="send-head">Their greeting</label>
-        <textarea id="send-msg" readonly></textarea>
-        <p class="send-note">This opens your own email or messages app with the greeting filled in. Nothing is sent until you press send there.</p>
-      </div>
     </div>
+    <p class="send-note send-app-note">This opens your own email or messages app with the greeting filled in. Nothing is sent until you press send there.</p>
     <div class="send-footer">
+      <p class="send-footer-hint" id="send-footer-hint">Add an email or phone to send</p>
       <div class="confirm-actions" id="send-form-actions">
-        <button type="submit" class="confirm-clear" id="send-create" form="send-form">Create their greeting</button>
-      </div>
-      <div class="confirm-actions" id="send-result-actions" hidden>
-        <button type="button" class="confirm-keep" id="send-copy">Copy</button>
-        <a class="confirm-clear" id="send-mail" href="#" hidden>Open email</a>
-        <a class="confirm-clear" id="send-sms" href="#" hidden>Open text message</a>
-        <button type="button" class="confirm-keep" id="send-share" hidden>Share\u2026</button>
+        <button type="button" class="confirm-clear" id="send-mail" hidden>Email greeting</button>
+        <button type="button" class="confirm-clear" id="send-sms" hidden>Text greeting</button>
       </div>
     </div>
   </div>`;
@@ -2650,13 +2649,15 @@ function showSendForm() {
     sendEd = b.dataset.edition === "kids" ? "kids" : "saints";
     paintSendSwitch();
   }));
-  // Show Open email / Open text only when that field has a value, and
-  // update this as the sender types (and again after the greeting is created).
+  // Show Email greeting / Text greeting only when that field has a valid
+  // value, and update this as the sender types.
   const paintSendActions = () => {
-    const email = String($("send-email").value || "").trim();
-    const phone = String($("send-phone").value || "").trim();
-    $("send-mail").hidden = !email;
-    $("send-sms").hidden = !phone;
+    const emailOk = contactKind(String($("send-email").value || "").trim()) === "email";
+    const phoneOk = String($("send-phone").value || "").replace(/\D/g, "").length === 10;
+    $("send-mail").hidden = !emailOk;
+    $("send-sms").hidden = !phoneOk;
+    const hint = $("send-footer-hint");
+    if (hint) hint.hidden = emailOk || phoneOk;
   };
   $("send-email").addEventListener("input", paintSendActions);
   const phoneInput = $("send-phone");
@@ -2722,53 +2723,51 @@ function showSendForm() {
   document.addEventListener("keydown", onKey, true);
   back.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === back) close(); });
   $("send-close").addEventListener("click", close);
-  $("send-form").addEventListener("submit", (e) => {
-    e.preventDefault();
+  const sendGreeting = (channel) => {
     const from = cleanName($("send-from").value) || defaultFrom;
     const to = cleanName($("send-to").value);
     const email = String($("send-email").value || "").trim().slice(0, 120);
     const phone = String($("send-phone").value || "").trim().slice(0, 40);
     const err = $("send-err");
     if (!to) { err.textContent = ""; $("send-to").focus(); return; }
-    if (!email && !phone) { err.textContent = "Please add their email, their mobile number, or both."; $("send-email").focus(); return; }
-    if (email && contactKind(email) !== "email") { err.textContent = "That email address doesn\u2019t look right."; $("send-email").focus(); return; }
-    if (phone && phone.replace(/\D/g, "").length !== 10) { err.textContent = "Please enter the full 10-digit mobile number."; $("send-phone").focus(); return; }
+    if (channel === "email") {
+      if (!email || contactKind(email) !== "email") { err.textContent = "That email address doesn\u2019t look right."; $("send-email").focus(); return; }
+    } else if (!phone || phone.replace(/\D/g, "").length !== 10) {
+      err.textContent = "Please enter the full 10-digit mobile number.";
+      $("send-phone").focus();
+      return;
+    }
     err.textContent = "";
-    const contact = [email, phone].filter(Boolean).join(" / ");
-    const kind = email && phone ? "both" : (email ? "email" : "phone");
     const edition = sendEdition();
     const link = personalLink(to, from, edition);
     const custom = cleanGreeting($("send-personal").value);
     const msg = custom ? withLink(custom, link) : greetingText(to, from, link, "", edition);
     const sms = custom ? withLink(custom, link) : smsText(to, from, link, "", edition);
-    $("send-msg-label").textContent = from + " sending to " + to + " (" + editionLabel(edition) + ")";
-    $("send-msg").value = msg;
-    if (email) {
-      $("send-mail").href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Merry Christmas, " + to + "!") + "&body=" + encodeURIComponent(msg);
-    }
-    if (phone) {
-      const num = phone.replace(/[^\d+]/g, "");
-      const sep = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?";
-      $("send-sms").href = "sms:" + num + sep + "body=" + encodeURIComponent(sms);
-    }
-    paintSendActions();
-    const go = email ? $("send-mail") : $("send-sms");
-    if (navigator.share) {
-      $("send-share").hidden = false;
-      $("send-share").onclick = () => navigator.share({ title: "Merry Christmas, " + to + "!", text: msg }).catch(() => {});
-    }
-    $("send-copy").onclick = () => {
-      const done = () => { $("send-copy").textContent = "Copied!"; setTimeout(() => { $("send-copy").textContent = "Copy"; }, 1600); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(done, () => { $("send-msg").select(); });
-      else { $("send-msg").select(); try { document.execCommand("copy"); done(); } catch (x) {} }
-    };
-    logSend({ time: new Date().toISOString(), from, to, note: custom, custom: !!custom, email, phone, contact, kind, link, greeting: email ? msg : sms, sms: phone ? sms : "", referrer: cleanName(params.get("from")), edition });
-    $("send-form").hidden = true;
-    $("send-result").hidden = false;
-    $("send-form-actions").hidden = true;
-    $("send-result-actions").hidden = false;
-    if (bodyEl) bodyEl.scrollTop = 0;
-    go.focus();
+    const kind = channel === "email" ? "email" : "phone";
+    const greeting = channel === "email" ? msg : sms;
+    logSend({ time: new Date().toISOString(), from, to, note: custom, custom: !!custom, email, phone, contact: channel === "email" ? email : phone, kind, link, greeting, sms: channel === "phone" ? sms : "", referrer: cleanName(params.get("from")), edition });
+    // Opening mailto:/sms: leaves this form open, matching the old
+    // "Open email" / "Open text message" links on the result screen.
+    const url = channel === "email"
+      ? "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Merry Christmas, " + to + "!") + "&body=" + encodeURIComponent(msg)
+      : "sms:" + phone.replace(/[^\d+]/g, "") + (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(sms);
+    const a = document.createElement("a");
+    a.href = url;
+    a.rel = "noopener";
+    back.appendChild(a);
+    a.click();
+    a.remove();
+  };
+  $("send-mail").addEventListener("click", () => sendGreeting("email"));
+  $("send-sms").addEventListener("click", () => sendGreeting("phone"));
+  $("send-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const emailOk = contactKind(String($("send-email").value || "").trim()) === "email";
+    const phoneOk = String($("send-phone").value || "").replace(/\D/g, "").length === 10;
+    if (emailOk) sendGreeting("email");
+    else if (phoneOk) sendGreeting("phone");
+    else if (!cleanName($("send-to").value)) { $("send-err").textContent = ""; $("send-to").focus(); }
+    else { $("send-err").textContent = "Please add their email, their mobile number, or both."; $("send-email").focus(); }
   });
 }
 
@@ -2840,7 +2839,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.28";
+const APP_VERSION = "v3.29";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
