@@ -2735,8 +2735,8 @@ function showSendForm() {
     const kind = channel === "email" ? "email" : "phone";
     const greeting = channel === "email" ? msg : sms;
     logSend({ time: new Date().toISOString(), from, to, note: custom, custom: true, email, phone, contact: channel === "email" ? email : phone, kind, link, greeting, sms: channel === "phone" ? sms : "", referrer: cleanName(params.get("from")), edition });
-    // Opening mailto:/sms: leaves this form open, matching the old
-    // "Open email" / "Open text message" links on the result screen.
+    // Launch mailto:/sms: first, then close the same way the X button does
+    // so the mail/messages handoff is not cancelled.
     const url = channel === "email"
       ? "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent(emailSubject(to)) + "&body=" + encodeURIComponent(msg)
       : "sms:" + phone.replace(/[^\d+]/g, "") + (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(sms);
@@ -2746,6 +2746,7 @@ function showSendForm() {
     back.appendChild(a);
     a.click();
     a.remove();
+    setTimeout(close, 50);
   };
   $("send-mail").addEventListener("click", () => sendGreeting("email"));
   $("send-sms").addEventListener("click", () => sendGreeting("phone"));
@@ -2827,7 +2828,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.35";
+const APP_VERSION = "v3.36";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
