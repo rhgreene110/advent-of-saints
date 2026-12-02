@@ -4,7 +4,7 @@
    on a previous ship. CSS and JS are inlined in index.html; fonts are
    system typefaces, so the app shell is just HTML, terms, icons, and the
    saint pictures in /img/days/. */
-const VERSION = "v3.49";
+const VERSION = "v3.50";
 const CACHE_NAME = "aos-" + VERSION;
 
 function dayUrls() {
