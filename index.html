@@ -1036,8 +1036,13 @@ body.kids header { position: relative; z-index: 1; }
 .terms-row {
   text-align: center;
   margin: 20px 0 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
 }
-.terms-row a {
+.terms-row a, .terms-row button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1053,9 +1058,11 @@ body.kids header { position: relative; z-index: 1; }
   background: none;
   border: 0;
   cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
 }
-.terms-row a:hover { color: var(--cream); }
-.terms-row a:focus-visible {
+.terms-row a:hover, .terms-row button:hover { color: var(--cream); }
+.terms-row a:focus-visible, .terms-row button:focus-visible {
   outline: 2px solid var(--gold-light);
   outline-offset: 3px;
   border-radius: 4px;
@@ -1110,7 +1117,7 @@ body.modal-open .dedications-btn { visibility: hidden; }
 .skip-link:focus { top: 8px; outline: 2px solid #FFF8E7; outline-offset: 2px; }
 main:focus { outline: none; }
 
-/* v3.42: centered modal for Terms, Dedications, and Copyright (same chrome as confirms) */
+/* v3.42: centered modal for Terms, Dedications, and Copyright (same chrome as confirms). v3.45: Privacy too. */
 .legal-box {
   position: relative;
   width: min(640px, 100%);
@@ -1154,8 +1161,11 @@ main:focus { outline: none; }
 }
 .legal-back--copyright .copyright-text,
 .legal-back--copyright .legal-title,
-.legal-back--dedications .legal-title { text-align: center; }
-.legal-back--copyright .copyright-text {
+.legal-back--dedications .legal-title,
+.legal-back--privacy .legal-title,
+.legal-back--privacy .privacy-text { text-align: center; }
+.legal-back--copyright .copyright-text,
+.legal-back--privacy .privacy-text {
   margin: 0;
   font-size: 1rem;
   line-height: 1.55;
@@ -1256,7 +1266,7 @@ main:focus { outline: none; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.44</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version">v3.45</div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -1305,7 +1315,7 @@ main:focus { outline: none; }
       <p><button type="button" id="send-friend" class="send-link">✉ Send this Advent calendar to a friend</button></p>
       <p><button type="button" id="reset" class="linkish">Close All</button></p>
       <p class="preview-note" id="preview-note" hidden>Preview mode is on — unlocks all windows (December 1 to January 1) for testing. Pick a date and only the windows through that date open, just like the real calendar. Only you see this; visitors get one window per day.</p>
-      <p class="terms-row"><a href="terms.html" id="terms-link">Terms</a></p>
+      <p class="terms-row"><a href="terms.html" id="terms-link">Terms</a><button type="button" id="privacy-link">Privacy</button></p>
     </footer>
   </div>
   <div id="overlay" class="overlay" aria-hidden="true"></div>
@@ -3271,7 +3281,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.44";
+const APP_VERSION = "v3.45";
 
 
 // Copyright button (bottom-right). The version shown is read from APP_VERSION,
@@ -3547,10 +3557,31 @@ async function openTermsModal(opener) {
   }
 }
 
+function bindPrivacyLink() {
+  const link = document.getElementById("privacy-link");
+  if (!link) return;
+  link.setAttribute("aria-haspopup", "dialog");
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    openLegalModal({
+      title: "Privacy",
+      labelledBy: "privacy-title",
+      className: "legal-back--privacy",
+      closeLabel: "Close privacy",
+      opener: link,
+      fill(body) {
+        body.innerHTML = `<h2 id="privacy-title" class="legal-title">Privacy</h2><p class="privacy-text"></p>`;
+        body.querySelector(".privacy-text").textContent = "We don\u2019t share your emails with anybody outside.";
+      }
+    });
+  });
+}
+
 function init() {
   const ver = document.getElementById("app-version");
   if (ver) ver.textContent = APP_VERSION;
   bindTermsLink();
+  bindPrivacyLink();
   renderForLine();
   watchOnline();
   registerServiceWorker();
@@ -3651,6 +3682,7 @@ if (typeof module !== "undefined") {
   };
 }
 
+  
   
   
   
