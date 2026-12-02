@@ -2427,7 +2427,8 @@ function personalLink(to, from, edition) {
   if (to) q.set("to", to);
   if (from) q.set("from", from);
   if (edition === "kids") q.set("edition", "kids");
-  return location.origin + location.pathname + "?" + q.toString();
+  const qs = q.toString();
+  return "https://smwcal.com/" + (qs ? "?" + qs : "");
 }
 // Text-message version: one warm paragraph, then the link on its own line.
 function calendarPhrase(edition) {
@@ -2798,7 +2799,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.31";
+const APP_VERSION = "v3.32";
 
 
 // Copyright button (bottom-right) and its small popover. The version shown is
