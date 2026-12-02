@@ -738,9 +738,54 @@ body.send-open { overflow: hidden; }
 .send-box textarea#send-personal::placeholder { color: var(--cream-dim); opacity: .5; font-style: italic; }
 .send-box textarea#send-personal:focus { outline: 2px solid var(--gold-light); outline-offset: 1px; }
 .send-box .req { color: var(--gold-light); opacity: .75; font-size: .8em; margin-left: 2px; }
-.send-box .send-suggest-row { text-align: center; margin: 4px 0 0; }
-.send-box .send-suggest { display: inline-block; margin: 0; padding: 5px 12px; font-family: Georgia, serif; font-size: .82rem; color: var(--gold-light); background: transparent; border: 1px solid rgba(212,175,55,.55); border-radius: 999px; cursor: pointer; }
+.send-box .send-suggest-row {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; flex-wrap: nowrap;
+  text-align: center; margin: 4px 0 0;
+}
+.send-box .send-suggest {
+  flex: 0 1 auto;
+  display: inline-block; margin: 0; padding: 5px 12px;
+  font-family: Georgia, serif; font-size: .82rem; color: var(--gold-light);
+  background: transparent; border: 1px solid rgba(212,175,55,.55);
+  border-radius: 999px; cursor: pointer;
+}
 .send-box .send-suggest:hover, .send-box .send-suggest:focus-visible { border-color: var(--gold-light); background: rgba(212,175,55,.1); outline: none; }
+.send-box .send-suggest:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.send-suggest-nav {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  min-width: 36px; min-height: 36px;
+  padding: 0; margin: 0;
+  font: 600 1.35rem/1 Georgia, serif;
+  color: var(--gold-light);
+  background: transparent;
+  border: 1px solid rgba(212,175,55,.55);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.send-suggest-nav:hover, .send-suggest-nav:focus-visible {
+  border-color: var(--gold-light); background: rgba(212,175,55,.1); outline: none;
+}
+.send-suggest-nav:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.send-suggest-nav.is-disabled, .send-suggest-nav[aria-disabled="true"] {
+  opacity: .35; cursor: default; background: transparent;
+}
+.send-input-wrap {
+  position: relative; display: block; min-width: 0;
+}
+.send-input-wrap .send-field-icon {
+  position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+  width: 17px; height: 17px; pointer-events: none;
+  color: var(--gold-light); opacity: .9;
+}
+.send-input-wrap input[type=text] { padding-left: 32px; }
+@media (max-width: 430px) {
+  .send-suggest-nav { min-width: 44px; min-height: 44px; font-size: 1.4rem; }
+  .send-box .send-suggest-row { gap: 6px; margin: 2px 0 0; }
+  .send-box .send-suggest { font-size: .78rem; padding: 5px 8px; }
+  .send-input-wrap input[type=text] { padding-left: 30px; }
+}
 .send-box label.send-head { text-align: center; font-family: Georgia, serif; font-style: italic; font-size: 1.05rem; color: var(--gold-light); margin: 4px 0 8px; }
 .send-top { margin: 10px 0 4px; }
 .app-version { position: fixed; left: 50%; transform: translateX(-50%); bottom: 8px; z-index: 66; pointer-events: none; font-family: Georgia, serif; font-size: .72rem; letter-spacing: .06em; color: var(--gold-light); opacity: .45; display: inline-flex; align-items: baseline; white-space: nowrap; width: max-content; max-width: calc(100vw - 168px); }
@@ -833,6 +878,15 @@ body.cover-open { overflow: hidden; }
 footer { position: relative; z-index: 2; }
 .send-link { background: rgba(10, 42, 32, 0.88); position: relative; z-index: 2; }
 .app-version { font-size: .8rem; opacity: .7; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+/* v3.51: page content scrolls under the fixed version/counter. A slight
+   pill keeps the text readable; z-index stays below send/legal modals (70). */
+.app-version {
+  opacity: 1;
+  background: rgba(7, 25, 18, 0.82);
+  padding: 3px 10px;
+  border-radius: 999px;
+  box-shadow: 0 1px 8px rgba(0,0,0,.4);
+}
 
 /* Keep edge-column "Opens ..." tooltips inside the screen on phones */
 .grid > :nth-child(7n) .tooltip { left: auto; right: 0; transform: none; }
@@ -1165,9 +1219,6 @@ body.kids header { position: relative; z-index: 1; }
 }
 .sneak-row { margin: 6px 0 0; }
 .wrap { padding-bottom: 104px; }
-@media (max-width: 430px) {
-  .wrap { padding-bottom: 156px; }
-}
 /* (7) reserve space before the script runs */
 .cal-weekdays:empty { min-height: 1.4em; }
 /* (8) hide the version and chips while a dialog is open */
@@ -1359,7 +1410,7 @@ main:focus { outline: none; }
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
   <div id="xmas-fall" class="xmas-fall" aria-hidden="true" hidden></div>
-  <div class="app-version" id="app-version" title="Advent of Saints version"><span id="app-version-num">v3.50</span><span id="send-count" class="send-count" hidden></span></div>
+  <div class="app-version" id="app-version" title="Advent of Saints version"><span id="app-version-num">v3.51</span><span id="send-count" class="send-count" hidden></span></div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -3099,10 +3150,10 @@ function showSendForm() {
           <label for="send-to">To:<span class="req" aria-hidden="true">*</span></label>
           <input type="text" id="send-to" maxlength="80" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="John and Sally Smith" required aria-required="true">
           <label for="send-email">Emails</label>
-          <input type="text" id="send-email" inputmode="email" maxlength="400" placeholder="name@example.com, friend@example.com" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
+          <span class="send-input-wrap"><svg class="send-field-icon" viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" focusable="false"><rect x="1.5" y="3.25" width="13" height="9.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M2.2 4.2 L8 8.6 L13.8 4.2" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><input type="text" id="send-email" inputmode="email" maxlength="400" placeholder="name@example.com, friend@example.com" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></span>
           <p class="field-err" id="send-email-err" hidden></p>
           <label for="send-phone">Phone</label>
-          <input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
+          <span class="send-input-wrap"><svg class="send-field-icon" viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" focusable="false"><path d="M3.1 1.7 C2.4 1.7 1.8 2.4 1.8 3.2 C1.8 9.4 6.6 14.2 12.8 14.2 C13.6 14.2 14.3 13.6 14.3 12.8 V10.7 C14.3 10.1 13.8 9.7 13.2 9.6 L11.1 9.1 C10.6 9 10.1 9.3 9.9 9.8 L9.3 11 C8 10.4 5.6 8 5 6.7 L6.2 6.1 C6.7 5.9 7 5.4 6.9 4.9 L6.4 2.8 C6.3 2.2 5.8 1.7 5.2 1.7 Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></span>
           <p class="field-err" id="send-phone-err" hidden></p>
           <p class="send-note">Several emails are allowed, separated by commas. Email or phone required.</p>
         </div>
@@ -3113,11 +3164,15 @@ function showSendForm() {
         </div>
         <label for="send-personal">Your greeting<span class="req" aria-hidden="true">*</span></label>
         <textarea id="send-personal" maxlength="600" rows="3" placeholder="Type a greeting or tap Suggest a greeting" required aria-required="true" autocomplete="off" data-lpignore="true" data-1p-ignore="true"></textarea>
-        <div class="send-suggest-row"><button type="button" class="send-suggest" id="send-suggest">\u2726 Suggest a greeting</button></div>
+        <div class="send-suggest-row">
+          <button type="button" class="send-suggest-nav" id="send-suggest-prev" aria-label="Previous greeting" aria-disabled="true">\u2039</button>
+          <button type="button" class="send-suggest" id="send-suggest">\u2726 Suggest a greeting</button>
+          <button type="button" class="send-suggest-nav" id="send-suggest-next" aria-label="Next greeting">\u203A</button>
+        </div>
         <p class="send-err" id="send-err" role="alert"></p>
       </form>
     </div>
-    <p class="send-note send-app-note">This opens your own email or messages app with the greeting filled in.<br>You’re in control, nothing is sent until you send it.</p>
+    <p class="send-note send-app-note">This opens your own email or messages app with the greeting filled in.  You’re in control, nothing is sent until you send it.</p>
     <div class="send-footer">
       <p class="send-footer-hint" id="send-footer-hint">Add an email or phone to send</p>
       <div class="confirm-actions" id="send-form-actions">
@@ -3140,19 +3195,71 @@ function showSendForm() {
     "Sending you warm wishes for a peaceful Advent and a merry, holy Christmas."
   ];
   let suggestAt = 0;
-  $("send-suggest").addEventListener("click", () => {
-    const box = $("send-personal");
-    const sTo = cleanName($("send-to").value) || "friend";
-    const sFrom = cleanName($("send-from").value) || "your name";
-    box.value = "Merry Christmas, " + sTo + "!\n\n" + SUGGESTIONS[suggestAt % SUGGESTIONS.length] + "\n\nWith love,\n" + sFrom;
-    suggestAt++;
-    const sug = $("send-suggest");
-    sug.textContent = "\u2726 Suggest another greeting";
-    sug.setAttribute("aria-label", "Suggest another greeting");
+  let suggestHist = [];
+  let suggestIdx = -1;
+  const suggestBox = () => $("send-personal");
+  const paintSuggestNav = () => {
+    const prev = $("send-suggest-prev");
+    if (!prev) return;
+    const atStart = suggestIdx <= 0;
+    prev.setAttribute("aria-disabled", atStart ? "true" : "false");
+    prev.classList.toggle("is-disabled", atStart);
+  };
+  const saveSuggestEdit = () => {
+    const box = suggestBox();
+    const cur = box ? box.value : "";
+    if (suggestIdx >= 0) {
+      if (cur && cur !== suggestHist[suggestIdx]) suggestHist[suggestIdx] = cur;
+    } else if (cur) {
+      suggestHist.push(cur);
+      suggestIdx = 0;
+    }
+  };
+  const applySuggest = (text) => {
+    const box = suggestBox();
+    box.value = text;
     box.dispatchEvent(new Event("input", { bubbles: true }));
     box.focus();
     box.setSelectionRange(box.value.length, box.value.length);
+  };
+  const markSuggested = () => {
+    const sug = $("send-suggest");
+    sug.textContent = "\u2726 Suggest another greeting";
+    sug.setAttribute("aria-label", "Suggest another greeting");
+  };
+  const suggestNextNew = () => {
+    saveSuggestEdit();
+    const sTo = cleanName($("send-to").value) || "friend";
+    const sFrom = cleanName($("send-from").value) || "your name";
+    const text = "Merry Christmas, " + sTo + "!\n\n" + SUGGESTIONS[suggestAt % SUGGESTIONS.length] + "\n\nWith love,\n" + sFrom;
+    suggestAt++;
+    suggestHist = suggestHist.slice(0, suggestIdx + 1);
+    suggestHist.push(text);
+    suggestIdx = suggestHist.length - 1;
+    applySuggest(text);
+    markSuggested();
+    paintSuggestNav();
+  };
+  $("send-suggest").addEventListener("click", () => suggestNextNew());
+  $("send-suggest-next").addEventListener("click", () => {
+    saveSuggestEdit();
+    if (suggestIdx >= 0 && suggestIdx < suggestHist.length - 1) {
+      suggestIdx++;
+      applySuggest(suggestHist[suggestIdx]);
+      paintSuggestNav();
+      return;
+    }
+    suggestNextNew();
   });
+  $("send-suggest-prev").addEventListener("click", () => {
+    if (suggestIdx <= 0) return;
+    saveSuggestEdit();
+    if (suggestIdx <= 0) return;
+    suggestIdx--;
+    applySuggest(suggestHist[suggestIdx]);
+    paintSuggestNav();
+  });
+  paintSuggestNav();
   // The send row reuses the page's Adults/Children switch, but only picks the
   // version being sent; the page itself stays on its own edition.
   let sendEd = state.edition === "kids" ? "kids" : "saints";
@@ -3405,6 +3512,10 @@ function showSendForm() {
       sug.textContent = "\u2726 Suggest a greeting";
       sug.setAttribute("aria-label", "Suggest a greeting");
     }
+    suggestAt = 0;
+    suggestHist = [];
+    suggestIdx = -1;
+    paintSuggestNav();
     sendEd = defaultSendEd;
     paintSendSwitch();
     paintSendActions();
@@ -3525,7 +3636,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.50";
+const APP_VERSION = "v3.51";
 
 
 // Copyright button (bottom-right). The version shown is read from APP_VERSION,
