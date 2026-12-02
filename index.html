@@ -706,7 +706,19 @@ body.send-open { overflow: hidden; }
 .send-box .send-suggest:hover, .send-box .send-suggest:focus-visible { border-color: var(--gold-light); background: rgba(212,175,55,.1); outline: none; }
 .send-box label.send-head { text-align: center; font-family: Georgia, serif; font-style: italic; font-size: 1.05rem; color: var(--gold-light); margin: 4px 0 8px; }
 .send-top { margin: 10px 0 4px; }
-.app-version { position: fixed; left: 50%; transform: translateX(-50%); bottom: 8px; z-index: 66; pointer-events: none; font-family: Georgia, serif; font-size: .72rem; letter-spacing: .06em; color: var(--gold-light); opacity: .45; }
+.app-version { position: fixed; left: 50%; transform: translateX(-50%); bottom: 8px; z-index: 66; pointer-events: none; font-family: Georgia, serif; font-size: .72rem; letter-spacing: .06em; color: var(--gold-light); opacity: .45; display: inline-flex; align-items: baseline; white-space: nowrap; max-width: calc(100vw - 24px); }
+.app-version .send-count { font: inherit; letter-spacing: inherit; color: inherit; opacity: 1; }
+@media (max-width: 430px) {
+  .app-version {
+    left: 8px;
+    right: calc(136px + env(safe-area-inset-right, 0px));
+    transform: none;
+    justify-content: center;
+    font-size: .68rem;
+    letter-spacing: .03em;
+    max-width: none;
+  }
+}
 .send-err { color: #F2B8B8; font-size: .88rem; margin: 8px 0 0; min-height: 1em; }
 .admin-log { max-width: 760px; margin: 30px auto; padding: 18px; border: 1px solid var(--gold-dim); border-radius: 12px; background: rgba(0,0,0,.3); text-align: left; position: relative; z-index: 5; }
 .admin-log h2 { margin: 0 0 8px; color: var(--gold-light); font-weight: normal; }
@@ -1306,7 +1318,7 @@ main:focus { outline: none; }
   </div>
 </div>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="app-version" id="app-version" title="Advent of Saints version">v3.46</div>
+  <div class="app-version" id="app-version" title="Advent of Saints version"><span id="app-version-num">v3.48</span><span id="send-count" class="send-count" hidden></span></div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -2852,6 +2864,71 @@ function greetingText(to, from, link, note, edition) {
 function readSendLog() {
   try { return JSON.parse(localStorage.getItem(SEND_LOG_KEY) || "[]"); } catch (e) { return []; }
 }
+
+const SEND_COUNT_KEY = "aos-send-count";
+let sendCountVal = null;
+
+function paintSendCount() {
+  const el = document.getElementById("send-count");
+  if (!el) return;
+  if (sendCountVal == null || !Number.isFinite(sendCountVal) || sendCountVal < 0) {
+    el.hidden = true;
+    el.textContent = "";
+    return;
+  }
+  const n = Math.floor(sendCountVal);
+  const num = n.toLocaleString("en-US");
+  const words = n === 1 ? "greeting shared" : "greetings shared";
+  el.textContent = " \u00b7 " + num + " " + words;
+  el.hidden = false;
+}
+
+function rememberSendCount(n) {
+  if (!Number.isFinite(n) || n < 0) return;
+  sendCountVal = Math.floor(n);
+  try { localStorage.setItem(SEND_COUNT_KEY, String(sendCountVal)); } catch (e) {}
+  paintSendCount();
+}
+
+function bumpSendCount(by) {
+  if (sendCountVal == null) return;
+  rememberSendCount(sendCountVal + (by || 1));
+}
+
+function loadCachedSendCount() {
+  try {
+    const raw = localStorage.getItem(SEND_COUNT_KEY);
+    if (raw != null && raw !== "") {
+      const n = Number(raw);
+      if (Number.isFinite(n) && n >= 0) sendCountVal = Math.floor(n);
+    }
+  } catch (e) {}
+  paintSendCount();
+}
+
+function fetchSendCount() {
+  if (!SEND_LOG_ENDPOINT) return;
+  const join = SEND_LOG_ENDPOINT.indexOf("?") >= 0 ? "&" : "?";
+  const url = SEND_LOG_ENDPOINT + join + "count=1";
+  fetch(url, { method: "GET", cache: "no-store", credentials: "omit" })
+    .then((r) => r.text())
+    .then((txt) => {
+      const t = (txt || "").trim();
+      if (!t || t.charAt(0) !== "{") return;
+      const d = JSON.parse(t);
+      if (d && typeof d.count === "number") rememberSendCount(d.count);
+    })
+    .catch(() => {});
+}
+
+function initSendCount() {
+  loadCachedSendCount();
+  fetchSendCount();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") fetchSendCount();
+  });
+}
+
 function logSend(entry) {
   const log = readSendLog();
   log.push(entry);
@@ -2861,6 +2938,7 @@ function logSend(entry) {
       fetch(SEND_LOG_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(entry) }).catch(() => {});
     } catch (e) {}
   }
+  bumpSendCount(1);
 }
 
 // Record each opened window in the shared Google Sheet. Fire-and-forget beacon,
@@ -2925,7 +3003,7 @@ function showSendForm() {
         <p class="send-err" id="send-err" role="alert"></p>
       </form>
     </div>
-    <p class="send-note send-app-note">This opens your own email or messages app with the greeting filled in. Nothing is sent until you press send there.</p>
+    <p class="send-note send-app-note">You’re in control, nothing is sent until you send it.</p>
     <div class="send-footer">
       <p class="send-footer-hint" id="send-footer-hint">Add an email or phone to send</p>
       <div class="confirm-actions" id="send-form-actions">
@@ -3333,7 +3411,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.46";
+const APP_VERSION = "v3.48";
 
 
 // Copyright button (bottom-right). The version shown is read from APP_VERSION,
@@ -3623,17 +3701,18 @@ function bindPrivacyLink() {
       opener: link,
       fill(body) {
         body.innerHTML = `<h2 id="privacy-title" class="legal-title">Privacy</h2><p class="privacy-text"></p>`;
-        body.querySelector(".privacy-text").textContent = "We don\u2019t share your emails with anybody outside.";
+        body.querySelector(".privacy-text").textContent = "We don\u2019t share your emails with anybody.";
       }
     });
   });
 }
 
 function init() {
-  const ver = document.getElementById("app-version");
+  const ver = document.getElementById("app-version-num") || document.getElementById("app-version");
   if (ver) ver.textContent = APP_VERSION;
   bindTermsLink();
   bindPrivacyLink();
+  initSendCount();
   renderForLine();
   watchOnline();
   registerServiceWorker();
