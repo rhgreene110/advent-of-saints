@@ -2446,8 +2446,9 @@ function emailSubject(to) {
   return "Merry Christmas, " + to + "! \u2726 Your Advent calendar";
 }
 function emailBody(greeting, link) {
-  return greeting + "\r\n\r\nOpen your Advent calendar:\r\n" + link +
-    "\r\n\r\n\u2014 A new window opens each day of Advent.";
+  const text = greeting + "\n\nOpen your Advent calendar:\n" + link +
+    "\n\n\u2014 A new window opens each day of Advent.";
+  return String(text).replace(/\r\n/g, "\n").replace(/\n/g, "\r\n");
 }
 function smsBody(greeting, link) {
   return greeting + "\n\n" + link;
