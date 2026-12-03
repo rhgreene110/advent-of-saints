@@ -50,6 +50,10 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
 function isNav(request, url) {
   return request.mode === "navigate" || url.pathname === "/" || url.pathname === "/index.html";
 }
@@ -72,7 +76,7 @@ async function networkFirst(request, cacheKeys, timeoutMs) {
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), timeoutMs || 4000);
-    const res = await fetch(request, { signal: ctrl.signal });
+    const res = await fetch(request, { signal: ctrl.signal, cache: "no-store" });
     clearTimeout(t);
     if (res && res.ok) {
       for (const key of cacheKeys) {
@@ -106,7 +110,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname === "/sw.js") return;
+  if (url.pathname === "/sw.js" || url.pathname === "/version.json") return;
 
   if (isNav(request, url)) {
     event.respondWith(networkFirst(request, ["/", "/index.html"]));
