@@ -91,35 +91,38 @@ body {
 }
 .xmas-snowmen[hidden] { display: none !important; }
 .xmas-snowmen-bank {
-  position: absolute; left: 6%; right: 6%; bottom: -18px;
-  height: 40px;
-  background: radial-gradient(ellipse at 50% 100%, rgba(255,248,231,.45) 0%, rgba(255,248,231,.18) 42%, transparent 72%);
+  position: absolute; bottom: -16px; height: 36px; width: 28%;
   pointer-events: none;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255,248,231,.4) 0%, rgba(255,248,231,.14) 50%, transparent 74%);
 }
+.xmas-snowmen-bank.bank-left { left: 0; }
+.xmas-snowmen-bank.bank-right { right: 0; left: auto; }
 .xmas-snowman {
   position: absolute;
-  bottom: -2px;
+  bottom: 0;
   line-height: 1;
   color: #FFF8E7;
-  font-family: Georgia, "Times New Roman", Times, serif;
-  text-shadow: 0 0 8px rgba(240,215,122,.55), 0 1px 2px rgba(0,0,0,.45);
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", Georgia, serif;
+  text-shadow: 0 0 8px rgba(240,215,122,.45), 0 1px 2px rgba(0,0,0,.4);
   user-select: none;
   pointer-events: none;
 }
-.xmas-snowman.s1 { left: 8%; font-size: 44px; transform: rotate(-8deg); }
-.xmas-snowman.s2 { left: 16%; font-size: 62px; transform: rotate(5deg); z-index: 1; }
-.xmas-snowman.s3 { left: 26%; font-size: 38px; transform: rotate(-3deg); }
-.xmas-snowman.s4 { left: 68%; font-size: 56px; transform: rotate(6deg); z-index: 1; }
-.xmas-snowman.s5 { left: 78%; font-size: 42px; transform: rotate(-5deg); }
-.xmas-snowman.s6 { left: 86%; font-size: 34px; transform: rotate(8deg); }
+/* Two modest corner piles, center kept clear of the version bar and buttons. */
+.xmas-snowman.s1 { left: 1.5%; font-size: 40px; transform: rotate(-8deg); }
+.xmas-snowman.s2 { left: 6.5%; font-size: 58px; transform: rotate(5deg); z-index: 1; }
+.xmas-snowman.s3 { left: 12.5%; font-size: 34px; transform: rotate(-3deg); }
+.xmas-snowman.s4 { left: auto; right: 12%; font-size: 52px; transform: rotate(6deg); z-index: 1; }
+.xmas-snowman.s5 { left: auto; right: 6.5%; font-size: 40px; transform: rotate(-5deg); }
+.xmas-snowman.s6 { left: auto; right: 1.5%; font-size: 30px; transform: rotate(8deg); }
 @media (max-width: 430px) {
-  .xmas-snowmen { height: 80px; }
-  .xmas-snowman.s1 { left: 2%; font-size: 36px; }
-  .xmas-snowman.s2 { left: 12%; font-size: 52px; }
-  .xmas-snowman.s3 { left: 24%; font-size: 32px; }
-  .xmas-snowman.s4 { left: 62%; font-size: 48px; }
-  .xmas-snowman.s5 { left: 74%; font-size: 36px; }
-  .xmas-snowman.s6 { left: 85%; font-size: 28px; }
+  .xmas-snowmen { height: 74px; }
+  .xmas-snowmen-bank { width: 34%; height: 30px; }
+  .xmas-snowman.s1 { left: 0.5%; font-size: 28px; }
+  .xmas-snowman.s2 { left: 8%; font-size: 40px; }
+  .xmas-snowman.s3 { left: 16%; font-size: 24px; }
+  .xmas-snowman.s4 { left: auto; right: 16%; font-size: 38px; }
+  .xmas-snowman.s5 { left: auto; right: 8%; font-size: 28px; }
+  .xmas-snowman.s6 { left: auto; right: 0.5%; font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .xmas-snowmen, .xmas-snowman { animation: none !important; }
@@ -3012,13 +3015,14 @@ function syncXmasSnowmen() {
     return;
   }
   if (layer.dataset.on === "1" && layer.childElementCount) return;
-  layer.innerHTML = '<div class="xmas-snowmen-bank" aria-hidden="true"></div>'
+  layer.innerHTML = '<div class="xmas-snowmen-bank bank-left" aria-hidden="true"></div>'
+    + '<div class="xmas-snowmen-bank bank-right" aria-hidden="true"></div>'
     + '<span class="xmas-snowman s1" aria-hidden="true">\u26C4</span>'
-    + '<span class="xmas-snowman s2" aria-hidden="true">\u2603</span>'
+    + '<span class="xmas-snowman s2" aria-hidden="true">\u2603\uFE0F</span>'
     + '<span class="xmas-snowman s3" aria-hidden="true">\u26C4</span>'
-    + '<span class="xmas-snowman s4" aria-hidden="true">\u2603</span>'
+    + '<span class="xmas-snowman s4" aria-hidden="true">\u2603\uFE0F</span>'
     + '<span class="xmas-snowman s5" aria-hidden="true">\u26C4</span>'
-    + '<span class="xmas-snowman s6" aria-hidden="true">\u2603</span>';
+    + '<span class="xmas-snowman s6" aria-hidden="true">\u2603\uFE0F</span>';
   layer.hidden = false;
   layer.dataset.on = "1";
 }
