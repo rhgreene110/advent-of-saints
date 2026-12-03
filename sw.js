@@ -4,20 +4,24 @@
    on a previous ship. CSS and JS are inlined in index.html; fonts are
    system typefaces, so the app shell is just HTML, terms, icons, and the
    saint pictures in /img/days/. */
-const VERSION = "v3.55";
+const VERSION = "v3.56";
 const CACHE_NAME = "aos-" + VERSION;
+// v3.56: saint pictures live in their own cache that survives version bumps,
+// so a new deploy does not make phones download the pictures again.
+const IMG_CACHE = "aos-img-v1";
 
-function dayUrls() {
+function thumbUrls() {
   const urls = [];
   for (let i = 1; i <= 32; i++) {
     if (i === 25) continue; // Christmas uses nativity.webp
     const n = String(i).padStart(2, "0");
-    urls.push("/img/days/day" + n + ".webp", "/img/days/day" + n + "-thumb.webp");
+    urls.push("/img/days/day" + n + "-thumb.webp");
   }
-  urls.push("/img/days/nativity.webp", "/img/days/nativity-thumb.webp");
+  urls.push("/img/days/nativity-thumb.webp");
   return urls;
 }
 
+// App shell only. Pictures are precached separately (thumbnails) into IMG_CACHE.
 const PRECACHE = [
   "/",
   "/index.html",
@@ -25,7 +29,31 @@ const PRECACHE = [
   "/favicon.ico",
   "/img/favicon.png",
   "/img/apple-touch-icon.png",
-].concat(dayUrls());
+];
+
+function isDayPicture(url) {
+  return url.pathname.indexOf("/img/days/") === 0;
+}
+
+// Copy saint pictures stored by older versioned aos-* caches into the
+// persistent picture cache, so an upgrade never re-downloads them.
+async function migrateDayPictures() {
+  try {
+    const img = await caches.open(IMG_CACHE);
+    const keys = await caches.keys();
+    for (const k of keys) {
+      if (k === IMG_CACHE || k.indexOf("aos-") !== 0) continue;
+      const old = await caches.open(k);
+      for (const req of await old.keys()) {
+        const u = new URL(req.url);
+        if (!isDayPicture(u)) continue;
+        if (await img.match(u.pathname, { ignoreSearch: true })) continue;
+        const res = await old.match(req);
+        if (res) await img.put(u.pathname, res);
+      }
+    }
+  } catch (e) {}
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -38,6 +66,20 @@ self.addEventListener("install", (event) => {
     }));
     const shell = (await cache.match("/index.html")) || (await cache.match("/"));
     if (!shell) throw new Error("aos-sw: app shell was not cached");
+    // Thumbnails only, into the persistent picture cache. First rescue pictures
+    // from older versioned caches, then skip any thumbnail already there.
+    // No cache: "reload", so the browser's HTTP cache can satisfy these.
+    await migrateDayPictures();
+    try {
+      const img = await caches.open(IMG_CACHE);
+      await Promise.all(thumbUrls().map(async (url) => {
+        try {
+          if (await img.match(url, { ignoreSearch: true })) return;
+          const res = await fetch(url, { credentials: "same-origin" });
+          if (res && res.ok) await img.put(url, res);
+        } catch (e) {}
+      }));
+    } catch (e) {}
     await self.skipWaiting();
   })());
 });
@@ -45,7 +87,8 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE_NAME && k.indexOf("aos-") === 0).map((k) => caches.delete(k)));
+    await migrateDayPictures();
+    await Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== IMG_CACHE && k.indexOf("aos-") === 0).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -91,15 +134,28 @@ async function networkFirst(request, cacheKeys, timeoutMs) {
 }
 
 async function cacheFirst(request) {
+  const url = new URL(request.url);
+  const dayPic = isDayPicture(url);
+  if (dayPic) {
+    try {
+      const img = await caches.open(IMG_CACHE);
+      const hit = await img.match(url.pathname, { ignoreSearch: true });
+      if (hit) return hit;
+    } catch (e) {}
+  }
   const hit = await fromCache(request);
-  if (hit) return hit;
+  if (hit) {
+    if (dayPic) {
+      // Copy a picture found in the versioned shell cache into the persistent one.
+      try { const img = await caches.open(IMG_CACHE); await img.put(url.pathname, hit.clone()); } catch (e) {}
+    }
+    return hit;
+  }
   const res = await fetch(request);
   if (res && res.ok) {
     try {
-      const cache = await caches.open(CACHE_NAME);
-      const clean = new URL(request.url);
-      clean.search = "";
-      await cache.put(clean.pathname + clean.hash, res.clone());
+      const cache = await caches.open(dayPic ? IMG_CACHE : CACHE_NAME);
+      await cache.put(url.pathname, res.clone());
     } catch (e) {}
   }
   return res;

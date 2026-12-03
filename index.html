@@ -8,16 +8,16 @@
   <link rel="canonical" href="https://smwcal.com/">
   <meta property="og:title" content="Merry Christmas — A Digital Advent Calendar">
   <meta property="og:description" content="A new window opens each day of Advent, with a saint or feast through Christmas.">
-  <meta property="og:image" content="https://smwcal.com/img/og-card-v2.png?v=v3.55">
+  <meta property="og:image" content="https://smwcal.com/img/og-card-v2.png?v=v3.56">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://smwcal.com/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://smwcal.com/img/og-card-v2.png?v=v3.55">
-  <link rel="icon" href="/favicon.ico?v=v3.55" sizes="any">
-  <link rel="icon" type="image/png" href="/img/favicon.png?v=v3.55" sizes="32x32">
-  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=v3.55">
+  <meta name="twitter:image" content="https://smwcal.com/img/og-card-v2.png?v=v3.56">
+  <link rel="icon" href="/favicon.ico?v=v3.56" sizes="any">
+  <link rel="icon" type="image/png" href="/img/favicon.png?v=v3.56" sizes="32x32">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=v3.56">
   <style>
 :root {
   --evergreen: #0F3D2E;
@@ -1238,15 +1238,16 @@ body.kids header { position: relative; z-index: 1; }
   background-size: 100% 100%, 100% 100%, 100% 100%, 40px 50px, 64px 80px, 100% 100%;
   background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
   box-shadow: inset 0 0 0 1px rgba(0,0,0,0.55), inset 0 2px 7px rgba(0,0,0,0.6), inset 0 -1px 0 rgba(255,255,255,0.12);
-  animation: aosSnow 9s linear infinite;
+  /* v3.56: window snow steps once per second (10 steps over 10s) instead of
+     moving every frame, so the windows are repainted about once a second. */
+  animation: aosSnow 10s steps(10) infinite;
 }
 @keyframes aosSnow {
   from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
   to { background-position: 0 0, 0 0, 0 0, -40px 100px, 64px 80px, 0 0; }
 }
-/* stagger so the squares don't snow in lockstep */
-.grid > :nth-child(3n) .door-leaf::before { animation-duration: 11s; }
-.grid > :nth-child(3n+1) .door-leaf::before { animation-duration: 9.5s; }
+/* stagger so the squares don't snow in lockstep (delays only, so every
+   window keeps the same 1-second step) */
 .grid > :nth-child(4n+1) .door-leaf::before { animation-delay: -2.3s; }
 .grid > :nth-child(4n+2) .door-leaf::before { animation-delay: -5.1s; }
 .grid > :nth-child(4n+3) .door-leaf::before { animation-delay: -7.4s; }
@@ -1272,6 +1273,14 @@ body.kids header { position: relative; z-index: 1; }
 @keyframes aosSnowSm {
   from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
   to { background-position: 0 0, 0 0, 0 0, -26px 64px, 40px 50px, 0 0; }
+}
+/* v3.56: pause window snow on windows scrolled off screen, on windows that
+   are already opened (their glass is turned away), and on every window while
+   the page is hidden. */
+.door-scene.snow-offscreen .door-leaf::before,
+.door-scene.opened .door-leaf::before,
+html.page-hidden .door-leaf::before {
+  animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
   .door-leaf::before { animation: none !important; }
@@ -1578,7 +1587,7 @@ body.send-open .update-banner { visibility: hidden; pointer-events: none; }
   <div id="xmas-fall" class="xmas-fall" aria-hidden="true" hidden></div>
   <div id="xmas-star" class="xmas-star" aria-hidden="true" hidden></div>
   <div id="xmas-snowmen" class="xmas-snowmen" aria-hidden="true" hidden></div>
-  <div class="app-version" id="app-version" title="Advent of Saints version"><span id="app-version-num">v3.55</span><span id="send-count" class="send-count" hidden></span></div>
+  <div class="app-version" id="app-version" title="Advent of Saints version"><span id="app-version-num">v3.56</span><span id="send-count" class="send-count" hidden></span></div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
@@ -1639,39 +1648,39 @@ body.send-open .update-banner { visibility: hidden; pointer-events: none; }
 /* Saint pictures for Dec 1–24, 26–31 and Jan 1. Sources and licenses: CREDITS.md. */
 const SAINT_ART = {"1": {"title": "Edmund Campion", "by": "engraving by Johann Martin Lerch, c. 1671–80 (British Museum)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Edmund_Campion.jpg", "w": 480, "h": 797}, "2": {"title": "Saint Bibiana", "by": "marble statue by Gian Lorenzo Bernini, 1624–26, Santa Bibiana, Rome", "license": "CC BY-SA 3.0 (photo)", "source": "https://commons.wikimedia.org/wiki/File:Saint_Bibiana_by_Bernini.jpg", "w": 480, "h": 663}, "3": {"title": "Saint Francis Xavier", "by": "anonymous Japanese painting, early 17th century (Kobe City Museum)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Franciscus_de_Xabier.jpg", "w": 480, "h": 612}, "4": {"title": "Saint John of Damascus", "by": "icon by Emmanouel Tzanes, 17th century", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Icon_of_Saint_John_of_Damascus_-_Emmanouel_Tzanes.jpg", "w": 360, "h": 811}, "5": {"title": "Saint Sabbas the Sanctified", "by": "Byzantine-style icon with scenes from his life", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:SabbastheSanctified.jpg", "w": 480, "h": 705}, "6": {"title": "Saint Nicholas of Myra", "by": "Russian icon, State Tretyakov Gallery, Moscow", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Ic%C3%B4ne_de_Saint-Nicolas,_galerie_Tretiakov.-_Moscou,.jpg", "w": 480, "h": 634}, "7": {"title": "Saint Ambrose", "by": "Claude Vignon, 1623–25 (Minneapolis Institute of Art)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Claude_Vignon_-_Saint_Ambrose_-_68.43_-_Minneapolis_Institute_of_Arts.jpg", "w": 480, "h": 704}, "8": {"title": "The Immaculate Conception (La Inmaculada del Escorial)", "by": "Bartolomé Esteban Murillo, c. 1660–65 (Prado)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Bartolom%C3%A9_Esteban_Perez_Murillo_-_Immaculate_Conception_-_WGA16380.jpg", "w": 480, "h": 711}, "9": {"title": "True Portrait of the Venerable Juan Diego", "by": "Miguel Cabrera, 1752", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:MIguel_Cabrera_-_Fiel_retrato_do_vener%C3%A1vel_Juan_Diego.jpg", "w": 434, "h": 661}, "10": {"title": "The Madonna of Loreto (Translation of the Holy House)", "by": "workshop of Annibale Carracci, c. 1604–05", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Carracci,_Annibale_-_Translation_of_the_Holy_House_-_c._1605.jpg", "w": 480, "h": 783}, "11": {"title": "Pope Saint Damasus I", "by": "Nordic medieval painting, c. 1150", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Pope_Damasus.jpg", "w": 480, "h": 654}, "12": {"title": "Our Lady of Guadalupe", "by": "the image on St. Juan Diego’s tilma, 1531 (Basilica of Guadalupe)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Virgen_de_guadalupe1.jpg", "w": 480, "h": 747}, "13": {"title": "Saint Lucy", "by": "Francesco del Cossa, c. 1473–74 (National Gallery of Art, Washington)", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:Francesco_del_Cossa,_Saint_Lucy,_c._1473-1474,_NGA_369.jpg", "w": 480, "h": 683}, "14": {"title": "Saint John of the Cross", "by": "attributed to Francisco de Zurbarán, 1656 (Archdiocesan Museum, Katowice)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Zurbar%C3%A1n_(atribuido)-John_of_the_Cross-1656.jpg", "w": 480, "h": 612}, "15": {"title": "Saint Maria Crocifissa di Rosa", "by": "statue, photographed by Xavier Caré", "license": "CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Santa_Maria_Crocifissa_Di_Rosa.jpg", "w": 480, "h": 721}, "16": {"title": "Saint Adelaide, Empress", "by": "Abel Terral, 1839", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Abel_Terral_-_Sainte_Adelaide_de_France,_reine_d%27Italie,_imperatrice_d%27Allemagne.jpg", "w": 480, "h": 643}, "17": {"title": "The Raising of Lazarus", "by": "Giotto, 1304–06 (Scrovegni Chapel, Padua)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Giotto_di_Bondone_-_No._25_Scenes_from_the_Life_of_Christ_-_9._Raising_of_Lazarus_-_WGA09204.jpg", "w": 480, "h": 449}, "18": {"title": "Saint Flannan", "by": "stained glass by Catherine O’Brien, Honan Chapel, Cork (photo by NateBergin)", "license": "CC BY 4.0", "source": "https://commons.wikimedia.org/wiki/File:33_St_Flannan,_Catherine_O%27Brien,_Honan_Chapel_Stained_Glass.png", "w": 480, "h": 749}, "19": {"title": "Pope Saint Anastasius I", "by": "engraved papal portrait (KU Leuven collection)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Anastasius_I,_PA05341.jpg", "w": 480, "h": 809}, "20": {"title": "Saint Dominic of Silos Enthroned as Bishop", "by": "Bartolomé Bermejo, c. 1474–77 (Prado)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Santo_Domingo_de_Silos_entronizado_como_obispo,_por_Bartolom%C3%A9_Bermejo.jpg", "w": 480, "h": 872}, "21": {"title": "Portrait of Peter Canisius", "by": "Monogrammist AE, 1546 (Bavarian State Painting Collections)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Monogrammist_AE_von_1546_-_Bildnis_des_Petrus_Canisius_-_WAF_680_A_-_Bavarian_State_Painting_Collections.jpg", "w": 480, "h": 726}, "22": {"title": "Saint Frances Xavier Cabrini", "by": "portrait photograph, 1880s", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Francesca_Cabrini.JPG", "w": 480, "h": 569}, "23": {"title": "The Miracle of Saint John of Kanty", "by": "Tadeusz Kuntze, c. 1767 (National Museum in Kraków)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Tadeusz_Kuntze_-_Miracle_of_St_Jan_Kanty_-_MNK_II-a-448_(377412).jpg", "w": 480, "h": 661}, "24": {"title": "Saint Tarsilla, Virgin", "by": "Jacques Callot, 1636, engraving (Metropolitan Museum of Art)", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:St._Tarsilla,_Virgin_Met_DP891271.jpg", "w": 480, "h": 608}, "26": {"title": "Saint Stephen", "by": "Carlo Crivelli, 1476, from the Demidoff Altarpiece (National Gallery, London)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Saint_Stephen_(Carlo_Crivelli).jpg", "w": 480, "h": 734}, "27": {"title": "Saint John the Evangelist", "by": "Domenichino, 1624–29 (National Gallery, London)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Zampieri_St_John_Evangelist.jpg", "w": 480, "h": 631}, "28": {"title": "The Massacre of the Innocents", "by": "Giotto, 1304–06 (Scrovegni Chapel, Padua)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Giotto_di_Bondone_-_No._21_Scenes_from_the_Life_of_Christ_-_5._Massacre_of_the_Innocents_-_WGA09199.jpg", "w": 480, "h": 482}, "29": {"title": "The Martyrdom of Saint Thomas Becket", "by": "English manuscript illumination, c. 1250 (Walters Art Museum)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:English_-_Martyrdom_of_Saint_Thomas_Becket_-_Walters_W3415V_-_Open_Reverse_(cropped).jpg", "w": 480, "h": 710}, "30": {"title": "Saint Savinus (Sabinus)", "by": "Duccio, from the Maestà, 1308–11 (Siena)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Sabinus.jpg", "w": 480, "h": 614}, "31": {"title": "Pope Sylvester I and Emperor Constantine", "by": "fresco, 1247, Oratory of San Silvestro, Santi Quattro Coronati, Rome", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Sylvester_I_and_Constantine.jpg", "w": 480, "h": 308}, "32": {"title": "The Virgin in Prayer", "by": "Sassoferrato, c. 1640–50 (Nationalmuseum, Stockholm)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Sassoferrato_-_Jungfrun_i_b%C3%B6n.jpg", "w": 480, "h": 604}};
 const SAINT_IMG = {
-  1: "img/days/day01.webp?v=v3.55",
-  2: "img/days/day02.webp?v=v3.55",
-  3: "img/days/day03.webp?v=v3.55",
-  4: "img/days/day04.webp?v=v3.55",
-  5: "img/days/day05.webp?v=v3.55",
-  6: "img/days/day06.webp?v=v3.55",
-  7: "img/days/day07.webp?v=v3.55",
-  8: "img/days/day08.webp?v=v3.55",
-  9: "img/days/day09.webp?v=v3.55",
-  10: "img/days/day10.webp?v=v3.55",
-  11: "img/days/day11.webp?v=v3.55",
-  12: "img/days/day12.webp?v=v3.55",
-  13: "img/days/day13.webp?v=v3.55",
-  14: "img/days/day14.webp?v=v3.55",
-  15: "img/days/day15.webp?v=v3.55",
-  16: "img/days/day16.webp?v=v3.55",
-  17: "img/days/day17.webp?v=v3.55",
-  18: "img/days/day18.webp?v=v3.55",
-  19: "img/days/day19.webp?v=v3.55",
-  20: "img/days/day20.webp?v=v3.55",
-  21: "img/days/day21.webp?v=v3.55",
-  22: "img/days/day22.webp?v=v3.55",
-  23: "img/days/day23.webp?v=v3.55",
-  24: "img/days/day24.webp?v=v3.55",
-  26: "img/days/day26.webp?v=v3.55",
-  27: "img/days/day27.webp?v=v3.55",
-  28: "img/days/day28.webp?v=v3.55",
-  29: "img/days/day29.webp?v=v3.55",
-  30: "img/days/day30.webp?v=v3.55",
-  31: "img/days/day31.webp?v=v3.55",
-  32: "img/days/day32.webp?v=v3.55",
+  1: "img/days/day01.webp?v=v3.56",
+  2: "img/days/day02.webp?v=v3.56",
+  3: "img/days/day03.webp?v=v3.56",
+  4: "img/days/day04.webp?v=v3.56",
+  5: "img/days/day05.webp?v=v3.56",
+  6: "img/days/day06.webp?v=v3.56",
+  7: "img/days/day07.webp?v=v3.56",
+  8: "img/days/day08.webp?v=v3.56",
+  9: "img/days/day09.webp?v=v3.56",
+  10: "img/days/day10.webp?v=v3.56",
+  11: "img/days/day11.webp?v=v3.56",
+  12: "img/days/day12.webp?v=v3.56",
+  13: "img/days/day13.webp?v=v3.56",
+  14: "img/days/day14.webp?v=v3.56",
+  15: "img/days/day15.webp?v=v3.56",
+  16: "img/days/day16.webp?v=v3.56",
+  17: "img/days/day17.webp?v=v3.56",
+  18: "img/days/day18.webp?v=v3.56",
+  19: "img/days/day19.webp?v=v3.56",
+  20: "img/days/day20.webp?v=v3.56",
+  21: "img/days/day21.webp?v=v3.56",
+  22: "img/days/day22.webp?v=v3.56",
+  23: "img/days/day23.webp?v=v3.56",
+  24: "img/days/day24.webp?v=v3.56",
+  26: "img/days/day26.webp?v=v3.56",
+  27: "img/days/day27.webp?v=v3.56",
+  28: "img/days/day28.webp?v=v3.56",
+  29: "img/days/day29.webp?v=v3.56",
+  30: "img/days/day30.webp?v=v3.56",
+  31: "img/days/day31.webp?v=v3.56",
+  32: "img/days/day32.webp?v=v3.56",
 };
-  const NATIVITY_SRC = "img/days/nativity.webp?v=v3.55";
+  const NATIVITY_SRC = "img/days/nativity.webp?v=v3.56";
 
 function frame(inner, night) {
   const bg = night || "#10261c";
@@ -2262,6 +2271,7 @@ function renderGrid() {
       ${tip}
     </div>`;
   }).join("");
+  observeDoorSnow();
 }
 
 // v3.41: pictures are separate WebP files (img/days/), fetched only when a
@@ -2893,7 +2903,7 @@ function startSnow() {
   // If the setting changes later, the snow stops or starts to match.
   const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   const reduced = () => !!(mq && mq.matches);
-  if (startSnow._running) return;
+  if (startSnow._inited) return;
   if (reduced()) {
     canvas.style.display = "none";
     if (mq && !startSnow._waiting) {
@@ -2942,13 +2952,69 @@ function startSnow() {
     dbg.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:80;background:rgba(0,0,0,.75);color:#F0D77A;font:12px/1.4 monospace;padding:6px 8px;border-radius:6px;pointer-events:none";
     document.body.appendChild(dbg);
   }
-  function tick() {
+  // v3.56: cap the full-screen snow at about 30 frames per second, and stop
+  // the loop entirely while the page is hidden or a dialog (cover, day
+  // window, send form, confirm) covers the calendar. It restarts when the
+  // page is visible and nothing covers the calendar.
+  startSnow._inited = true;
+  const FRAME_MS = 1000 / 30;
+  let rafId = 0;
+  let lastDrawn = 0;
+  const covered = () => !!document.querySelector("#cover:not(.leaving), .overlay.open, .confirm-back");
+  const shouldRun = () => !document.hidden && !reduced() && !covered();
+  function stopLoop() {
+    cancelPending();
+    startSnow._running = false;
+  }
+  function startLoop() {
+    if (rafId || timerId || !shouldRun()) return;
+    startSnow._running = true;
+    rafId = requestAnimationFrame(tick);
+  }
+  let timerId = 0;
+  function cancelPending() {
+    if (rafId) cancelAnimationFrame(rafId);
+    if (timerId) clearTimeout(timerId);
+    rafId = 0;
+    timerId = 0;
+  }
+  function scheduleNext(now) {
+    if (rafId || timerId || !shouldRun()) return;
+    // ~30fps: wait until ~1/30s after the last draw (minus a few ms so the
+    // following animation frame lands close to the target time), then draw on
+    // the next animation frame. No animation-frame callbacks in between.
+    const since = lastDrawn ? now - lastDrawn : 0;
+    const wait = Math.max(0, FRAME_MS - since - 6);
+    timerId = setTimeout(() => {
+      timerId = 0;
+      if (rafId || !shouldRun()) return;
+      rafId = requestAnimationFrame(tick);
+    }, wait);
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopLoop(); else startLoop(); });
+  if (mq) mqOn(mq, () => {
+    if (reduced()) { stopLoop(); ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.style.display = "none"; }
+    else { canvas.style.display = ""; startLoop(); }
+  });
+  if (window.MutationObserver) {
+    const mo = new MutationObserver(() => { if (shouldRun()) startLoop(); else if (!reduced()) stopLoop(); });
+    mo.observe(document.body, { childList: true });
+    const ov = document.getElementById("overlay");
+    if (ov) mo.observe(ov, { attributes: true, attributeFilter: ["class"] });
+    const cv = document.getElementById("cover");
+    if (cv) mo.observe(cv, { attributes: true, attributeFilter: ["class"] });
+  }
+  function tick(now) {
+    rafId = 0;
     if (reduced()) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       startSnow._running = false;
-      startSnow();
       return;
     }
+    if (!shouldRun()) { startSnow._running = false; return; }
+    const dt = lastDrawn ? Math.min(100, now - lastDrawn) : 1000 / 60;
+    lastDrawn = now;
+    const step = dt / (1000 / 60); // keep the old 60fps falling speed
     const k = snowLevel();
     const small = window.innerWidth < 700;
     const target = Math.round((30 + k * 190) * (small ? 0.6 : 1));
@@ -2963,19 +3029,44 @@ function startSnow() {
     const big = 1 + k * 0.6, fast = 1 + k * 0.8, amax = 0.45 + k * 0.25;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const f of flakes) {
-      f.y += f.s0 * fast * calm;
-      f.x += Math.sin(f.y * 0.02) * 0.3;
+      f.y += f.s0 * fast * calm * step;
+      f.x += Math.sin(f.y * 0.02) * 0.3 * step;
       if (f.y > canvas.height) { f.y = -4; f.x = Math.random() * canvas.width; }
       ctx.beginPath();
       ctx.fillStyle = "rgba(255,255,255," + (f.a0 * amax + 0.2) + ")";
       ctx.arc(f.x, f.y, f.r0 * big, 0, Math.PI * 2);
       ctx.fill();
     }
-    requestAnimationFrame(tick);
+    scheduleNext(now);
   }
-  requestAnimationFrame(tick);
+  startSnow._running = true;
+  startLoop();
+  // The cover may be added to the page after this point on first load.
+  setTimeout(() => { if (!shouldRun() && !reduced()) stopLoop(); }, 0);
 }
 
+
+// v3.56: pause the snow behind each window's glass while that window is off
+// screen. One IntersectionObserver; it is disconnected and rebuilt after
+// every renderGrid() so observers never stack.
+let doorSnowObserver = null;
+function observeDoorSnow() {
+  const doors = document.querySelectorAll("#grid .door-scene");
+  if (doorSnowObserver) { doorSnowObserver.disconnect(); doorSnowObserver = null; }
+  if (!window.IntersectionObserver) {
+    doors.forEach((d) => d.classList.remove("snow-offscreen"));
+    return;
+  }
+  doorSnowObserver = new IntersectionObserver((entries) => {
+    for (const e of entries) e.target.classList.toggle("snow-offscreen", !e.isIntersecting);
+  }, { rootMargin: "50px" });
+  doors.forEach((d) => doorSnowObserver.observe(d));
+}
+function watchPageHidden() {
+  const sync = () => document.documentElement.classList.toggle("page-hidden", document.hidden);
+  sync();
+  document.addEventListener("visibilitychange", sync);
+}
 
 function isChristmasDay(d) {
   return !!(d && d.getMonth() === 11 && d.getDate() === 25);
@@ -3875,7 +3966,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.55";
+const APP_VERSION = "v3.56";
 
 
 // Copyright button (bottom-right). The version shown is read from APP_VERSION,
@@ -4309,6 +4400,7 @@ function init() {
     refresh();
     bindChrome();
     scheduleMidnight();
+    watchPageHidden();
     startSnow();
     watchXmasFall();
     syncXmasFall();
