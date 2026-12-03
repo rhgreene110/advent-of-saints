@@ -3483,20 +3483,27 @@ function showSendForm() {
     paintSendActions();
   });
   paintSendActions();
-  // Keep the modal inside the visible screen (and above the iOS keyboard)
-  // by following visualViewport, and scroll the focused field into the body.
+  // Keep the modal inside the visible screen. On desktop, follow
+  // visualViewport. On phones, size to the layout viewport so the
+  // on-screen keyboard does not collapse the form to only the first
+  // fields (tapping a field still focuses it; the field is scrolled
+  // into view). Taps anywhere in the form also re-assert that height.
   const box = back.querySelector(".send-box");
   const bodyEl = back.querySelector(".send-body");
+  const sendIsPhone = () => !!(window.matchMedia && window.matchMedia("(max-width: 430px)").matches);
   const fitSend = () => {
     const vv = window.visualViewport;
-    const h = vv && vv.height ? vv.height : window.innerHeight;
-    const top = vv && vv.offsetTop ? vv.offsetTop : 0;
+    const phone = sendIsPhone();
+    const h = phone ? window.innerHeight : (vv && vv.height ? vv.height : window.innerHeight);
+    const top = phone ? 0 : (vv && vv.offsetTop ? vv.offsetTop : 0);
     back.style.top = Math.round(top) + "px";
     back.style.height = Math.round(h) + "px";
     back.style.bottom = "auto";
     box.style.setProperty("--send-vh", Math.round(h) + "px");
   };
+  const expandSend = () => { if (sendIsPhone()) fitSend(); };
   const onFocusIn = (e) => {
+    expandSend();
     const el = e.target;
     if (!el || !bodyEl.contains(el)) return;
     if (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA") return;
@@ -3511,6 +3518,8 @@ function showSendForm() {
   }
   window.addEventListener("resize", fitSend);
   back.addEventListener("focusin", onFocusIn);
+  box.addEventListener("pointerdown", expandSend);
+  box.addEventListener("touchstart", expandSend, { passive: true });
   document.body.classList.add("send-open");
   const close = () => {
     document.removeEventListener("keydown", onKey, true);
@@ -3520,6 +3529,8 @@ function showSendForm() {
       window.visualViewport.removeEventListener("scroll", fitSend);
     }
     back.removeEventListener("focusin", onFocusIn);
+    box.removeEventListener("pointerdown", expandSend);
+    box.removeEventListener("touchstart", expandSend);
     document.body.classList.remove("send-open");
     back.classList.remove("show");
     setTimeout(() => back.remove(), 200);
@@ -4147,13 +4158,6 @@ if (typeof module !== "undefined") {
   };
 }
 
-  
-  
-  
-  
-  
-  
-  
   </script>
 </body>
 </html>
