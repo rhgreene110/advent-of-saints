@@ -4,7 +4,7 @@
    on a previous ship. CSS and JS are inlined in index.html; fonts are
    system typefaces, so the app shell is just HTML, terms, icons, and the
    saint pictures in /img/days/. */
-const VERSION = "v3.60";
+const VERSION = "v3.61";
 const CACHE_NAME = "aos-" + VERSION;
 // v3.56: saint pictures live in their own cache that survives version bumps,
 // so a new deploy does not make phones download the pictures again.
