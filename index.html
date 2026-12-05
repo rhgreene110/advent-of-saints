@@ -8,16 +8,16 @@
   <link rel="canonical" href="https://smwcal.com/">
   <meta property="og:title" content="Merry Christmas — A Digital Advent Calendar">
   <meta property="og:description" content="A new window opens each day of Advent, with a saint or feast through Christmas.">
-  <meta property="og:image" content="https://smwcal.com/img/og-card-v2.png?v=v3.61">
+  <meta property="og:image" content="https://smwcal.com/img/og-card-v2.png?v=v3.62">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://smwcal.com/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://smwcal.com/img/og-card-v2.png?v=v3.61">
-  <link rel="icon" href="/favicon.ico?v=v3.61" sizes="any">
-  <link rel="icon" type="image/png" href="/img/favicon.png?v=v3.61" sizes="32x32">
-  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=v3.61">
+  <meta name="twitter:image" content="https://smwcal.com/img/og-card-v2.png?v=v3.62">
+  <link rel="icon" href="/favicon.ico?v=v3.62" sizes="any">
+  <link rel="icon" type="image/png" href="/img/favicon.png?v=v3.62" sizes="32x32">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=v3.62">
   <style>
 :root {
   --evergreen: #0F3D2E;
@@ -1661,14 +1661,14 @@ body.send-open .update-banner { visibility: hidden; pointer-events: none; }
   <div id="xmas-fall" class="xmas-fall" aria-hidden="true" hidden></div>
   <div id="xmas-star" class="xmas-star" aria-hidden="true" hidden></div>
   <div id="xmas-snowmen" class="xmas-snowmen" aria-hidden="true" hidden></div>
-  <div class="app-version" id="app-version" title="Advent of Saints version"><span id="app-version-num">v3.61</span><span id="send-count" class="send-count" hidden></span></div>
+  <div class="app-version" id="app-version" title="Advent of Saints version"><span id="app-version-num">v3.62</span><span id="send-count" class="send-count" hidden></span></div>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <div class="cover-card">
       <p class="cover-stars" aria-hidden="true">✦ ✦ ✦</p>
       <p class="cover-to" id="cover-to" hidden></p>
       <h1 id="cover-title">Merry Christmas</h1>
       <div class="cover-rule" aria-hidden="true"></div>
-      <p class="cover-line">Here’s your digital Advent calendar.</p>
+      <p class="cover-line" id="cover-line">Here’s your digital Advent calendar.</p>
       <p class="cover-sign" id="cover-sign">from Richard and Karen Greene</p>
       <div class="edition-cover" id="edition-cover"><div class="edition-switch" role="group" aria-label="Choose a version of the calendar">
     <button type="button" class="ed-btn" id="ed-cover-saints" data-edition="saints" aria-pressed="true">✝ Adults</button>
@@ -1683,7 +1683,7 @@ body.send-open .update-banner { visibility: hidden; pointer-events: none; }
       <p class="eyebrow" id="today-line">December 1–31 and January 1</p>
       <h1 id="title">Merry Christmas</h1>
       <p class="for-line" id="for-line" hidden></p>
-      <script>(function(){try{var q=new URLSearchParams(location.search),c=function(s){return String(s||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,80)},to=c(q.get("to")),fr=c(q.get("from")),x=to&&fr?"For "+to+", from "+fr:to?"For "+to:fr?"From "+fr:"",e=document.getElementById("for-line");if(x){e.textContent=x;e.hidden=false}}catch(_){}})();</script>
+      <script>(function(){try{var q=new URLSearchParams(location.search),c=function(s){return String(s||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,80)},to=c(q.get("to")),fr=c(q.get("from")),x=to&&fr?"For "+to+", from "+fr:to?"For "+to:fr?"From "+fr:"",e=document.getElementById("for-line");if(x){e.textContent=x;e.hidden=false};var b=document.getElementById("cover-line");if(b)b.textContent=to?to+", here’s your digital Advent calendar.":"Here’s your digital Advent calendar."}catch(_){}})();</script>
       <p class="subtitle" id="subtitle"><span id="sub-main">Click or tap the days to open each window to see the Catholic liturgical calendar day’s saint.</span><span class="sub-note" id="sub-note" hidden></span></p>
       <p class="banner" id="banner" hidden></p>
       <p class="edition-label" id="edition-label">Version</p>
@@ -1722,39 +1722,39 @@ body.send-open .update-banner { visibility: hidden; pointer-events: none; }
 /* Saint pictures for Dec 1–24, 26–31 and Jan 1. Sources and licenses: CREDITS.md. */
 const SAINT_ART = {"1": {"title": "Edmund Campion", "by": "engraving by Johann Martin Lerch, c. 1671–80 (British Museum)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Edmund_Campion.jpg", "w": 480, "h": 797}, "2": {"title": "Saint Bibiana", "by": "marble statue by Gian Lorenzo Bernini, 1624–26, Santa Bibiana, Rome", "license": "CC BY-SA 3.0 (photo)", "source": "https://commons.wikimedia.org/wiki/File:Saint_Bibiana_by_Bernini.jpg", "w": 480, "h": 663}, "3": {"title": "Saint Francis Xavier", "by": "anonymous Japanese painting, early 17th century (Kobe City Museum)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Franciscus_de_Xabier.jpg", "w": 480, "h": 612}, "4": {"title": "Saint John of Damascus", "by": "icon by Emmanouel Tzanes, 17th century", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Icon_of_Saint_John_of_Damascus_-_Emmanouel_Tzanes.jpg", "w": 360, "h": 811}, "5": {"title": "Saint Sabbas the Sanctified", "by": "Byzantine-style icon with scenes from his life", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:SabbastheSanctified.jpg", "w": 480, "h": 705}, "6": {"title": "Saint Nicholas of Myra", "by": "Russian icon, State Tretyakov Gallery, Moscow", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Ic%C3%B4ne_de_Saint-Nicolas,_galerie_Tretiakov.-_Moscou,.jpg", "w": 480, "h": 634}, "7": {"title": "Saint Ambrose", "by": "Claude Vignon, 1623–25 (Minneapolis Institute of Art)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Claude_Vignon_-_Saint_Ambrose_-_68.43_-_Minneapolis_Institute_of_Arts.jpg", "w": 480, "h": 704}, "8": {"title": "The Immaculate Conception (La Inmaculada del Escorial)", "by": "Bartolomé Esteban Murillo, c. 1660–65 (Prado)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Bartolom%C3%A9_Esteban_Perez_Murillo_-_Immaculate_Conception_-_WGA16380.jpg", "w": 480, "h": 711}, "9": {"title": "True Portrait of the Venerable Juan Diego", "by": "Miguel Cabrera, 1752", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:MIguel_Cabrera_-_Fiel_retrato_do_vener%C3%A1vel_Juan_Diego.jpg", "w": 434, "h": 661}, "10": {"title": "The Madonna of Loreto (Translation of the Holy House)", "by": "workshop of Annibale Carracci, c. 1604–05", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Carracci,_Annibale_-_Translation_of_the_Holy_House_-_c._1605.jpg", "w": 480, "h": 783}, "11": {"title": "Pope Saint Damasus I", "by": "Nordic medieval painting, c. 1150", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Pope_Damasus.jpg", "w": 480, "h": 654}, "12": {"title": "Our Lady of Guadalupe", "by": "the image on St. Juan Diego’s tilma, 1531 (Basilica of Guadalupe)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Virgen_de_guadalupe1.jpg", "w": 480, "h": 747}, "13": {"title": "Saint Lucy", "by": "Francesco del Cossa, c. 1473–74 (National Gallery of Art, Washington)", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:Francesco_del_Cossa,_Saint_Lucy,_c._1473-1474,_NGA_369.jpg", "w": 480, "h": 683}, "14": {"title": "Saint John of the Cross", "by": "attributed to Francisco de Zurbarán, 1656 (Archdiocesan Museum, Katowice)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Zurbar%C3%A1n_(atribuido)-John_of_the_Cross-1656.jpg", "w": 480, "h": 612}, "15": {"title": "Saint Maria Crocifissa di Rosa", "by": "statue, photographed by Xavier Caré", "license": "CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Santa_Maria_Crocifissa_Di_Rosa.jpg", "w": 480, "h": 721}, "16": {"title": "Saint Adelaide, Empress", "by": "Abel Terral, 1839", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Abel_Terral_-_Sainte_Adelaide_de_France,_reine_d%27Italie,_imperatrice_d%27Allemagne.jpg", "w": 480, "h": 643}, "17": {"title": "The Raising of Lazarus", "by": "Giotto, 1304–06 (Scrovegni Chapel, Padua)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Giotto_di_Bondone_-_No._25_Scenes_from_the_Life_of_Christ_-_9._Raising_of_Lazarus_-_WGA09204.jpg", "w": 480, "h": 449}, "18": {"title": "Saint Flannan", "by": "stained glass by Catherine O’Brien, Honan Chapel, Cork (photo by NateBergin)", "license": "CC BY 4.0", "source": "https://commons.wikimedia.org/wiki/File:33_St_Flannan,_Catherine_O%27Brien,_Honan_Chapel_Stained_Glass.png", "w": 480, "h": 749}, "19": {"title": "Pope Saint Anastasius I", "by": "engraved papal portrait (KU Leuven collection)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Anastasius_I,_PA05341.jpg", "w": 480, "h": 809}, "20": {"title": "Saint Dominic of Silos Enthroned as Bishop", "by": "Bartolomé Bermejo, c. 1474–77 (Prado)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Santo_Domingo_de_Silos_entronizado_como_obispo,_por_Bartolom%C3%A9_Bermejo.jpg", "w": 480, "h": 872}, "21": {"title": "Portrait of Peter Canisius", "by": "Monogrammist AE, 1546 (Bavarian State Painting Collections)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Monogrammist_AE_von_1546_-_Bildnis_des_Petrus_Canisius_-_WAF_680_A_-_Bavarian_State_Painting_Collections.jpg", "w": 480, "h": 726}, "22": {"title": "Saint Frances Xavier Cabrini", "by": "portrait photograph, 1880s", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Francesca_Cabrini.JPG", "w": 480, "h": 569}, "23": {"title": "The Miracle of Saint John of Kanty", "by": "Tadeusz Kuntze, c. 1767 (National Museum in Kraków)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Tadeusz_Kuntze_-_Miracle_of_St_Jan_Kanty_-_MNK_II-a-448_(377412).jpg", "w": 480, "h": 661}, "24": {"title": "Saint Tarsilla, Virgin", "by": "Jacques Callot, 1636, engraving (Metropolitan Museum of Art)", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:St._Tarsilla,_Virgin_Met_DP891271.jpg", "w": 480, "h": 608}, "26": {"title": "Saint Stephen", "by": "Carlo Crivelli, 1476, from the Demidoff Altarpiece (National Gallery, London)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Saint_Stephen_(Carlo_Crivelli).jpg", "w": 480, "h": 734}, "27": {"title": "Saint John the Evangelist", "by": "Domenichino, 1624–29 (National Gallery, London)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Zampieri_St_John_Evangelist.jpg", "w": 480, "h": 631}, "28": {"title": "The Massacre of the Innocents", "by": "Giotto, 1304–06 (Scrovegni Chapel, Padua)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Giotto_di_Bondone_-_No._21_Scenes_from_the_Life_of_Christ_-_5._Massacre_of_the_Innocents_-_WGA09199.jpg", "w": 480, "h": 482}, "29": {"title": "The Martyrdom of Saint Thomas Becket", "by": "English manuscript illumination, c. 1250 (Walters Art Museum)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:English_-_Martyrdom_of_Saint_Thomas_Becket_-_Walters_W3415V_-_Open_Reverse_(cropped).jpg", "w": 480, "h": 710}, "30": {"title": "Saint Savinus (Sabinus)", "by": "Duccio, from the Maestà, 1308–11 (Siena)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Sabinus.jpg", "w": 480, "h": 614}, "31": {"title": "Pope Sylvester I and Emperor Constantine", "by": "fresco, 1247, Oratory of San Silvestro, Santi Quattro Coronati, Rome", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Sylvester_I_and_Constantine.jpg", "w": 480, "h": 308}, "32": {"title": "The Virgin in Prayer", "by": "Sassoferrato, c. 1640–50 (Nationalmuseum, Stockholm)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Sassoferrato_-_Jungfrun_i_b%C3%B6n.jpg", "w": 480, "h": 604}};
 const SAINT_IMG = {
-  1: "img/days/day01.webp?v=v3.61",
-  2: "img/days/day02.webp?v=v3.61",
-  3: "img/days/day03.webp?v=v3.61",
-  4: "img/days/day04.webp?v=v3.61",
-  5: "img/days/day05.webp?v=v3.61",
-  6: "img/days/day06.webp?v=v3.61",
-  7: "img/days/day07.webp?v=v3.61",
-  8: "img/days/day08.webp?v=v3.61",
-  9: "img/days/day09.webp?v=v3.61",
-  10: "img/days/day10.webp?v=v3.61",
-  11: "img/days/day11.webp?v=v3.61",
-  12: "img/days/day12.webp?v=v3.61",
-  13: "img/days/day13.webp?v=v3.61",
-  14: "img/days/day14.webp?v=v3.61",
-  15: "img/days/day15.webp?v=v3.61",
-  16: "img/days/day16.webp?v=v3.61",
-  17: "img/days/day17.webp?v=v3.61",
-  18: "img/days/day18.webp?v=v3.61",
-  19: "img/days/day19.webp?v=v3.61",
-  20: "img/days/day20.webp?v=v3.61",
-  21: "img/days/day21.webp?v=v3.61",
-  22: "img/days/day22.webp?v=v3.61",
-  23: "img/days/day23.webp?v=v3.61",
-  24: "img/days/day24.webp?v=v3.61",
-  26: "img/days/day26.webp?v=v3.61",
-  27: "img/days/day27.webp?v=v3.61",
-  28: "img/days/day28.webp?v=v3.61",
-  29: "img/days/day29.webp?v=v3.61",
-  30: "img/days/day30.webp?v=v3.61",
-  31: "img/days/day31.webp?v=v3.61",
-  32: "img/days/day32.webp?v=v3.61",
+  1: "img/days/day01.webp?v=v3.62",
+  2: "img/days/day02.webp?v=v3.62",
+  3: "img/days/day03.webp?v=v3.62",
+  4: "img/days/day04.webp?v=v3.62",
+  5: "img/days/day05.webp?v=v3.62",
+  6: "img/days/day06.webp?v=v3.62",
+  7: "img/days/day07.webp?v=v3.62",
+  8: "img/days/day08.webp?v=v3.62",
+  9: "img/days/day09.webp?v=v3.62",
+  10: "img/days/day10.webp?v=v3.62",
+  11: "img/days/day11.webp?v=v3.62",
+  12: "img/days/day12.webp?v=v3.62",
+  13: "img/days/day13.webp?v=v3.62",
+  14: "img/days/day14.webp?v=v3.62",
+  15: "img/days/day15.webp?v=v3.62",
+  16: "img/days/day16.webp?v=v3.62",
+  17: "img/days/day17.webp?v=v3.62",
+  18: "img/days/day18.webp?v=v3.62",
+  19: "img/days/day19.webp?v=v3.62",
+  20: "img/days/day20.webp?v=v3.62",
+  21: "img/days/day21.webp?v=v3.62",
+  22: "img/days/day22.webp?v=v3.62",
+  23: "img/days/day23.webp?v=v3.62",
+  24: "img/days/day24.webp?v=v3.62",
+  26: "img/days/day26.webp?v=v3.62",
+  27: "img/days/day27.webp?v=v3.62",
+  28: "img/days/day28.webp?v=v3.62",
+  29: "img/days/day29.webp?v=v3.62",
+  30: "img/days/day30.webp?v=v3.62",
+  31: "img/days/day31.webp?v=v3.62",
+  32: "img/days/day32.webp?v=v3.62",
 };
-  const NATIVITY_SRC = "img/days/nativity.webp?v=v3.61";
+  const NATIVITY_SRC = "img/days/nativity.webp?v=v3.62";
 
 function frame(inner, night) {
   const bg = night || "#10261c";
@@ -3758,7 +3758,11 @@ function showSendForm() {
     const box = suggestBox();
     if (box && autoGreetingText !== null && box.value === autoGreetingText) fillAutoGreeting(false);
   };
-  $("send-to").addEventListener("input", refreshAutoGreeting);
+  const paintBannerFromForm = () => {
+    const el = $("send-to");
+    paintCoverBanner(el ? el.value : "");
+  };
+  $("send-to").addEventListener("input", () => { refreshAutoGreeting(); paintBannerFromForm(); });
   $("send-from").addEventListener("input", refreshAutoGreeting);
   $("send-personal").addEventListener("input", () => {
     const box = suggestBox();
@@ -3917,6 +3921,7 @@ function showSendForm() {
     document.body.classList.remove("send-open");
     back.classList.remove("show");
     setTimeout(() => back.remove(), 200);
+    paintCoverBannerFromUrl();
     if (opener && opener.focus) opener.focus();
   };
   function onKey(e) {
@@ -4020,6 +4025,7 @@ function showSendForm() {
     sendEd = defaultSendEd;
     paintSendSwitch();
     paintSendActions();
+    paintBannerFromForm();
   }
   let sendTouched = false;
   ["send-from", "send-to", "send-email", "send-phone", "send-personal"].forEach((id) => {
@@ -4075,6 +4081,23 @@ function showAdminLog() {
   wrap.appendChild(box);
 }
 
+// v3.62: cover banner on the gift landing page. When To is filled, the line
+// becomes "{To}, here's your digital Advent calendar." Names are sanitized
+// (cleanName) and written with textContent so they never become HTML. The
+// shared link already URL-encodes To via personalLink / URLSearchParams.
+const COVER_BANNER = "Here\u2019s your digital Advent calendar.";
+function coverBannerText(to) {
+  const name = cleanName(to);
+  return name ? name + ", here\u2019s your digital Advent calendar." : COVER_BANNER;
+}
+function paintCoverBanner(to) {
+  const el = document.getElementById("cover-line") || document.querySelector("#cover .cover-line");
+  if (!el) return;
+  el.textContent = coverBannerText(to);
+}
+function paintCoverBannerFromUrl() {
+  paintCoverBanner(new URLSearchParams(location.search).get("to"));
+}
 // v3.40: keep "For {to}, from {from}" in the calendar header (textContent only).
 function renderForLine() {
   const el = document.getElementById("for-line");
@@ -4091,6 +4114,7 @@ function showCover() {
   const q = new URLSearchParams(location.search);
   const toName = cleanName(q.get("to"));
   const fromName = cleanName(q.get("from"));
+  paintCoverBanner(toName);
   if (toName) {
     const t = document.getElementById("cover-to");
     if (t) { t.textContent = "For " + toName; t.hidden = false; }
@@ -4139,7 +4163,7 @@ function showCover() {
 }
 
 // Bump on every update: v1.1, v1.2 for small changes, v2.0 for big ones.
-const APP_VERSION = "v3.61";
+const APP_VERSION = "v3.62";
 
 
 // Copyright button (bottom-right). The version shown is read from APP_VERSION,
