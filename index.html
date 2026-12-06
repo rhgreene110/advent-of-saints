@@ -988,6 +988,39 @@ body.send-open { overflow: hidden; }
 
   .send-input-wrap input[type=text] { padding-left: 30px; }
 }
+.send-multi {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.send-multi .send-input-wrap { flex: 1 1 auto; min-width: 0; }
+.send-add-another {
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 0.72rem;
+  line-height: 1.15;
+  padding: 5px 8px;
+  color: var(--gold-light);
+  background: transparent;
+  border: 1px solid rgba(212,175,55,.55);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.send-add-another:hover, .send-add-another:focus-visible {
+  border-color: var(--gold-light);
+  background: rgba(212,175,55,.1);
+  outline: none;
+}
+.send-add-another:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+@media (max-width: 430px) {
+  .send-multi { flex-wrap: wrap; gap: 3px 4px; }
+  .send-multi .send-input-wrap { flex: 1 1 100%; }
+  .send-add-another { font-size: 0.68rem; padding: 3px 8px; margin: 0; }
+}
 .send-box label.send-head { text-align: center; font-family: Georgia, serif; font-style: italic; font-size: 1.05rem; color: var(--gold-light); margin: 4px 0 8px; }
 .send-top { margin: 10px 0 4px; }
 .app-version { position: fixed; left: 50%; transform: translateX(-50%); bottom: 8px; z-index: 66; pointer-events: none; font-family: Georgia, serif; font-size: .72rem; letter-spacing: .06em; color: var(--gold-light); opacity: .45; display: inline-flex; align-items: baseline; white-space: nowrap; width: max-content; max-width: calc(100vw - 168px); }
@@ -3373,6 +3406,115 @@ function emailListError(parsed) {
   if (shown.length === 1) return "This address doesn\u2019t look right: " + shown[0];
   return "These addresses don\u2019t look right: " + shown.join(", ");
 }
+// 10-digit US number, with an optional leading country-code 1 stripped.
+function phoneDigits(raw) {
+  let d = String(raw || "").replace(/\D/g, "");
+  if (d.length === 11 && d[0] === "1") d = d.slice(1);
+  return d;
+}
+function isCompletePhone(raw) {
+  return phoneDigits(raw).length === 10;
+}
+// Split a bare digit run into 10-digit numbers. A leading 1 is treated as a
+// country code only when the remainder also splits cleanly (so 20 digits
+// become two numbers, not 1 + a leftover). Spaces inside one number are not
+// separators; this is used only after comma/semicolon/newline splitting, or
+// when a single chunk has more digits than one number.
+function splitPhoneDigitRun(digits) {
+  const d = String(digits || "");
+  if (!d) return null;
+  const walk = (s) => {
+    const out = [];
+    let i = 0;
+    while (i < s.length) {
+      if (s[i] === "1" && s.length - i >= 11) {
+        const rest = s.slice(i + 11);
+        const restParts = rest ? walk(rest) : [];
+        if (restParts) {
+          out.push(s.slice(i + 1, i + 11));
+          return out.concat(restParts);
+        }
+      }
+      if (s.length - i >= 10) {
+        out.push(s.slice(i, i + 10));
+        i += 10;
+        continue;
+      }
+      return null;
+    }
+    return out;
+  };
+  const parts = walk(d);
+  return parts && parts.length ? parts : null;
+}
+// Split a phone field on commas, semicolons, and newlines only — never on
+// spaces, so "(555) 123 4567" stays one number. If a chunk has more digits
+// than one valid number, split that digit run only when every piece is valid.
+function parsePhones(raw) {
+  const chunks = String(raw || "").split(/[,;\n\r]+/).map((t) => t.trim()).filter(Boolean);
+  const phones = [];
+  const invalid = [];
+  const seen = new Set();
+  const add = (digits) => {
+    const d = phoneDigits(digits);
+    if (d.length !== 10 || seen.has(d)) return d.length === 10;
+    seen.add(d);
+    phones.push(d);
+    return true;
+  };
+  for (const chunk of chunks) {
+    const d = chunk.replace(/\D/g, "");
+    if (!d) continue;
+    if (isCompletePhone(chunk)) { add(d); continue; }
+    const parts = d.length > 10 ? splitPhoneDigitRun(d) : null;
+    if (parts && parts.length >= 2 && parts.every((p) => p.length === 10)) {
+      parts.forEach(add);
+    } else {
+      invalid.push(chunk);
+    }
+  }
+  return { phones, invalid };
+}
+function phoneListError(parsed) {
+  const bad = (parsed && parsed.invalid) || [];
+  if (!bad.length) return "";
+  const shown = bad.map((s) => String(s).slice(0, 80));
+  if (shown.length === 1) return "This number doesn\u2019t look right: " + shown[0];
+  return "These numbers don\u2019t look right: " + shown.join(", ");
+}
+// Format each comma/semicolon/newline-separated segment as (XXX) XXX-XXXX,
+// keep a trailing separator (from + Add another), and, if a segment has more
+// digits than one number, split it the same way parsePhones does.
+function formatPhoneList(raw) {
+  const str = String(raw || "");
+  const trail = str.match(/[,;\n\r][\s,;]*$/) ? ", " : "";
+  const chunks = str.split(/[,;\n\r]+/);
+  if (trail) chunks.pop();
+  const out = [];
+  for (const chunk of chunks) {
+    const d = chunk.replace(/\D/g, "");
+    if (!d) continue;
+    if (isCompletePhone(chunk) || d.length <= 10 || (d.length === 11 && d[0] === "1")) {
+      out.push(formatPhone(d));
+      continue;
+    }
+    const parts = splitPhoneDigitRun(d);
+    if (parts && parts.length) parts.forEach((p) => out.push(formatPhone(p)));
+    else out.push(formatPhone(d));
+  }
+  return out.join(", ") + trail;
+}
+function smsLink(phones, body) {
+  const nums = (phones || []).map((p) => String(p).replace(/[^\d+]/g, "")).filter(Boolean);
+  const ios = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  if (nums.length <= 1) {
+    return "sms:" + (nums[0] || "") + (ios ? "&" : "?") + "body=" + encodeURIComponent(body);
+  }
+  if (ios) {
+    return "sms:/open?addresses=" + nums.map(encodeURIComponent).join(",") + "&body=" + encodeURIComponent(body);
+  }
+  return "sms:" + nums.join(",") + "?body=" + encodeURIComponent(body);
+}
 function personalLink(to, from, edition) {
   const q = new URLSearchParams();
   if (to) q.set("to", to);
@@ -3569,12 +3711,18 @@ function showSendForm() {
           <label for="send-from">From:<span class="req" aria-hidden="true">*</span></label>
           <input type="text" id="send-from" maxlength="80" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Your name, organization name..." required aria-required="true">
           <label for="send-email">Emails</label>
-          <span class="send-input-wrap"><svg class="send-field-icon" viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" focusable="false"><rect x="1.5" y="3.25" width="13" height="9.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M2.2 4.2 L8 8.6 L13.8 4.2" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><input type="text" id="send-email" inputmode="email" maxlength="400" placeholder="name@example.com, friend@example.com" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></span>
+          <div class="send-multi">
+            <span class="send-input-wrap"><svg class="send-field-icon" viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" focusable="false"><rect x="1.5" y="3.25" width="13" height="9.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M2.2 4.2 L8 8.6 L13.8 4.2" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><input type="text" id="send-email" inputmode="email" maxlength="400" placeholder="name@example.com, friend@example.com" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></span>
+            <button type="button" class="send-add-another" id="send-email-add" aria-label="Add another email">+ Add another</button>
+          </div>
           <p class="field-err" id="send-email-err" hidden></p>
           <label for="send-phone">Phone</label>
-          <span class="send-input-wrap"><svg class="send-field-icon" viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" focusable="false"><path d="M3.1 1.7 C2.4 1.7 1.8 2.4 1.8 3.2 C1.8 9.4 6.6 14.2 12.8 14.2 C13.6 14.2 14.3 13.6 14.3 12.8 V10.7 C14.3 10.1 13.8 9.7 13.2 9.6 L11.1 9.1 C10.6 9 10.1 9.3 9.9 9.8 L9.3 11 C8 10.4 5.6 8 5 6.7 L6.2 6.1 C6.7 5.9 7 5.4 6.9 4.9 L6.4 2.8 C6.3 2.2 5.8 1.7 5.2 1.7 Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><input type="text" id="send-phone" inputmode="tel" maxlength="14" placeholder="(___) ___-____" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></span>
+          <div class="send-multi">
+            <span class="send-input-wrap"><svg class="send-field-icon" viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" focusable="false"><path d="M3.1 1.7 C2.4 1.7 1.8 2.4 1.8 3.2 C1.8 9.4 6.6 14.2 12.8 14.2 C13.6 14.2 14.3 13.6 14.3 12.8 V10.7 C14.3 10.1 13.8 9.7 13.2 9.6 L11.1 9.1 C10.6 9 10.1 9.3 9.9 9.8 L9.3 11 C8 10.4 5.6 8 5 6.7 L6.2 6.1 C6.7 5.9 7 5.4 6.9 4.9 L6.4 2.8 C6.3 2.2 5.8 1.7 5.2 1.7 Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><input type="text" id="send-phone" inputmode="tel" maxlength="400" placeholder="(___) ___-____" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></span>
+            <button type="button" class="send-add-another" id="send-phone-add" aria-label="Add another phone number">+ Add another</button>
+          </div>
           <p class="field-err" id="send-phone-err" hidden></p>
-          <p class="send-note">Several emails are allowed, separated by commas. Email or phone required.</p>
+          <p class="send-note">Add several with the + Add another button (or separate with commas). Email or phone required.</p>
         </div>
         <div class="send-edition-row">
           <span class="send-ed-lbl" aria-hidden="true">Send</span>
@@ -3780,7 +3928,7 @@ function showSendForm() {
     to: !!cleanName($("send-to").value),
     greeting: !!cleanGreeting($("send-personal").value),
     emailOk: (function () { const p = parseEmails($("send-email").value); return p.emails.length > 0 && p.invalid.length === 0; })(),
-    phoneOk: String($("send-phone").value || "").replace(/\D/g, "").length === 10,
+    phoneOk: (function () { const p = parsePhones($("send-phone").value); return p.phones.length > 0 && p.invalid.length === 0; })(),
   });
   const paintSendActions = () => {
     const f = fieldsFilled();
@@ -3814,13 +3962,14 @@ function showSendForm() {
       const p = parseEmails(v);
       return p.invalid.length > 0 || p.emails.length === 0;
     }
-    return v.replace(/\D/g, "").length !== 10;
+    const p = parsePhones(v);
+    return p.invalid.length > 0 || p.phones.length === 0;
   };
   const setFieldErr = (id, on, custom) => {
     const input = $(id), msg = $(id + "-err");
     if (!input || !msg) return;
     if (on) {
-      const text = custom || (id === "send-email" ? (emailListError(parseEmails(input.value)) || FIELD_MSG[id]) : FIELD_MSG[id]);
+      const text = custom || (id === "send-email" ? (emailListError(parseEmails(input.value)) || FIELD_MSG[id]) : (phoneListError(parsePhones(input.value)) || FIELD_MSG[id]));
       msg.textContent = text;
       msg.hidden = false;
       input.setAttribute("aria-invalid", "true");
@@ -3853,15 +4002,47 @@ function showSendForm() {
   const phoneInput = $("send-phone");
   phoneInput.addEventListener("input", (e) => {
     const before = phoneInput.value;
-    let digits = before.replace(/\D/g, "");
-    // Backspacing over a ")", space or "-" also removes the digit before it.
-    if (e.inputType === "deleteContentBackward" && /[)\s-]$/.test(phoneInput.dataset.prev || "") && digits === (phoneInput.dataset.prev || "").replace(/\D/g, "")) {
-      digits = digits.slice(0, -1);
+    const prev = phoneInput.dataset.prev || "";
+    let next = before;
+    // Backspacing over a ")", space or "-" in the last number also removes
+    // the digit before it, same as the single-number field.
+    if (e.inputType === "deleteContentBackward" && /[)\s-]$/.test(prev)) {
+      const prevDigits = prev.replace(/\D/g, "");
+      const nowDigits = before.replace(/\D/g, "");
+      if (nowDigits === prevDigits) {
+        const cut = prev.replace(/\d\D*$/, "");
+        next = cut;
+      }
     }
-    phoneInput.value = formatPhone(digits);
+    phoneInput.value = formatPhoneList(next);
     phoneInput.dataset.prev = phoneInput.value;
     paintSendActions();
   });
+  const addAnotherTo = (input) => {
+    if (!input) return;
+    let v = String(input.value || "");
+    if (v.trim() && !/[,;\n\r]\s*$/.test(v)) {
+      input.value = v.replace(/\s+$/, "") + ", ";
+      if (input === phoneInput) {
+        phoneInput.value = formatPhoneList(input.value);
+        phoneInput.dataset.prev = phoneInput.value;
+      }
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    input.focus();
+    const len = input.value.length;
+    try { input.setSelectionRange(len, len); } catch (err) {}
+  };
+  const bindAddAnother = (btn, input) => {
+    if (!btn || !input) return;
+    const keepFocus = (e) => { e.preventDefault(); };
+    btn.addEventListener("pointerdown", keepFocus);
+    btn.addEventListener("mousedown", keepFocus);
+    btn.addEventListener("touchstart", keepFocus, { passive: false });
+    btn.addEventListener("click", (e) => { e.preventDefault(); addAnotherTo(input); });
+  };
+  bindAddAnother($("send-email-add"), $("send-email"));
+  bindAddAnother($("send-phone-add"), phoneInput);
   paintSendActions();
   // Keep the modal inside the visible screen. On desktop, follow
   // visualViewport. On phones, always size to the layout viewport
@@ -3940,7 +4121,9 @@ function showSendForm() {
     const custom = cleanGreeting($("send-personal").value);
     const emailRaw = String($("send-email").value || "").trim().slice(0, 400);
     const parsedMail = parseEmails(emailRaw);
-    const phone = String($("send-phone").value || "").trim().slice(0, 40);
+    const phoneRaw = String($("send-phone").value || "").trim().slice(0, 400);
+    const parsedPhone = parsePhones(phoneRaw);
+    const phone = parsedPhone.phones[0] ? formatPhone(parsedPhone.phones[0]) : phoneRaw;
     const err = $("send-err");
     if (!to) { err.textContent = "Please add their name."; markRequired("send-to"); $("send-to").focus(); return; }
     if (!from) { err.textContent = "Please add your name."; markRequired("send-from"); $("send-from").focus(); return; }
@@ -3953,9 +4136,10 @@ function showSendForm() {
         $("send-email").focus();
         return;
       }
-    } else if (!phone || phone.replace(/\D/g, "").length !== 10) {
+    } else if (!parsedPhone.phones.length || parsedPhone.invalid.length) {
       err.textContent = "";
-      setFieldErr("send-phone", true);
+      const pmsg = !phoneRaw ? "Please add their mobile number." : (phoneListError(parsedPhone) || FIELD_MSG["send-phone"]);
+      setFieldErr("send-phone", true, pmsg);
       $("send-phone").focus();
       return;
     }
@@ -3966,21 +4150,24 @@ function showSendForm() {
     const sms = smsBody(custom, link);
     const kind = channel === "email" ? "email" : "phone";
     const greeting = channel === "email" ? msg : sms;
-    // Tracking: one row per email recipient so the sheet's email/contact
-    // columns stay a single address, as they always have been. SMS is unchanged.
+    // One log row per recipient so each contact stays a single address or number.
     if (channel === "email") {
       const at = new Date().toISOString();
       parsedMail.emails.forEach((addr) => {
         logSend({ time: at, from, to, note: custom, custom: true, email: addr, phone, contact: addr, kind, link, greeting, sms: "", referrer: cleanName(params.get("from")), edition });
       });
     } else {
-      logSend({ time: new Date().toISOString(), from, to, note: custom, custom: true, email: emailRaw, phone, contact: phone, kind, link, greeting, sms: sms, referrer: cleanName(params.get("from")), edition });
+      const at = new Date().toISOString();
+      parsedPhone.phones.forEach((num) => {
+        const one = formatPhone(num);
+        logSend({ time: at, from, to, note: custom, custom: true, email: emailRaw, phone: one, contact: one, kind, link, greeting, sms: sms, referrer: cleanName(params.get("from")), edition });
+      });
     }
     // Launch mailto:/sms: first, then close the same way the X button does
     // so the mail/messages handoff is not cancelled.
     const url = channel === "email"
       ? "mailto:" + parsedMail.emails.map((addr) => encodeURIComponent(addr)).join(",") + "?subject=" + encodeURIComponent(emailSubject(to)) + "&body=" + encodeURIComponent(msg)
-      : "sms:" + phone.replace(/[^\d+]/g, "") + (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(sms);
+      : smsLink(parsedPhone.phones, sms);
     const a = document.createElement("a");
     a.href = url;
     a.rel = "noopener";
