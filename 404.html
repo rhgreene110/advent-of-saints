@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not found</title>
+<style>body{font-family:Georgia,serif;background:#0A2A20;color:#FFF8E7;text-align:center;padding:48px 16px}a{color:#F0D77A}</style>
+</head>
+<body>
+<h1>Page not found</h1>
+<p><a href="/">Advent of Saints</a> · <a href="/riddles/">December 2026 Riddle Calendar</a></p>
+<script>
+/* Static-host router fallback (GitHub Pages serves this file for unknown paths).
+   Anything under /riddles or /advent that is not a real file goes to that
+   calendar's directory entry point, keeping ?query and #hash. */
+(function () {
+  var p = location.pathname;
+  var dirs = ["/riddles", "/advent"];
+  for (var i = 0; i < dirs.length; i++) {
+    var d = dirs[i];
+    if (p === d || p.indexOf(d + "/") === 0) {
+      location.replace(d + "/" + location.search + location.hash);
+      return;
+    }
+  }
+})();
+</script>
+</body>
+</html>

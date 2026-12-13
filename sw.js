@@ -4,7 +4,7 @@
    on a previous ship. CSS and JS are inlined in index.html; fonts are
    system typefaces, so the app shell is just HTML, terms, icons, and the
    saint pictures in /img/days/. */
-const VERSION = "v3.68";
+const VERSION = "v3.69";
 const CACHE_NAME = "aos-" + VERSION;
 // v3.56: saint pictures live in their own cache that survives version bumps,
 // so a new deploy does not make phones download the pictures again.
@@ -97,8 +97,19 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
+// Routed site: "/" and "/advent/" are the Advent calendar; "/riddles/" and
+// "/shared/" belong to other calendar types and must never be cached under
+// the Advent shell keys ("/" and "/index.html"), so they bypass this worker.
+function isOtherCalendar(url) {
+  const p = url.pathname;
+  return p === "/riddles" || p.indexOf("/riddles/") === 0 || p.indexOf("/shared/") === 0;
+}
+function isAdventDir(url) {
+  const p = url.pathname;
+  return p === "/advent" || p === "/advent/" || p === "/advent/index.html";
+}
 function isNav(request, url) {
-  return request.mode === "navigate" || url.pathname === "/" || url.pathname === "/index.html";
+  return url.pathname === "/" || url.pathname === "/index.html";
 }
 
 function isImage(request, url) {
@@ -168,6 +179,11 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname === "/sw.js" || url.pathname === "/version.json") return;
 
+  if (isOtherCalendar(url)) return;
+  if (isAdventDir(url)) {
+    event.respondWith(networkFirst(request, ["/advent/"]));
+    return;
+  }
   if (isNav(request, url)) {
     event.respondWith(networkFirst(request, ["/", "/index.html"]));
     return;

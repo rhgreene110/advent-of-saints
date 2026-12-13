@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>December 2026 Riddle Calendar</title>
+<meta name="description" content="One riddle a day for all of December 2026. Easy, medium and hard doors, with the answer hidden until you guess or reveal it.">
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../shared/calendar-base.css">
+<link rel="stylesheet" href="riddles.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header>
+    <h1>Riddle Calendar</h1>
+    <p class="sub">December 2026 · one riddle a day, thirty-one doors</p>
+    <div class="greet-banner" id="greet-banner" hidden>
+      <p id="gb-line"></p>
+      <p class="gb-msg" id="gb-msg"></p>
+    </div>
+    <p class="status" id="today-line"></p>
+    <div class="legend" aria-label="Difficulty tiers">
+      <span><span class="tier-badge tier-easy">Easy</span> Days 1–10</span>
+      <span><span class="tier-badge tier-medium">Medium</span> Days 11–20 · misdirection</span>
+      <span><span class="tier-badge tier-hard">Hard</span> Days 21–31 · needs a second read</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="pill primary" id="send-friend-top">Send to a friend</button>
+      <button type="button" class="pill" id="unlock-toggle" aria-pressed="false">Unlock all 31 days (Preview)</button>
+    </div>
+  </header>
+  <main><div id="grid" class="grid"></div></main>
+  <p class="foot">Riddle Calendar · December 2026</p>
+</div>
+<div class="modal-back" id="modal-back" hidden></div>
+<div class="send-back" id="send-back" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="../shared/router.js"></script>
+<script src="../shared/send-review.js"></script>
+<script src="riddles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

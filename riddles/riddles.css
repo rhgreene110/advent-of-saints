@@ -1,0 +1,30 @@
+/* Riddle calendar template: door grid + riddle modal (calendar-type specific). */
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin: 8px auto 0; max-width: 880px; }
+.door { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 104px; padding: 10px 6px;
+  border-radius: 12px; border: 1.5px solid var(--gold-dim); background: linear-gradient(180deg, #1c5a44, #0F3D2E); color: var(--cream); overflow: hidden; transition: transform .12s, box-shadow .12s; }
+.door::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--tier, var(--gold)); }
+.door.tier-easy { --tier: var(--easy); } .door.tier-medium { --tier: var(--medium); } .door.tier-hard { --tier: var(--hard); }
+.door.is-open:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.45); border-color: var(--gold); }
+.door.is-locked { opacity: .55; background: linear-gradient(180deg, #123a2d, #0b2a20); cursor: not-allowed; }
+.door.is-solved { border-color: var(--gold-light); background: linear-gradient(180deg, #2a5f3f, #14472f); }
+.door-num { font-size: 2rem; line-height: 1; color: var(--gold-light); }
+.door-tier { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--tier); font-weight: bold; }
+.door-state { font-size: .7rem; color: var(--cream-dim); }
+.m-meta { margin: 0 44px 6px 0; font-size: .85rem; color: var(--cream-dim); }
+.riddle { font-size: 1.15rem; line-height: 1.5; margin: 6px 0 10px; }
+.m-tip { margin: 0 0 8px; font-size: .85rem; color: var(--gold-light); font-style: italic; }
+.m-tip[hidden], .m-hint[hidden], .m-answer[hidden] { display: none; }
+.m-hint { margin: 0 0 10px; padding: 8px 10px; border-left: 3px solid var(--gold-dim); background: rgba(0,0,0,.2); font-size: .95rem; }
+.link-btn { background: none; border: 0; padding: 6px 4px; color: var(--gold-light); text-decoration: underline; font-size: .9rem; }
+.link-btn:disabled { opacity: .35; cursor: not-allowed; text-decoration: none; }
+.guess-row { display: flex; gap: 8px; margin: 4px 0 6px; }
+.guess-row input { flex: 1; min-width: 0; }
+.m-feedback { min-height: 1.3em; margin: 4px 0 8px; font-size: .92rem; }
+.m-feedback.good { color: #8be3a8; } .m-feedback.bad { color: #ffb4b4; }
+.m-answer { margin: 12px 0 4px; padding: 10px 12px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(212,175,55,.1); }
+.m-answer-text { margin: 0; font-size: 1.1rem; }
+.m-nav { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(212,175,55,.3); }
+body.modal-on { overflow: hidden; }
+@media (max-width: 700px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 9px; } .door { min-height: 88px; } .door-num { font-size: 1.6rem; } }
+@media (max-width: 430px) { .wrap { padding: 14px 10px 40px; } .grid { gap: 7px; } .door { padding: 8px 2px; } .door-state { font-size: .62rem; } .door-tier { font-size: .62rem; } .m-nav .pill { padding: 8px 10px; font-size: .85rem; } }
+.m-meta .tier-badge { margin-right: 8px; }
