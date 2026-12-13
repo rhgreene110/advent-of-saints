@@ -3,6 +3,7 @@
      /          -> advent (backward compatible; existing shared links keep working)
      /advent/   -> advent
      /riddles/  -> riddles
+     /dairy-safety/ -> dairy-safety
    Each type has a directory entry point (advent/index.html, riddles/index.html),
    so /advent, /advent/, /riddles and /riddles/ all resolve on a plain static
    server with no rewrite rules (a bare directory name gets a trailing-slash
@@ -10,6 +11,7 @@
 (function (global) {
   var ROUTES = [
     { type: "riddles", prefix: "/riddles" },
+    { type: "dairy-safety", prefix: "/dairy-safety" },
     { type: "advent", prefix: "/advent" }
   ];
   function typeForPath(pathname) {

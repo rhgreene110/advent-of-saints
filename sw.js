@@ -4,7 +4,7 @@
    on a previous ship. CSS and JS are inlined in index.html; fonts are
    system typefaces, so the app shell is just HTML, terms, icons, and the
    saint pictures in /img/days/. */
-const VERSION = "v3.69";
+const VERSION = "v3.70";
 const CACHE_NAME = "aos-" + VERSION;
 // v3.56: saint pictures live in their own cache that survives version bumps,
 // so a new deploy does not make phones download the pictures again.
@@ -97,12 +97,12 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-// Routed site: "/" and "/advent/" are the Advent calendar; "/riddles/" and
+// Routed site: "/" and "/advent/" are the Advent calendar; "/riddles/", "/dairy-safety/" and
 // "/shared/" belong to other calendar types and must never be cached under
 // the Advent shell keys ("/" and "/index.html"), so they bypass this worker.
 function isOtherCalendar(url) {
   const p = url.pathname;
-  return p === "/riddles" || p.indexOf("/riddles/") === 0 || p.indexOf("/shared/") === 0;
+  return p === "/riddles" || p.indexOf("/riddles/") === 0 || p === "/dairy-safety" || p.indexOf("/dairy-safety/") === 0 || p.indexOf("/shared/") === 0;
 }
 function isAdventDir(url) {
   const p = url.pathname;

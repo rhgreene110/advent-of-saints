@@ -2,9 +2,27 @@
    Mechanics match Advent of Saints v3.68:
      - the Review click stops propagation, and
      - backdrop clicks are ignored for 700 ms after the preview opens,
-   so a ghost / second tap can never dismiss the preview. */
+   so a ghost / second tap can never dismiss the preview.
+   Labels default to English; a calendar can pass cfg.strings or call
+   setStrings() to translate every label, button, error and toast. */
 (function (global) {
   var GUARD_MS = 700;
+  var DEFAULT_STRINGS = {
+    title: "Send to a friend", close: "Close", clear: "Clear all fields",
+    toLabel: "To (their name)", toPh: "John and Sally Smith",
+    emailLabel: "Email (separate several with commas)", emailPh: "friend@example.com",
+    phoneLabel: "Mobile number (optional)", phonePh: "(555) 123-4567",
+    fromLabel: "From (your name)", fromPh: "Your name",
+    greetLabel: "Greeting", greetPh: "Type a greeting or tap Suggest a greeting",
+    prevG: "Previous greeting", suggest: "\u2726 Suggest a greeting", nextG: "Next greeting",
+    review: "Review message",
+    errTo: "Please add their name.", errFrom: "Please add your name.", errGreet: "Please add a greeting.",
+    errEmail: "That email address doesn\u2019t look right.", errPhone: "That phone number doesn\u2019t look right.",
+    errContact: "Please add their email, their mobile number, or both.",
+    revTitle: "Review message", revClose: "Close preview", revTo: "To", revFrom: "From", revGreeting: "Greeting", revLink: "Calendar link",
+    edit: "\u270E Edit message", sms: "Send greeting by text", mail: "Send greeting by email", copy: "Copy link", share: "Share\u2026",
+    copied: "Link copied", copyFail: "Couldn\u2019t copy \u2014 select the link and copy it"
+  };
   function $(id) { return document.getElementById(id); }
   function clean(s, max) { return String(s || "").replace(/[\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 80); }
   function cleanGreeting(s) { return String(s || "").replace(/\r\n/g, "\n").replace(/[ \t]+/g, " ").trim().slice(0, 600); }
@@ -42,18 +60,18 @@
     '<form id="send-form" novalidate autocomplete="off">' +
     '<div class="send-group">' +
     '<button type="button" class="send-clear" id="send-clear">Clear all fields</button>' +
-    '<label class="fl" for="send-to">To (their name)</label>' +
+    '<label class="fl" for="send-to" id="send-to-label">To (their name)</label>' +
     '<input type="text" id="send-to" maxlength="80" autocomplete="off" placeholder="John and Sally Smith">' +
-    '<label class="fl" for="send-email">Email (separate several with commas)</label>' +
+    '<label class="fl" for="send-email" id="send-email-label">Email (separate several with commas)</label>' +
     '<input type="text" id="send-email" inputmode="email" maxlength="400" autocomplete="off" placeholder="friend@example.com">' +
     '<p class="field-err" id="send-email-err" hidden></p>' +
-    '<label class="fl" for="send-phone">Mobile number (optional)</label>' +
+    '<label class="fl" for="send-phone" id="send-phone-label">Mobile number (optional)</label>' +
     '<input type="tel" id="send-phone" maxlength="400" autocomplete="off" placeholder="(555) 123-4567">' +
     '<p class="field-err" id="send-phone-err" hidden></p>' +
     '</div>' +
-    '<label class="fl" for="send-from">From (your name)</label>' +
+    '<label class="fl" for="send-from" id="send-from-label">From (your name)</label>' +
     '<input type="text" id="send-from" maxlength="80" autocomplete="off" placeholder="Your name">' +
-    '<label class="fl" for="send-personal">Greeting</label>' +
+    '<label class="fl" for="send-personal" id="send-personal-label">Greeting</label>' +
     '<textarea id="send-personal" maxlength="600" rows="3" autocomplete="off" placeholder="Type a greeting or tap Suggest a greeting"></textarea>' +
     '<div class="suggest-row"><button type="button" id="send-suggest-prev" aria-label="Previous greeting">\u2039</button>' +
     '<button type="button" id="send-suggest">\u2726 Suggest a greeting</button>' +
@@ -63,6 +81,9 @@
     '</form></div>';
 
   function init(cfg) {
+    var S = {};
+    function merge(over) { var k; S = {}; for (k in DEFAULT_STRINGS) S[k] = DEFAULT_STRINGS[k]; if (over) for (k in over) if (over[k] != null) S[k] = over[k]; }
+    merge(cfg.strings);
     var back = $("send-back");
     if (!back) { back = document.createElement("div"); back.id = "send-back"; back.className = "send-back"; back.hidden = true; document.body.appendChild(back); }
     back.innerHTML = MARKUP;
@@ -71,6 +92,21 @@
     var reviewLayer = null;
     var sugIdx = -1;
     var lastFocus = null;
+
+    function txt(id, v) { var el = $(id); if (el) el.textContent = v; }
+    function ph(id, v) { var el = $(id); if (el) el.setAttribute("placeholder", v); }
+    function aria(id, v) { var el = $(id); if (el) el.setAttribute("aria-label", v); }
+    function applyStrings() {
+      txt("send-title", S.title); aria("send-close", S.close); txt("send-clear", S.clear);
+      txt("send-to-label", S.toLabel); ph("send-to", S.toPh);
+      txt("send-email-label", S.emailLabel); ph("send-email", S.emailPh);
+      txt("send-phone-label", S.phoneLabel); ph("send-phone", S.phonePh);
+      txt("send-from-label", S.fromLabel); ph("send-from", S.fromPh);
+      txt("send-personal-label", S.greetLabel); ph("send-personal", S.greetPh);
+      aria("send-suggest-prev", S.prevG); txt("send-suggest", S.suggest); aria("send-suggest-next", S.nextG);
+      txt("send-review", S.review);
+    }
+    applyStrings();
 
     function setErr(id, on, msg) {
       var input = $(id), err = $(id + "-err");
@@ -111,11 +147,12 @@
       setErr("send-email", false); setErr("send-phone", false); $("send-err").textContent = ""; sugIdx = -1;
       $("send-to").focus();
     });
+    function greetings() { return cfg.getGreetings ? cfg.getGreetings() : cfg.greetings; }
     function suggest(step) {
-      var g = cfg.greetings; sugIdx = (sugIdx + step + g.length * 4) % g.length;
+      var g = greetings(); sugIdx = (sugIdx + step + g.length * 4) % g.length;
       var to = clean($("send-to").value, 80);
       var from = clean($("send-from").value, 80);
-      $("send-personal").value = g[sugIdx].replace(/\{to\}/g, to || "friend").replace(/\{from\}/g, from || "me");
+      $("send-personal").value = g[sugIdx].replace(/\{to\}/g, to || (S.anyFriend || "friend")).replace(/\{from\}/g, from || (S.anyMe || "me"));
     }
     $("send-suggest").addEventListener("click", function () { suggest(1); });
     $("send-suggest-next").addEventListener("click", function () { suggest(1); });
@@ -140,45 +177,57 @@
       var emailRaw = String($("send-email").value || "").trim().slice(0, 400), phoneRaw = String($("send-phone").value || "").trim().slice(0, 400);
       var pm = parseEmails(emailRaw), pp = parsePhones(phoneRaw), err = $("send-err");
       setErr("send-email", false); setErr("send-phone", false);
-      if (!to) { err.textContent = "Please add their name."; markBad("send-to"); $("send-to").focus(); return; }
-      if (!from) { err.textContent = "Please add your name."; markBad("send-from"); $("send-from").focus(); return; }
-      if (!custom) { err.textContent = "Please add a greeting."; markBad("send-personal"); $("send-personal").focus(); return; }
-      if (emailRaw && (pm.invalid.length || !pm.emails.length)) { err.textContent = ""; setErr("send-email", true, "That email address doesn\u2019t look right."); $("send-email").focus(); return; }
-      if (phoneRaw && (pp.invalid.length || !pp.phones.length)) { err.textContent = ""; setErr("send-phone", true, "That phone number doesn\u2019t look right."); $("send-phone").focus(); return; }
-      if (!pm.emails.length && !pp.phones.length) { err.textContent = "Please add their email, their mobile number, or both."; $("send-email").focus(); return; }
+      if (!to) { err.textContent = S.errTo; markBad("send-to"); $("send-to").focus(); return; }
+      if (!from) { err.textContent = S.errFrom; markBad("send-from"); $("send-from").focus(); return; }
+      if (!custom) { err.textContent = S.errGreet; markBad("send-personal"); $("send-personal").focus(); return; }
+      if (emailRaw && (pm.invalid.length || !pm.emails.length)) { err.textContent = ""; setErr("send-email", true, S.errEmail); $("send-email").focus(); return; }
+      if (phoneRaw && (pp.invalid.length || !pp.phones.length)) { err.textContent = ""; setErr("send-phone", true, S.errPhone); $("send-phone").focus(); return; }
+      if (!pm.emails.length && !pp.phones.length) { err.textContent = S.errContact; $("send-email").focus(); return; }
       err.textContent = "";
       var link = cfg.buildLink({ to: to, from: from, msg: custom, day: ctx.day || 0 });
       closeReview();
       var layer = document.createElement("div");
       layer.className = "send-review-back";
       layer.innerHTML = '<div class="send-review-box" role="dialog" aria-modal="true" aria-labelledby="send-review-title">' +
-        '<div class="close-pin"><button type="button" class="close-x" id="send-review-close" aria-label="Close preview">\u00D7</button></div>' +
-        '<h2 id="send-review-title">Review message</h2>' +
+        '<div class="close-pin"><button type="button" class="close-x" id="send-review-close">\u00D7</button></div>' +
+        '<h2 id="send-review-title"></h2>' +
         '<div class="send-review-card">' +
-        '<p class="rev-label">To</p><p class="rev-value" id="send-review-to"></p>' +
-        '<p class="rev-label">From</p><p class="rev-value" id="send-review-from"></p>' +
-        '<p class="rev-label">Greeting</p><p class="rev-value rev-greeting" id="send-review-greeting"></p>' +
-        '<p class="rev-label">Calendar link</p><p class="rev-value rev-link" id="send-review-link"></p></div>' +
+        '<p class="rev-label" id="send-review-to-label"></p><p class="rev-value" id="send-review-to"></p>' +
+        '<p class="rev-label" id="send-review-from-label"></p><p class="rev-value" id="send-review-from"></p>' +
+        '<p class="rev-label" id="send-review-greeting-label"></p><p class="rev-value rev-greeting" id="send-review-greeting"></p>' +
+        '<p class="rev-label" id="send-review-link-label"></p><p class="rev-value rev-link" id="send-review-link"></p></div>' +
         '<div class="send-review-actions">' +
-        '<button type="button" class="confirm-keep" id="send-review-edit">\u270E Edit message</button>' +
-        '<button type="button" class="confirm-clear" id="send-review-sms">Send greeting by text</button>' +
-        '<button type="button" class="confirm-clear" id="send-review-mail">Send greeting by email</button>' +
-        '<button type="button" class="confirm-keep" id="send-review-copy">Copy link</button>' +
-        '<button type="button" class="confirm-keep" id="send-review-share" hidden>Share\u2026</button>' +
+        '<button type="button" class="confirm-keep" id="send-review-edit"></button>' +
+        '<button type="button" class="confirm-clear" id="send-review-sms"></button>' +
+        '<button type="button" class="confirm-clear" id="send-review-mail"></button>' +
+        '<button type="button" class="confirm-keep" id="send-review-copy"></button>' +
+        '<button type="button" class="confirm-keep" id="send-review-share" hidden></button>' +
         '</div></div>';
-      layer.querySelector("#send-review-to").textContent = to;
-      layer.querySelector("#send-review-from").textContent = from;
-      layer.querySelector("#send-review-greeting").textContent = custom;
-      layer.querySelector("#send-review-link").textContent = link;
+      function q(sel) { return layer.querySelector(sel); }
+      q("#send-review-close").setAttribute("aria-label", S.revClose);
+      q("#send-review-title").textContent = S.revTitle;
+      q("#send-review-to-label").textContent = S.revTo;
+      q("#send-review-from-label").textContent = S.revFrom;
+      q("#send-review-greeting-label").textContent = S.revGreeting;
+      q("#send-review-link-label").textContent = S.revLink;
+      q("#send-review-edit").textContent = S.edit;
+      q("#send-review-sms").textContent = S.sms;
+      q("#send-review-mail").textContent = S.mail;
+      q("#send-review-copy").textContent = S.copy;
+      q("#send-review-share").textContent = S.share;
+      q("#send-review-to").textContent = to;
+      q("#send-review-from").textContent = from;
+      q("#send-review-greeting").textContent = custom;
+      q("#send-review-link").textContent = link;
       function setPrev(el, on) { el.disabled = !on; el.setAttribute("aria-disabled", on ? "false" : "true"); el.classList.toggle("is-disabled", !on); }
-      var mailBtn = layer.querySelector("#send-review-mail"), smsBtn = layer.querySelector("#send-review-sms");
+      var mailBtn = q("#send-review-mail"), smsBtn = q("#send-review-sms");
       setPrev(mailBtn, pm.emails.length > 0); setPrev(smsBtn, pp.phones.length > 0);
       back.appendChild(layer);
       reviewLayer = layer;
-      var closeBtn = layer.querySelector("#send-review-close");
+      var closeBtn = q("#send-review-close");
       closeBtn.focus();
       closeBtn.addEventListener("click", function (e) { e.stopPropagation(); closeReview(); });
-      layer.querySelector("#send-review-edit").addEventListener("click", function (e) { e.stopPropagation(); closeReview(); });
+      q("#send-review-edit").addEventListener("click", function (e) { e.stopPropagation(); closeReview(); });
       mailBtn.addEventListener("click", function (e) {
         e.stopPropagation(); if (mailBtn.disabled) return;
         var body = cfg.mailBody(custom, link).replace(/\r\n/g, "\n").replace(/\n/g, "\r\n");
@@ -188,11 +237,11 @@
         e.stopPropagation(); if (smsBtn.disabled) return;
         global.location.href = smsLink(pp.phones, custom + "\n\n" + link);
       });
-      layer.querySelector("#send-review-copy").addEventListener("click", function (e) {
+      q("#send-review-copy").addEventListener("click", function (e) {
         e.stopPropagation();
-        copyText(link).then(function (ok) { toast(ok ? "Link copied" : "Couldn\u2019t copy \u2014 select the link and copy it"); });
+        copyText(link).then(function (ok) { toast(ok ? S.copied : S.copyFail); });
       });
-      var shareBtn = layer.querySelector("#send-review-share");
+      var shareBtn = q("#send-review-share");
       if (navigator.share) {
         shareBtn.hidden = false;
         shareBtn.addEventListener("click", function (e) {
@@ -218,8 +267,9 @@
       open: open, close: close,
       isOpen: function () { return !back.hidden; },
       hasReview: function () { return !!reviewLayer; },
-      closeTop: function () { if (reviewLayer) closeReview(); else close(); }
+      closeTop: function () { if (reviewLayer) closeReview(); else close(); },
+      setStrings: function (over) { merge(over); applyStrings(); }
     };
   }
-  global.SendToFriend = { init: init, parseEmails: parseEmails, parsePhones: parsePhones };
+  global.SendToFriend = { init: init, parseEmails: parseEmails, parsePhones: parsePhones, defaults: DEFAULT_STRINGS };
 })(window);

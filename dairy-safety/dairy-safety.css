@@ -1,0 +1,79 @@
+/* Riddle calendar template: door grid + riddle modal (calendar-type specific). */
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin: 8px auto 0; max-width: 880px; }
+.door { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 104px; padding: 10px 6px;
+  border-radius: 12px; border: 1.5px solid var(--gold-dim); background: linear-gradient(180deg, #1c5a44, #0F3D2E); color: var(--cream); overflow: hidden; transition: transform .12s, box-shadow .12s; }
+.door::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--tier, var(--gold)); }
+.door.tier-easy { --tier: var(--easy); } .door.tier-medium { --tier: var(--medium); } .door.tier-hard { --tier: var(--hard); }
+.door.is-open:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.45); border-color: var(--gold); }
+.door.is-locked { opacity: .55; background: linear-gradient(180deg, #123a2d, #0b2a20); cursor: not-allowed; }
+.door.is-solved { border-color: var(--gold-light); background: linear-gradient(180deg, #2a5f3f, #14472f); }
+.door-num { font-size: 2rem; line-height: 1; color: var(--gold-light); }
+.door-tier { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--tier); font-weight: bold; }
+.door-state { font-size: .7rem; color: var(--cream-dim); }
+.m-meta { margin: 0 44px 6px 0; font-size: .85rem; color: var(--cream-dim); }
+.riddle { font-size: 1.15rem; line-height: 1.5; margin: 6px 0 10px; }
+.m-tip { margin: 0 0 8px; font-size: .85rem; color: var(--gold-light); font-style: italic; }
+.m-tip[hidden], .m-hint[hidden], .m-answer[hidden] { display: none; }
+.m-hint { margin: 0 0 10px; padding: 8px 10px; border-left: 3px solid var(--gold-dim); background: rgba(0,0,0,.2); font-size: .95rem; }
+.link-btn { background: none; border: 0; padding: 6px 4px; color: var(--gold-light); text-decoration: underline; font-size: .9rem; }
+.link-btn:disabled { opacity: .35; cursor: not-allowed; text-decoration: none; }
+.guess-row { display: flex; gap: 8px; margin: 4px 0 6px; }
+.guess-row input { flex: 1; min-width: 0; }
+.m-feedback { min-height: 1.3em; margin: 4px 0 8px; font-size: .92rem; }
+.m-feedback.good { color: #8be3a8; } .m-feedback.bad { color: #ffb4b4; }
+.m-answer { margin: 12px 0 4px; padding: 10px 12px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(212,175,55,.1); }
+.m-answer-text { margin: 0; font-size: 1.1rem; }
+.m-nav { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(212,175,55,.3); }
+body.modal-on { overflow: hidden; }
+@media (max-width: 700px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 9px; } .door { min-height: 88px; } .door-num { font-size: 1.6rem; } }
+@media (max-width: 430px) { .wrap { padding: 14px 10px 40px; } .grid { gap: 7px; } .door { padding: 8px 2px; } .door-state { font-size: .62rem; } .door-tier { font-size: .62rem; } .m-nav .pill { padding: 8px 10px; font-size: .85rem; } }
+.m-meta .tier-badge { margin-right: 8px; }
+
+/* Dairy Farm Safety: multiple-choice option cards, feedback, explanation. */
+.score-line { margin: 0 0 10px; font-size: .95rem; color: var(--gold-light); }
+.door.is-missed { border-color: #c98a3b; background: linear-gradient(180deg, #4a4a2a, #2c3b22); }
+.opts { display: flex; flex-direction: column; gap: 9px; margin: 8px 0 8px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
+  border: 1.5px solid var(--gold-dim); background: rgba(0,0,0,.22); color: var(--cream); line-height: 1.4; font-size: .98rem; transition: border-color .12s, background .12s; }
+.opt:hover:not(:disabled) { border-color: var(--gold-light); background: rgba(212,175,55,.12); }
+.opt:disabled { cursor: default; }
+.opt-letter { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold-light); font-weight: bold; font-size: .85rem; }
+.opt-text { flex: 1; overflow-wrap: anywhere; }
+.opt.is-right { border-color: #5fd08a; background: rgba(60,160,100,.28); }
+.opt.is-right .opt-letter { background: #5fd08a; border-color: #5fd08a; color: #0b2a1a; }
+.opt.is-wrong { border-color: #ff7b7b; background: rgba(200,60,60,.28); }
+.opt.is-wrong .opt-letter { background: #ff7b7b; border-color: #ff7b7b; color: #3a0b0b; }
+.opt.is-dim { opacity: .55; }
+.m-row { display: flex; justify-content: space-between; align-items: center; margin: 4px 0; }
+.m-row .link-btn[hidden] { display: none; }
+.m-explain { margin: 6px 0 4px; padding: 10px 12px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(212,175,55,.1); }
+.m-explain[hidden] { display: none; }
+.m-explain-text { margin: 0; font-size: .98rem; line-height: 1.45; }
+.riddle { font-size: 1.05rem; }
+.m-feedback { font-weight: bold; }
+
+.m-row .pill[hidden] { display: none; }
+.m-row { justify-content: flex-start; gap: 10px; }
+
+/* Welcome banner (name + language) before the calendar */
+body.on-welcome .wrap { display: none; }
+.welcome { position: relative; z-index: 3; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 14px; animation: w-in .35s ease-out; }
+.welcome[hidden] { display: none; }
+@keyframes w-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .welcome { animation: none; } }
+.welcome-card { width: min(520px, 100%); text-align: left; background: linear-gradient(180deg, #163528, #0F3D2E 55%, #0A2A20); border: 1px solid var(--gold); border-radius: 16px; padding: 26px 24px 22px; box-shadow: 0 18px 48px rgba(0,0,0,.55), inset 0 0 0 3px rgba(212,175,55,.12); }
+.w-title { margin: 0; text-align: center; font-size: clamp(2rem, 7vw, 2.8rem); }
+.w-sub-es { margin: 2px 0 0; text-align: center; color: var(--cream); font-size: 1.15rem; font-style: italic; }
+.w-sub-es[hidden] { display: none; }
+.w-sub { margin: 6px 0 14px; text-align: center; color: var(--cream-dim); font-size: .95rem; }
+.w-intro { margin: 0 0 16px; line-height: 1.45; }
+.welcome input[type="text"] { width: 100%; font: inherit; font-size: 17px; color: var(--cream); background: rgba(0,0,0,.28); border: 1px solid rgba(212,175,55,.6); border-radius: 10px; padding: 11px 12px; }
+.w-help { margin: 4px 0 14px; font-size: .8rem; color: var(--cream-dim); }
+.lang-switch { display: flex; gap: 8px; margin: 2px 0 20px; }
+.lang-btn { flex: 1; padding: 11px 10px; border-radius: 999px; border: 1.5px solid var(--gold-dim); background: rgba(0,0,0,.2); color: var(--cream); font-size: 1rem; }
+.lang-btn.is-on { border-color: var(--gold-light); background: rgba(212,175,55,.25); color: var(--gold-light); font-weight: bold; }
+.w-enter { display: block; width: 100%; justify-content: center; font-size: 1.05rem; padding: 12px 16px; }
+.pill-row { margin: 0 0 4px; }
+.profile-pill { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--gold-dim); border-radius: 999px; padding: 6px 14px; background: rgba(0,0,0,.25); color: var(--cream); font-size: .88rem; }
+.pill-change { color: var(--gold-light); text-decoration: underline; }
+

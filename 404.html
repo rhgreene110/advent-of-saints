@@ -8,14 +8,14 @@
 </head>
 <body>
 <h1>Page not found</h1>
-<p><a href="/">Advent of Saints</a> · <a href="/riddles/">December 2026 Riddle Calendar</a></p>
+<p><a href="/">Advent of Saints</a> · <a href="/riddles/">December 2026 Riddle Calendar</a> · <a href="/dairy-safety/">December 2026 Dairy Farm Safety Calendar</a></p>
 <script>
 /* Static-host router fallback (GitHub Pages serves this file for unknown paths).
-   Anything under /riddles or /advent that is not a real file goes to that
+   Anything under /riddles, /dairy-safety or /advent that is not a real file goes to that
    calendar's directory entry point, keeping ?query and #hash. */
 (function () {
   var p = location.pathname;
-  var dirs = ["/riddles", "/advent"];
+  var dirs = ["/riddles", "/dairy-safety", "/advent"];
   for (var i = 0; i < dirs.length; i++) {
     var d = dirs[i];
     if (p === d || p.indexOf(d + "/") === 0) {

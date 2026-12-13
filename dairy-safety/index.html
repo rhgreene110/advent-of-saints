@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>December 2026 Dairy Farm Safety Calendar</title>
+<meta name="description" content="Dairy Farm Safety: one practical safety question a day for December 2026, in English or Spanish, personalized with your name.">
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../shared/calendar-base.css">
+<link rel="stylesheet" href="dairy-safety.css">
+</head>
+<body class="on-welcome">
+<canvas id="snow" aria-hidden="true"></canvas>
+<section class="welcome" id="welcome" aria-labelledby="w-title">
+  <div class="welcome-card">
+    <h1 id="w-title" class="w-title">Dairy Farm Safety</h1>
+    <p class="w-sub-es" id="w-sub-es" lang="es" hidden>Seguridad en la Granja Lechera</p>
+    <p class="w-sub" id="w-sub">December 2026 · one practical safety question a day</p>
+    <p class="w-intro" id="w-intro"></p>
+    <label class="fl" for="w-name" id="w-name-label">Your name</label>
+    <input type="text" id="w-name" maxlength="40" autocomplete="given-name" placeholder="Enter your name">
+    <p class="w-help" id="w-name-help"></p>
+    <p class="fl" id="w-lang-label">Preferred language</p>
+    <div class="lang-switch" role="radiogroup" aria-labelledby="w-lang-label">
+      <button type="button" role="radio" class="lang-btn" id="w-lang-en" lang="en" aria-checked="true">English</button>
+      <button type="button" role="radio" class="lang-btn" id="w-lang-es" lang="es" aria-checked="false">Español (Spanish)</button>
+    </div>
+    <button type="button" class="pill primary w-enter" id="w-enter">Enter Calendar</button>
+  </div>
+</section>
+<div class="wrap" id="cal">
+  <header>
+    <p class="pill-row"><button type="button" class="profile-pill" id="profile-pill"><span id="pill-text">English</span> <span class="pill-change" id="pill-change">(Change)</span></button></p>
+    <h1 id="cal-title">Dairy Farm Safety Calendar</h1>
+    <p class="sub" id="cal-sub"></p>
+    <div class="greet-banner" id="greet-banner" hidden>
+      <p id="gb-line"></p>
+      <p class="gb-msg" id="gb-msg"></p>
+    </div>
+    <p class="status" id="today-line"></p>
+    <p class="score-line" id="score-line"></p>
+    <div class="legend" id="legend" aria-label="Difficulty tiers">
+      <span><span class="tier-badge tier-easy" id="lg-badge-0">Core</span> <span id="lg-text-0"></span></span>
+      <span><span class="tier-badge tier-medium" id="lg-badge-1">Operational</span> <span id="lg-text-1"></span></span>
+      <span><span class="tier-badge tier-hard" id="lg-badge-2">Emergency</span> <span id="lg-text-2"></span></span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="pill primary" id="send-friend-top">Send to a friend</button>
+      <button type="button" class="pill" id="unlock-toggle" aria-pressed="false">Unlock all 31 days (Preview)</button>
+    </div>
+  </header>
+  <main><div id="grid" class="grid"></div></main>
+  <p class="foot" id="foot">Dairy Farm Safety Calendar · December 2026</p>
+</div>
+<div class="modal-back" id="modal-back" hidden></div>
+<div class="send-back" id="send-back" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="../shared/router.js"></script>
+<script src="../shared/send-review.js"></script>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
