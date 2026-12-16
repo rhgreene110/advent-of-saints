@@ -93,6 +93,10 @@
     var sugIdx = -1;
     var lastFocus = null;
 
+    // v3.71: activity log hooks (shared/activity-log.js). Optional and silent.
+    function act(ev, data) { try { if (global.CalActivity) global.CalActivity.log(ev, data); } catch (e) {} }
+    function fwd() { try { return !!(global.CalActivity && global.CalActivity.isForward()); } catch (e) { return false; } }
+    function refLink(link) { try { return global.CalActivity ? global.CalActivity.withRef(link) : link; } catch (e) { return link; } }
     function txt(id, v) { var el = $(id); if (el) el.textContent = v; }
     function ph(id, v) { var el = $(id); if (el) el.setAttribute("placeholder", v); }
     function aria(id, v) { var el = $(id); if (el) el.setAttribute("aria-label", v); }
@@ -123,6 +127,7 @@
       back.hidden = false;
       openedAt = Date.now();
       $("send-err").textContent = "";
+      act("send_form_open", { day: ctx.day || "", detail: ctx.day ? "from door" : "from header" });
       setTimeout(function () { var t = $("send-to"); if (t) t.focus(); }, 30);
     }
     function closeReview() {
@@ -184,7 +189,9 @@
       if (phoneRaw && (pp.invalid.length || !pp.phones.length)) { err.textContent = ""; setErr("send-phone", true, S.errPhone); $("send-phone").focus(); return; }
       if (!pm.emails.length && !pp.phones.length) { err.textContent = S.errContact; $("send-email").focus(); return; }
       err.textContent = "";
-      var link = cfg.buildLink({ to: to, from: from, msg: custom, day: ctx.day || 0 });
+      var link = refLink(cfg.buildLink({ to: to, from: from, msg: custom, day: ctx.day || 0 }));
+      var nRec = pm.emails.length + pp.phones.length;
+      act("review_shown", { day: ctx.day || "", recipients: nRec, forward: fwd(), detail: (pm.emails.length ? "email " : "") + (pp.phones.length ? "text" : "") });
       closeReview();
       var layer = document.createElement("div");
       layer.className = "send-review-back";
@@ -230,22 +237,25 @@
       q("#send-review-edit").addEventListener("click", function (e) { e.stopPropagation(); closeReview(); });
       mailBtn.addEventListener("click", function (e) {
         e.stopPropagation(); if (mailBtn.disabled) return;
+        act("send", { day: ctx.day || "", channel: "email", recipients: pm.emails.length, fromName: from, toName: to, forward: fwd() });
         var body = cfg.mailBody(custom, link).replace(/\r\n/g, "\n").replace(/\n/g, "\r\n");
         global.location.href = "mailto:" + pm.emails.map(encodeURIComponent).join(",") + "?subject=" + encodeURIComponent(cfg.mailSubject(to)) + "&body=" + encodeURIComponent(body);
       });
       smsBtn.addEventListener("click", function (e) {
         e.stopPropagation(); if (smsBtn.disabled) return;
+        act("send", { day: ctx.day || "", channel: "text", recipients: pp.phones.length, fromName: from, toName: to, forward: fwd() });
         global.location.href = smsLink(pp.phones, custom + "\n\n" + link);
       });
       q("#send-review-copy").addEventListener("click", function (e) {
         e.stopPropagation();
-        copyText(link).then(function (ok) { toast(ok ? S.copied : S.copyFail); });
+        copyText(link).then(function (ok) { toast(ok ? S.copied : S.copyFail); act("link_copied", { day: ctx.day || "", result: ok ? "copied" : "failed", fromName: from, toName: to, forward: fwd() }); });
       });
       var shareBtn = q("#send-review-share");
       if (navigator.share) {
         shareBtn.hidden = false;
         shareBtn.addEventListener("click", function (e) {
           e.stopPropagation();
+          act("share_sheet", { day: ctx.day || "", fromName: from, toName: to, forward: fwd() });
           try { navigator.share({ title: cfg.mailSubject(to), text: custom, url: link }).catch(function () {}); } catch (err2) {}
         });
       }

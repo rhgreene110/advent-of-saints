@@ -9,6 +9,7 @@
   var q = new URLSearchParams(location.search);
   var state = { preview: q.get("preview") === "1", openDay: 0, solved: {}, seen: {} };
   var KEY = "riddle-calendar-" + T.year;
+  function act(ev, data) { try { if (window.CalActivity) window.CalActivity.log(ev, data); } catch (e) {} }
 
   function loadProgress() {
     try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); state.solved = o.solved || {}; state.seen = o.seen || {}; } catch (e) {}
@@ -104,7 +105,10 @@
   /* ---------- riddle modal ---------- */
   function openDoor(day) {
     var r = RIDDLES[day - 1], tier = tierOf(day);
+    var firstSeen = !state.seen[day];
     state.openDay = day; state.seen[day] = true; saveProgress();
+    var guesses = 0, hintLogged = false, revealLogged = false;
+    act("door_open", { day: day, detail: tier.label + (firstSeen ? "" : " (again)"), result: state.solved[day] ? "already solved" : "" });
     var back = $("modal-back");
     var prevOk = day > 1 && isUnlocked(day - 1), nextOk = day < 31 && isUnlocked(day + 1);
     back.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">' +
@@ -147,12 +151,15 @@
       $("m-reveal").textContent = "Reveal answer";
     }
     $("m-reveal").addEventListener("click", function () {
-      if ($("m-answer").hidden) showAnswer(); else hideAnswer();
+      if ($("m-answer").hidden) { showAnswer(); if (!revealLogged) { revealLogged = true; act("answer_revealed", { day: day, detail: guesses ? "after " + guesses + " guesses" : "no guess", result: state.solved[day] ? "already solved" : "unsolved" }); } } else hideAnswer();
     });
     function check() {
       var v = $("m-guess").value, fb = $("m-feedback");
       if (!norm(v)) { fb.textContent = "Type a guess first."; fb.className = "m-feedback bad"; return; }
-      if (matches(v, r.k)) {
+      guesses++;
+      var right = matches(v, r.k);
+      act("guess", { day: day, result: right ? "correct" : "incorrect", detail: "attempt " + guesses + (hintLogged ? " after hint" : "") + (revealLogged ? " after reveal" : "") });
+      if (right) {
         fb.textContent = "Correct!"; fb.className = "m-feedback good";
         state.solved[day] = true; saveProgress(); showAnswer(); renderGrid();
       } else {
@@ -163,6 +170,7 @@
     $("m-guess").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); check(); } });
     $("m-hint-btn").addEventListener("click", function () {
       var h = $("m-hint"); h.hidden = !h.hidden; $("m-hint-btn").setAttribute("aria-expanded", h.hidden ? "false" : "true");
+      if (!h.hidden && !hintLogged) { hintLogged = true; act("hint_shown", { day: day }); }
     });
     $("m-close").addEventListener("click", closeDoor);
     $("m-prev").addEventListener("click", function () { if (prevOk) openDoor(day - 1); });
@@ -200,7 +208,7 @@
   });
   window.__sender = sender;
   $("send-friend-top").addEventListener("click", function () { sender.open({}); });
-  $("unlock-toggle").addEventListener("click", function () { state.preview = !state.preview; renderGrid(); toast(state.preview ? "Preview on: all 31 days unlocked" : "Date-gating restored"); });
+  $("unlock-toggle").addEventListener("click", function () { state.preview = !state.preview; if (window.CalActivity) window.CalActivity.set("preview", state.preview); act(state.preview ? "preview_on" : "preview_off"); renderGrid(); toast(state.preview ? "Preview on: all 31 days unlocked" : "Date-gating restored"); });
 
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
@@ -218,6 +226,7 @@
   }
 
   loadProgress();
+  if (window.CalActivity) window.CalActivity.init({ calendar: "riddles", preview: state.preview, detail: Object.keys(state.solved).length + " solved before" });
   renderGrid();
   showBanner();
   var dayParam = parseInt(q.get("day") || "", 10);

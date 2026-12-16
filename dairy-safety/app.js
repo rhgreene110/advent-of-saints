@@ -87,6 +87,7 @@
     }
   };
   function S() { return UI[state.lang]; }
+  function act(ev, data) { try { if (window.CalActivity) window.CalActivity.log(ev, data); } catch (e) {} }
   function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o && o[k] != null ? o[k] : m; }); }
   function L(x) { return state.lang === "es" ? x.es : x; } // question text in current language
   function cleanName(s) { return String(s || "").replace(/[\u0000-\u001f<>]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 40); }
@@ -161,6 +162,8 @@
   }
   function enterCalendar() {
     state.name = cleanName($("w-name").value);
+    // Only whether a name was given is logged, never the name itself.
+    act("welcome_done", { lang: state.lang, result: state.name ? "name entered" : "no name", detail: "language " + state.lang });
     saveProfile();
     $("welcome").hidden = true;
     document.body.classList.remove("on-welcome");
@@ -169,7 +172,10 @@
     if (state.pendingDay) { var d = state.pendingDay; state.pendingDay = 0; if (isUnlocked(d)) openDoor(d); else toast(fmt(S().toastLocked, { n: d, date: dateLabel(d) })); }
   }
   function setLang(l) {
+    var was = state.lang;
     state.lang = l === "es" ? "es" : "en";
+    if (window.CalActivity) window.CalActivity.set("lang", state.lang);
+    if (was !== state.lang) act("language_select", { lang: state.lang, detail: was + " -> " + state.lang });
     applyLang();
   }
 
@@ -234,7 +240,10 @@
   var view = { pick: null, hint: false };
   function openDoor(day, keepView) {
     var x = QS[day - 1], tx = L(x), tier = tierOf(day), s = S();
-    if (!keepView || state.openDay !== day) view = { pick: null, hint: false };
+    if (!keepView || state.openDay !== day) {
+      view = { pick: null, hint: false, tries: 0 };
+      act("door_open", { day: day, detail: tier.short.en, result: state.answers[day] ? (state.answers[day].first ? "answered right before" : "answered wrong before") : "" });
+    }
     state.openDay = day;
     var back = $("modal-back");
     var prevOk = day > 1 && isUnlocked(day - 1), nextOk = day < 31 && isUnlocked(day + 1);
@@ -301,12 +310,15 @@
       $("m-retry").hidden = false;
     }
     function choose(i) {
+      var firstTime = !state.answers[day];
+      view.tries = (view.tries || 0) + 1;
+      act("answer", { day: day, result: i === x.c ? "correct" : "incorrect", detail: "picked " + LET[i] + "; attempt " + view.tries + (firstTime ? " (first answer)" : "") + (view.hint ? "; hint open" : "") });
       if (!state.answers[day]) state.answers[day] = { first: i === x.c };
       view.pick = i; save(); paint(); renderGrid();
     }
     paintHint(); paint();
-    $("m-retry").addEventListener("click", function () { view.pick = null; paint(); });
-    $("m-hint-btn").addEventListener("click", function () { view.hint = !view.hint; paintHint(); });
+    $("m-retry").addEventListener("click", function () { view.pick = null; paint(); act("retry", { day: day }); });
+    $("m-hint-btn").addEventListener("click", function () { view.hint = !view.hint; paintHint(); if (view.hint && !view.hintLogged) { view.hintLogged = true; act("hint_shown", { day: day }); } });
     $("m-close").addEventListener("click", function () { closeDoor(); });
     $("m-prev").addEventListener("click", function () { if (prevOk) openDoor(day - 1); });
     $("m-next").addEventListener("click", function () { if (nextOk) openDoor(day + 1); });
@@ -348,8 +360,8 @@
   window.__sender = sender;
   window.__dairy = { state: state, personalize: personalize };
   $("send-friend-top").addEventListener("click", function () { sender.open({}); });
-  $("unlock-toggle").addEventListener("click", function () { state.preview = !state.preview; renderGrid(); toast(state.preview ? S().toastPreviewOn : S().toastPreviewOff); });
-  $("profile-pill").addEventListener("click", showWelcome);
+  $("unlock-toggle").addEventListener("click", function () { state.preview = !state.preview; if (window.CalActivity) window.CalActivity.set("preview", state.preview); act(state.preview ? "preview_on" : "preview_off"); renderGrid(); toast(state.preview ? S().toastPreviewOn : S().toastPreviewOff); });
+  $("profile-pill").addEventListener("click", function () { act("profile_change_open"); showWelcome(); });
   $("w-lang-en").addEventListener("click", function () { setLang("en"); });
   $("w-lang-es").addEventListener("click", function () { setLang("es"); });
   $("w-enter").addEventListener("click", enterCalendar);
@@ -376,6 +388,7 @@
   if (urlLang === "es" || urlLang === "en") state.lang = urlLang;
   var dayParam = parseInt(q.get("day") || "", 10);
   if (dayParam >= 1 && dayParam <= 31) state.pendingDay = dayParam;
+  if (window.CalActivity) window.CalActivity.init({ calendar: "dairy-safety", lang: state.lang, preview: state.preview, detail: (prof ? "returning profile" : "welcome shown") + "; " + (state.name ? "has name" : "no name") + (urlLang ? "; lang link " + urlLang : "") });
   applyLang();
   if (prof) { $("welcome").hidden = true; document.body.classList.remove("on-welcome"); if (state.pendingDay) { var d0 = state.pendingDay; state.pendingDay = 0; if (isUnlocked(d0)) openDoor(d0); else toast(fmt(S().toastLocked, { n: d0, date: dateLabel(d0) })); } }
   else showWelcome();
