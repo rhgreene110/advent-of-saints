@@ -476,8 +476,10 @@
     var hasRecall = day > 1;
     var anyAnswered = !!res("c", day) || (hasRecall && !!res("r", day));
     if (!keepView || state.openDay !== day) {
-      // Reopening a day whose quiz was already started shows it open again (completed state).
-      view = { quizOpen: anyAnswered };
+      // v3.76: every time a day is opened (fresh, reopened, partly answered or completed),
+      // the quiz starts hidden; only clicking "Check the Understanding" reveals it
+      // (with saved answers/completed state if the day was answered before).
+      view = { quizOpen: false };
       var pr = dayProgress(day);
       act("door_open", { day: day, detail: tier.short.en, result: pr === "done" ? "completed before" : pr === "started" ? "started before" : "" });
     }

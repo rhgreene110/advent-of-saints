@@ -20,3 +20,27 @@
 .ask-osha-answer p:last-child { margin-bottom: 0; }
 .ask-osha-note { margin: 8px 0 0; font-size: .75rem; color: var(--cream-dim); opacity: .85; line-height: 1.35; }
 @media (max-width: 430px) { .ask-osha { padding: 14px 12px 10px; } .ask-osha-actions { justify-content: stretch; } .ask-osha-btn { width: 100%; justify-content: center; } }
+
+/* v3.76: collapsed "Ask any safety question" trigger + pop-up dialog */
+.ask-osha-trigger-row { position: relative; z-index: 2; margin: 22px auto 0; text-align: center; }
+.ask-osha-trigger { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: .98rem; cursor: pointer;
+  color: var(--gold-light); background: rgba(212,175,55,.08); border: 1px solid rgba(212,175,55,.65); border-radius: 999px;
+  padding: 9px 20px; line-height: 1.3; transition: background .15s, color .15s; }
+.ask-osha-trigger::before { content: "?"; display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em;
+  border-radius: 50%; border: 1px solid currentColor; font-size: .85em; font-weight: bold; }
+.ask-osha-trigger:hover, .ask-osha-trigger:focus-visible { background: rgba(212,175,55,.2); color: #fff; outline: none; }
+.ask-osha-trigger-modal { margin: 14px 0 6px; }
+.ask-osha-back { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 14px;
+  background: rgba(3,8,6,.8); }
+.ask-osha-back[hidden] { display: none !important; }
+.ask-osha-dialog { position: relative; width: 100%; max-width: 640px; max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px);
+  overflow: auto; border-radius: 16px; }
+.ask-osha-dialog .ask-osha { margin: 0; max-width: none; padding: 18px 20px 14px; }
+.ask-osha-dialog .ask-osha-head { padding-right: 40px; }
+.ask-osha-close { position: absolute; top: 8px; right: 10px; z-index: 5; width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid rgba(212,175,55,.6); background: rgba(0,0,0,.35); color: var(--gold-light); font-size: 1.6rem; line-height: 1;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.ask-osha-close:hover, .ask-osha-close:focus-visible { background: rgba(212,175,55,.25); color: #fff; outline: none; }
+@media (max-width: 430px) { .ask-osha-back { padding: 10px; align-items: flex-end; } .ask-osha-trigger { width: 100%; justify-content: center; }
+  .ask-osha-dialog .ask-osha { padding: 16px 12px 12px; } }
+
