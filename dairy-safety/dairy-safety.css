@@ -132,8 +132,12 @@ body.on-welcome .wrap { display: none; }
 .check-btn { display: inline-flex; justify-content: center; align-items: center; width: 100%; max-width: 420px; padding: 12px 18px; font-size: 1.02rem; font-weight: bold; }
 .check-btn.is-open { opacity: .85; }
 .quiz-sec { margin-top: 12px; padding-top: 4px; border-top: 1px dashed rgba(212,175,55,.35); animation: quiz-in .25s ease-out; }
-.quiz-sec[hidden] { display: none; }
+.quiz-sec[hidden] { display: none !important; }
 .quiz-sec .recall-step { margin-top: 8px; }
 .quiz-sec .confirm-head { border-top: 0; padding-top: 0; }
 @keyframes quiz-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .quiz-sec { animation: none; } }
+
+/* Top daily modal user name badge */
+.m-user { margin: 2px 0 10px; font-size: .95rem; font-weight: 600; color: var(--gold-light); letter-spacing: .01em; }
+.m-user[hidden] { display: none !important; }

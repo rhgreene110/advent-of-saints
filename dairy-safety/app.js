@@ -3,7 +3,7 @@
    Day 1: lesson (1-2 paragraphs) -> "Check the Understanding" button -> confirmation question.
    Days 2-31: today's lesson -> "Check the Understanding" button -> previous-day recall + confirmation question.
    Every question has a score-neutral "Tell me the answer" reveal, shown a few seconds after the quiz appears.
-   Month-to-date score, ranks (Trainee/Aware/Vigilant/Champion), 7-day no-reveal streak badge.
+   Month-to-date score, ranks (Beginner/Aware/Vigilant/Champion), 7-day no-reveal streak badge.
    Welcome banner (name + language), personalized name, lang=es share links and
    Send to a friend (shared/send-review.js) are kept from v3.70. */
 (function () {
@@ -18,7 +18,7 @@
   var PROFILE_KEY = "dairy-safety-profile";
   var state = { preview: q.get("preview") === "1", openDay: 0, results: {}, badge: false, name: "", lang: "en", pendingDay: 0 };
   var RANKS = [
-    { min: 0, en: "Trainee", es: "Aprendiz" },
+    { min: 0, en: "Beginner", es: "Principiante" },
     { min: 10, en: "Aware", es: "Consciente" },
     { min: 25, en: "Vigilant", es: "Vigilante" },
     { min: 45, en: "Champion", es: "Campeón" }
@@ -49,6 +49,7 @@
       recallHead: "Previous-day recall · Day {p}", recallIntro: "{name}let’s see what stuck from yesterday’s lesson.", recallIntroNo: "Let’s see what stuck from yesterday’s lesson.",
       recallDone: "Recall completed", review: "Review", hideReview: "Hide review",
       continueBtn: "Continue to today’s lesson ›",
+      userBanner: "For {name}",
       lessonHead: "Today’s safety lesson", lessonHeadNamed: "Today’s safety lesson, {name}",
       confirmHead: "Check your understanding",
       checkBtn: "Check the Understanding",
@@ -65,7 +66,7 @@
       infoAria: "About this calendar", infoTitle: "About this calendar",
       info: [
         "This calendar is meant to reinforce safety habits every day and help build a real safety culture on the farm. Each day opens with a short, practical lesson on one dairy farm safety topic, then asks a question to confirm you understood it.",
-        "From Day 2 on, after today’s lesson you also recall the previous day’s lesson, because remembering yesterday is what makes safe habits stick. Your month-to-date score and rank (Trainee, Aware, Vigilant, Champion) track how well the lessons are landing, and answering seven days in a row without help earns the 7-Day Streak badge. If you get stuck, “Tell me the answer” is always there as a help. It never counts against you, so use it to learn, not to worry."
+        "From Day 2 on, after today’s lesson you also recall the previous day’s lesson, because remembering yesterday is what makes safe habits stick. Your month-to-date score and rank (Beginner, Aware, Vigilant, Champion) track how well the lessons are landing, and answering seven days in a row without help earns the 7-Day Streak badge. If you get stuck, “Tell me the answer” is always there as a help. It never counts against you, so use it to learn, not to worry."
       ],
       gbFor: "For {to}", gbAnon: "A farm safety calendar", gbFrom: " · from {from}",
       mailSubject: "A December dairy farm safety calendar for you, {to}",
@@ -97,6 +98,7 @@
       recallHead: "Repaso del día anterior · Día {p}", recallIntro: "{name}veamos qué recuerdas de la lección de ayer.", recallIntroNo: "Veamos qué recuerdas de la lección de ayer.",
       recallDone: "Repaso completado", review: "Repasar", hideReview: "Ocultar repaso",
       continueBtn: "Continuar a la lección de hoy ›",
+      userBanner: "Para {name}",
       lessonHead: "Lección de seguridad de hoy", lessonHeadNamed: "Lección de seguridad de hoy, {name}",
       confirmHead: "Comprueba lo que aprendiste",
       checkBtn: "Comprobar la comprensión",
@@ -113,7 +115,7 @@
       infoAria: "Acerca de este calendario", infoTitle: "Acerca de este calendario",
       info: [
         "Este calendario busca reforzar los hábitos de seguridad cada día y ayudar a construir una verdadera cultura de seguridad en la granja. Cada día abre con una lección breve y práctica sobre un tema de seguridad en la granja lechera, y luego hace una pregunta para confirmar que lo entendiste.",
-        "A partir del día 2, después de la lección de hoy también recuerdas la lección del día anterior, porque recordar lo de ayer es lo que hace que los hábitos seguros se queden. Tu puntaje del mes y tu rango (Aprendiz, Consciente, Vigilante, Campeón) muestran qué tan bien vas aprendiendo, y responder siete días seguidos sin ayuda te da la insignia de Racha de 7 días. Si te atoras, “Dime la respuesta” siempre está ahí como ayuda. Nunca cuenta en tu contra, así que úsala para aprender, sin preocuparte."
+        "A partir del día 2, después de la lección de hoy también recuerdas la lección del día anterior, porque recordar lo de ayer es lo que hace que los hábitos seguros se queden. Tu puntaje del mes y tu rango (Principiante, Consciente, Vigilante, Campeón) muestran qué tan bien vas aprendiendo, y responder siete días seguidos sin ayuda te da la insignia de Racha de 7 días. Si te atoras, “Dime la respuesta” siempre está ahí como ayuda. Nunca cuenta en tu contra, así que úsala para aprender, sin preocuparte."
       ],
       gbFor: "Para {to}", gbAnon: "Un calendario de seguridad agrícola", gbFrom: " · de {from}",
       mailSubject: "Un calendario de seguridad en la granja lechera para ti, {to}",
@@ -475,7 +477,7 @@
     var anyAnswered = !!res("c", day) || (hasRecall && !!res("r", day));
     if (!keepView || state.openDay !== day) {
       // Reopening a day whose quiz was already started shows it open again (completed state).
-      view = { quizOpen: anyAnswered || !!quizOpened[day] };
+      view = { quizOpen: anyAnswered };
       var pr = dayProgress(day);
       act("door_open", { day: day, detail: tier.short.en, result: pr === "done" ? "completed before" : pr === "started" ? "started before" : "" });
     }
@@ -486,6 +488,7 @@
       '<div class="close-pin"><button type="button" class="close-x" id="m-close">×</button></div>' +
       '<p class="m-meta"><span class="tier-badge tier-' + tier.id + '" id="m-tier"></span> <span id="m-date"></span></p>' +
       '<h2 id="m-title"></h2>' +
+      '<p class="m-user" id="m-user" hidden></p>' +
       statsHtml("dm-") +
       '<section class="step today-step" id="today-sec">' +
         '<h3 class="step-head" id="lesson-head"></h3><div class="lesson" id="lesson"></div>' +
@@ -508,6 +511,11 @@
     $("m-tier").textContent = tier.short[state.lang];
     $("m-date").textContent = s.day + " " + day + " · " + dateLabel(day);
     $("m-title").textContent = ls ? ls.t : Lx(x).t;
+    var mu = $("m-user");
+    if (mu) {
+      if (state.name) { mu.textContent = fmt(s.userBanner, { name: state.name }); mu.hidden = false; }
+      else { mu.textContent = ""; mu.hidden = true; }
+    }
     paintStats("dm-");
 
     $("lesson-head").textContent = state.name ? fmt(s.lessonHeadNamed, { name: state.name }) : s.lessonHead;
