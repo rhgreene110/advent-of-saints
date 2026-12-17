@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>December 2026 Chemistry Calendar · Periodic Table</title>
+<meta name="description" content="One periodic table element a day for all of December 2026. Open a door, answer a chemistry question, and learn a memorable fact.">
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../shared/calendar-base.css">
+<link rel="stylesheet" href="chemistry.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header>
+    <h1>Chemistry Calendar</h1>
+    <p class="sub">December 2026 · one periodic table element a day, thirty-one doors</p>
+    <div class="greet-banner" id="greet-banner" hidden>
+      <p id="gb-line"></p>
+      <p class="gb-msg" id="gb-msg"></p>
+    </div>
+    <p class="status" id="today-line"></p>
+    <div class="score-bar" id="score-bar" aria-live="polite">
+      <span class="score-main" id="score-main"></span>
+      <span class="score-sub" id="score-sub"></span>
+    </div>
+    <div class="legend" aria-label="Difficulty levels and element categories">
+      <span><span class="lvl-badge lvl-foundations">Foundations</span> Days 1–10</span>
+      <span><span class="lvl-badge lvl-properties">Properties</span> Days 11–20</span>
+      <span><span class="lvl-badge lvl-challenge">Challenge</span> Days 21–31</span>
+    </div>
+    <div class="legend cat-legend" aria-label="Element categories">
+      <span><i class="sw cat-nonmetal"></i>Nonmetal</span>
+      <span><i class="sw cat-halogen"></i>Halogen</span>
+      <span><i class="sw cat-noble"></i>Noble gas</span>
+      <span><i class="sw cat-alkali"></i>Alkali metal</span>
+      <span><i class="sw cat-alkaline"></i>Alkaline earth</span>
+      <span><i class="sw cat-transition"></i>Transition metal</span>
+      <span><i class="sw cat-post"></i>Post-transition metal</span>
+      <span><i class="sw cat-metalloid"></i>Metalloid</span>
+      <span><i class="sw cat-actinide"></i>Actinide</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="pill primary" id="send-friend-top">Send to a friend</button>
+      <button type="button" class="pill" id="unlock-toggle" aria-pressed="false">Unlock all 31 days (Preview)</button>
+    </div>
+  </header>
+  <main><div id="grid" class="grid"></div></main>
+  <p class="foot">Chemistry Calendar · Periodic Table · December 2026</p>
+</div>
+<div class="modal-back" id="modal-back" hidden></div>
+<div class="send-back" id="send-back" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="../shared/router.js"></script>
+<script src="../shared/send-review.js"></script>
+<script src="../shared/activity-log.js"></script>
+<script src="elements.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

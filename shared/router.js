@@ -4,6 +4,7 @@
      /advent/   -> advent
      /riddles/  -> riddles
      /dairy-safety/ -> dairy-safety
+     /chemistry/ -> chemistry
    Each type has a directory entry point (advent/index.html, riddles/index.html),
    so /advent, /advent/, /riddles and /riddles/ all resolve on a plain static
    server with no rewrite rules (a bare directory name gets a trailing-slash
@@ -12,6 +13,7 @@
   var ROUTES = [
     { type: "riddles", prefix: "/riddles" },
     { type: "dairy-safety", prefix: "/dairy-safety" },
+    { type: "chemistry", prefix: "/chemistry" },
     { type: "advent", prefix: "/advent" }
   ];
   function typeForPath(pathname) {

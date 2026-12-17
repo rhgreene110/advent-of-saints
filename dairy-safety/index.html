@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>December 2026 Dairy Farm Safety Calendar</title>
-<meta name="description" content="Dairy Farm Safety: one practical safety question a day for December 2026, in English or Spanish, personalized with your name.">
+<meta name="description" content="Dairy Farm Safety: a daily safety-culture reminder and challenge for December 2026, in English or Spanish, personalized with your name.">
 <link rel="icon" href="../favicon.ico">
 <link rel="stylesheet" href="../shared/calendar-base.css">
 <link rel="stylesheet" href="dairy-safety.css">
@@ -15,7 +15,7 @@
   <div class="welcome-card">
     <h1 id="w-title" class="w-title">Dairy Farm Safety</h1>
     <p class="w-sub-es" id="w-sub-es" lang="es" hidden>Seguridad en la Granja Lechera</p>
-    <p class="w-sub" id="w-sub">December 2026 · one practical safety question a day</p>
+    <p class="w-sub" id="w-sub">December 2026 · a daily safety-culture reminder and challenge</p>
     <p class="w-intro" id="w-intro"></p>
     <label class="fl" for="w-name" id="w-name-label">Your name</label>
     <input type="text" id="w-name" maxlength="40" autocomplete="given-name" placeholder="Enter your name">
@@ -30,7 +30,7 @@
 </section>
 <div class="wrap" id="cal">
   <header>
-    <p class="pill-row"><button type="button" class="profile-pill" id="profile-pill"><span id="pill-text">English</span> <span class="pill-change" id="pill-change">(Change)</span></button></p>
+    <p class="pill-row"><button type="button" class="profile-pill" id="profile-pill"><span id="pill-text">English</span> <span class="pill-change" id="pill-change">(Change)</span></button> <button type="button" class="info-btn" id="info-btn" aria-haspopup="dialog" aria-label="About this calendar">i</button></p>
     <h1 id="cal-title">Dairy Farm Safety Calendar</h1>
     <p class="sub" id="cal-sub"></p>
     <div class="greet-banner" id="greet-banner" hidden>
@@ -38,7 +38,13 @@
       <p class="gb-msg" id="gb-msg"></p>
     </div>
     <p class="status" id="today-line"></p>
-    <p class="score-line" id="score-line"></p>
+    <p class="score-line" id="score-line" hidden></p>
+    <div class="stats" id="h-stats" aria-live="polite">
+      <div class="stat-row"><span class="stat-score" id="h-score"></span><span class="rank-badge" id="h-rank"></span></div>
+      <div class="stat-row stat-sub"><span class="rank-next" id="h-next"></span><span class="streak" id="h-streak"></span></div>
+      <p class="streak-badge" id="h-badge" hidden></p>
+      <p class="stat-note" id="h-note"></p>
+    </div>
     <div class="legend" id="legend" aria-label="Difficulty tiers">
       <span><span class="tier-badge tier-easy" id="lg-badge-0">Core</span> <span id="lg-text-0"></span></span>
       <span><span class="tier-badge tier-medium" id="lg-badge-1">Operational</span> <span id="lg-text-1"></span></span>
@@ -53,12 +59,20 @@
   <p class="foot" id="foot">Dairy Farm Safety Calendar · December 2026</p>
 </div>
 <div class="modal-back" id="modal-back" hidden></div>
+<div class="modal-back info-back" id="info-back" hidden>
+  <div class="modal info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="close-pin"><button type="button" class="close-x" id="info-close">×</button></div>
+    <h2 id="info-title">About this calendar</h2>
+    <div id="info-body" class="info-body"></div>
+  </div>
+</div>
 <div class="send-back" id="send-back" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="../shared/router.js"></script>
 <script src="../shared/send-review.js"></script>
 <script src="../shared/activity-log.js"></script>
 <script src="questions.js"></script>
+<script src="lessons.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

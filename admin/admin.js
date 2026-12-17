@@ -7,7 +7,7 @@
   var ADMIN_TOKEN_SHA256 = "0d15a959ec5f784b7bff9183737832d59b467fd7825229b990268b66f67649dd";
   var CODE_KEY = "smw-admin-code";
   var CAL_NAMES = { advent: "Advent of Saints", riddles: "Riddles", "dairy-safety": "Dairy Farm Safety", chemistry: "Chemistry" };
-  var CALS = ["advent", "riddles", "dairy-safety"];
+  var CALS = ["advent", "riddles", "dairy-safety", "chemistry"];
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
   var DEMO = q.get("demo") === "1";

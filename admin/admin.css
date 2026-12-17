@@ -39,7 +39,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 .muted{color:#888}
 .pillc{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.75rem;font-weight:600}
-.c-advent{background:#e9e3ff;color:#3b2a8a}.c-riddles{background:#d3f9d8;color:#1b5e20}.c-dairy-safety{background:#d0ebff;color:#0b4f8a}
+.c-advent{background:#e9e3ff;color:#3b2a8a}.c-riddles{background:#d3f9d8;color:#1b5e20}.c-dairy-safety{background:#d0ebff;color:#0b4f8a}.c-chemistry{background:#fff3bf;color:#7a5b00}
 .legend-row{font-size:.8rem;color:#555;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:8px}
 .sw-open,.b-open{background:#14213d}.sw-door,.b-door{background:#e0a100}.sw-send,.b-send{background:#2f9e44}
