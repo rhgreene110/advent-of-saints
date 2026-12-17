@@ -126,3 +126,14 @@ body.on-welcome .wrap { display: none; }
 .info-modal { width: min(520px, 100%); }
 .info-body p { margin: 0 0 10px; line-height: 1.5; }
 @media (max-width: 430px) { .stats { padding: 8px 8px; } .stat-score { font-size: 1rem; } .lesson p { font-size: .95rem; } .recall-step { padding: 8px 9px; } }
+
+/* ---- staged: lesson first, then "Check the Understanding", quiz revealed below the button ---- */
+.check-row { margin: 14px 0 2px; text-align: center; }
+.check-btn { display: inline-flex; justify-content: center; align-items: center; width: 100%; max-width: 420px; padding: 12px 18px; font-size: 1.02rem; font-weight: bold; }
+.check-btn.is-open { opacity: .85; }
+.quiz-sec { margin-top: 12px; padding-top: 4px; border-top: 1px dashed rgba(212,175,55,.35); animation: quiz-in .25s ease-out; }
+.quiz-sec[hidden] { display: none; }
+.quiz-sec .recall-step { margin-top: 8px; }
+.quiz-sec .confirm-head { border-top: 0; padding-top: 0; }
+@keyframes quiz-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .quiz-sec { animation: none; } }

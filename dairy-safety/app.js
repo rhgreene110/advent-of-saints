@@ -1,8 +1,8 @@
 /* Dairy Farm Safety calendar app v2 (English + Español).
    Daily safety-culture reminder and challenge:
-   Day 1: lesson (1-2 paragraphs) -> confirmation question.
-   Days 2-31: previous-day recall challenge -> today's lesson -> confirmation question.
-   Every question has a score-neutral "Tell me the answer" reveal.
+   Day 1: lesson (1-2 paragraphs) -> "Check the Understanding" button -> confirmation question.
+   Days 2-31: today's lesson -> "Check the Understanding" button -> previous-day recall + confirmation question.
+   Every question has a score-neutral "Tell me the answer" reveal, shown a few seconds after the quiz appears.
    Month-to-date score, ranks (Trainee/Aware/Vigilant/Champion), 7-day no-reveal streak badge.
    Welcome banner (name + language), personalized name, lang=es share links and
    Send to a friend (shared/send-review.js) are kept from v3.70. */
@@ -46,11 +46,12 @@
       ariaDoor: "Day {n}, {tier}, {state}", ariaOpen: "open", ariaDone: "completed", ariaStarted: "in progress", ariaLocked: "locked until {d}",
       toastLocked: "Day {n} opens on {date}.", toastPreviewOn: "Preview on: all 31 days unlocked", toastPreviewOff: "Date-gating restored",
       day: "Day", close: "Close", choices: "Answer choices",
-      recallHead: "Previous-day recall · Day {p}", recallIntro: "Before today’s lesson, {name}let’s see what stuck from yesterday.", recallIntroNo: "Before today’s lesson, let’s see what stuck from yesterday.",
+      recallHead: "Previous-day recall · Day {p}", recallIntro: "{name}let’s see what stuck from yesterday’s lesson.", recallIntroNo: "Let’s see what stuck from yesterday’s lesson.",
       recallDone: "Recall completed", review: "Review", hideReview: "Hide review",
       continueBtn: "Continue to today’s lesson ›",
       lessonHead: "Today’s safety lesson", lessonHeadNamed: "Today’s safety lesson, {name}",
       confirmHead: "Check your understanding",
+      checkBtn: "Check the Understanding",
       reveal: "Tell me the answer", revealedTag: "Revealed — not scored",
       revealedMsg: "Answer revealed. This question is not scored.",
       okName: "Nice work, {name} — {L} is correct.", ok: "Correct — {L} is right.",
@@ -64,7 +65,7 @@
       infoAria: "About this calendar", infoTitle: "About this calendar",
       info: [
         "This calendar is meant to reinforce safety habits every day and help build a real safety culture on the farm. Each day opens with a short, practical lesson on one dairy farm safety topic, then asks a question to confirm you understood it.",
-        "From Day 2 on, you first recall the previous day’s lesson before moving on, because remembering yesterday is what makes safe habits stick. Your month-to-date score and rank (Trainee, Aware, Vigilant, Champion) track how well the lessons are landing, and answering seven days in a row without help earns the 7-Day Streak badge. If you get stuck, “Tell me the answer” is always there as a help. It never counts against you, so use it to learn, not to worry."
+        "From Day 2 on, after today’s lesson you also recall the previous day’s lesson, because remembering yesterday is what makes safe habits stick. Your month-to-date score and rank (Trainee, Aware, Vigilant, Champion) track how well the lessons are landing, and answering seven days in a row without help earns the 7-Day Streak badge. If you get stuck, “Tell me the answer” is always there as a help. It never counts against you, so use it to learn, not to worry."
       ],
       gbFor: "For {to}", gbAnon: "A farm safety calendar", gbFrom: " · from {from}",
       mailSubject: "A December dairy farm safety calendar for you, {to}",
@@ -93,11 +94,12 @@
       ariaDoor: "Día {n}, {tier}, {state}", ariaOpen: "abierta", ariaDone: "completada", ariaStarted: "en progreso", ariaLocked: "cerrada hasta el {d}",
       toastLocked: "El día {n} abre el {date}.", toastPreviewOn: "Vista previa: los 31 días desbloqueados", toastPreviewOff: "Se restableció el bloqueo por fecha",
       day: "Día", close: "Cerrar", choices: "Opciones de respuesta",
-      recallHead: "Repaso del día anterior · Día {p}", recallIntro: "Antes de la lección de hoy, {name}veamos qué recuerdas de ayer.", recallIntroNo: "Antes de la lección de hoy, veamos qué recuerdas de ayer.",
+      recallHead: "Repaso del día anterior · Día {p}", recallIntro: "{name}veamos qué recuerdas de la lección de ayer.", recallIntroNo: "Veamos qué recuerdas de la lección de ayer.",
       recallDone: "Repaso completado", review: "Repasar", hideReview: "Ocultar repaso",
       continueBtn: "Continuar a la lección de hoy ›",
       lessonHead: "Lección de seguridad de hoy", lessonHeadNamed: "Lección de seguridad de hoy, {name}",
       confirmHead: "Comprueba lo que aprendiste",
+      checkBtn: "Comprobar la comprensión",
       reveal: "Dime la respuesta", revealedTag: "Mostrada — sin puntaje",
       revealedMsg: "Respuesta mostrada. Esta pregunta no cuenta para el puntaje.",
       okName: "¡Bien hecho, {name}! La opción {L} es correcta.", ok: "¡Correcto! La opción {L} es correcta.",
@@ -111,7 +113,7 @@
       infoAria: "Acerca de este calendario", infoTitle: "Acerca de este calendario",
       info: [
         "Este calendario busca reforzar los hábitos de seguridad cada día y ayudar a construir una verdadera cultura de seguridad en la granja. Cada día abre con una lección breve y práctica sobre un tema de seguridad en la granja lechera, y luego hace una pregunta para confirmar que lo entendiste.",
-        "A partir del día 2, primero recuerdas la lección del día anterior antes de seguir, porque recordar lo de ayer es lo que hace que los hábitos seguros se queden. Tu puntaje del mes y tu rango (Aprendiz, Consciente, Vigilante, Campeón) muestran qué tan bien vas aprendiendo, y responder siete días seguidos sin ayuda te da la insignia de Racha de 7 días. Si te atoras, “Dime la respuesta” siempre está ahí como ayuda. Nunca cuenta en tu contra, así que úsala para aprender, sin preocuparte."
+        "A partir del día 2, después de la lección de hoy también recuerdas la lección del día anterior, porque recordar lo de ayer es lo que hace que los hábitos seguros se queden. Tu puntaje del mes y tu rango (Aprendiz, Consciente, Vigilante, Campeón) muestran qué tan bien vas aprendiendo, y responder siete días seguidos sin ayuda te da la insignia de Racha de 7 días. Si te atoras, “Dime la respuesta” siempre está ahí como ayuda. Nunca cuenta en tu contra, así que úsala para aprender, sin preocuparte."
       ],
       gbFor: "Para {to}", gbAnon: "Un calendario de seguridad agrícola", gbFrom: " · de {from}",
       mailSubject: "Un calendario de seguridad en la granja lechera para ti, {to}",
@@ -370,7 +372,27 @@
   }
 
   /* ---------- day modal ---------- */
-  var view = { recallReview: false, recallPassed: false };
+  var view = { quizOpen: false };
+  var REVEAL_DELAY_MS = 3800;          // "Tell me the answer" appears this long after the quiz is shown
+  var revealTimers = [];
+  var quizOpened = {};                 // days whose quiz was opened in this page session
+  var revealShownFor = 0;              // day whose "Tell me the answer" controls are currently allowed to show
+  function clearRevealTimers() { revealTimers.forEach(function (t) { clearTimeout(t); }); revealTimers = []; revealShownFor = 0; }
+  function showReveals(prefixes) {
+    revealShownFor = state.openDay;
+    prefixes.forEach(function (p) { var b = $(p + "reveal"); if (b && !res(p.charAt(0), state.openDay)) b.hidden = false; });
+  }
+  /* Reveal controls: visible immediately for a question already answered/revealed earlier is not needed
+     (they are hidden once answered); for open questions, show them after the delay. */
+  function armReveals(day, prefixes, immediate) {
+    clearRevealTimers();
+    if (immediate) { showReveals(prefixes); return; }
+    revealTimers.push(setTimeout(function () {
+      if (state.openDay !== day) return;
+      showReveals(prefixes);
+      act("reveal_available", { day: day, detail: "Tell me the answer shown after " + (REVEAL_DELAY_MS / 1000) + " s" });
+    }, REVEAL_DELAY_MS));
+  }
   function statsHtml(p) {
     return '<div class="stats stats-modal" id="' + p + 'stats">' +
       '<div class="stat-row"><span class="stat-score" id="' + p + 'score"></span><span class="rank-badge" id="' + p + 'rank"></span></div>' +
@@ -381,7 +403,7 @@
   function questionHtml(p) {
     return '<p class="riddle" id="' + p + 'q"></p>' +
       '<div class="opts" id="' + p + 'opts" role="group"></div>' +
-      '<p class="reveal-row"><button type="button" class="pill reveal-btn" id="' + p + 'reveal"></button><span class="revealed-tag" id="' + p + 'tag" hidden></span></p>' +
+      '<p class="reveal-row"><button type="button" class="pill reveal-btn" id="' + p + 'reveal" hidden></button><span class="revealed-tag" id="' + p + 'tag" hidden></span></p>' +
       '<p class="m-feedback" id="' + p + 'fb" role="status" aria-live="polite"></p>' +
       '<div class="m-explain" id="' + p + 'ex" hidden><p class="rev-label" id="' + p + 'why"></p><p class="m-explain-text" id="' + p + 'ext"></p></div>';
   }
@@ -417,7 +439,7 @@
         else b.classList.add("is-dim");
       });
       var fb = $(p + "fb"), ex = $(p + "ex");
-      $(p + "reveal").hidden = !!r;
+      $(p + "reveal").hidden = !!r || revealShownFor !== day;   // open questions: reveal appears only after the delay
       $(p + "tag").hidden = !(r && r.r === "revealed");
       if (!r) { fb.textContent = ""; fb.className = "m-feedback"; ex.hidden = true; return; }
       var o = { name: state.name, L: LET[qd.c], X: r.pick != null ? LET[r.pick] : "" };
@@ -448,27 +470,31 @@
 
   function openDoor(day, keepView) {
     var x = QS[day - 1], tier = tierOf(day), s = S(), ls = les(day);
+    clearRevealTimers();
+    var hasRecall = day > 1;
+    var anyAnswered = !!res("c", day) || (hasRecall && !!res("r", day));
     if (!keepView || state.openDay !== day) {
-      view = { recallReview: false, recallPassed: false };
+      // Reopening a day whose quiz was already started shows it open again (completed state).
+      view = { quizOpen: anyAnswered || !!quizOpened[day] };
       var pr = dayProgress(day);
       act("door_open", { day: day, detail: tier.short.en, result: pr === "done" ? "completed before" : pr === "started" ? "started before" : "" });
     }
     state.openDay = day;
     var back = $("modal-back");
     var prevOk = day > 1 && isUnlocked(day - 1), nextOk = day < 31 && isUnlocked(day + 1);
-    var hasRecall = day > 1;
-    var recallDone = hasRecall && !!res("r", day);
-    var showRecallStep = hasRecall && !recallDone && !view.recallPassed;
     back.innerHTML = '<div class="modal day-modal" role="dialog" aria-modal="true" aria-labelledby="m-title">' +
       '<div class="close-pin"><button type="button" class="close-x" id="m-close">×</button></div>' +
       '<p class="m-meta"><span class="tier-badge tier-' + tier.id + '" id="m-tier"></span> <span id="m-date"></span></p>' +
       '<h2 id="m-title"></h2>' +
       statsHtml("dm-") +
-      (hasRecall ? '<section class="step recall-step" id="recall-sec"></section>' : "") +
-      '<section class="step today-step" id="today-sec"' + (showRecallStep ? " hidden" : "") + '>' +
+      '<section class="step today-step" id="today-sec">' +
         '<h3 class="step-head" id="lesson-head"></h3><div class="lesson" id="lesson"></div>' +
-        '<h3 class="step-head confirm-head" id="confirm-head"></h3>' + questionHtml("c-") +
-        '<p class="day-done" id="day-done" hidden></p>' +
+        '<p class="check-row"><button type="button" class="pill primary check-btn" id="check-btn" aria-expanded="false" aria-controls="quiz-sec"></button></p>' +
+        '<section class="quiz-sec" id="quiz-sec" hidden>' +
+          (hasRecall ? '<section class="step recall-step" id="recall-sec"><h3 class="step-head" id="recall-head"></h3><p class="step-intro" id="recall-intro"></p>' + questionHtml("r-") + '</section>' : "") +
+          '<h3 class="step-head confirm-head" id="confirm-head"></h3>' + questionHtml("c-") +
+          '<p class="day-done" id="day-done" hidden></p>' +
+        '</section>' +
       '</section>' +
       '<div class="m-nav"><button type="button" class="link-btn" id="m-prev"' + (prevOk ? "" : " disabled") + '></button>' +
       '<button type="button" class="pill primary" id="m-send"></button>' +
@@ -484,45 +510,9 @@
     $("m-title").textContent = ls ? ls.t : Lx(x).t;
     paintStats("dm-");
 
-    function showToday() {
-      $("today-sec").hidden = false;
-    }
-    if (hasRecall) {
-      var rs = $("recall-sec");
-      if (showRecallStep) {
-        rs.innerHTML = '<h3 class="step-head" id="recall-head"></h3><p class="step-intro" id="recall-intro"></p>' + questionHtml("r-") +
-          '<p class="m-row continue-row"><button type="button" class="pill primary" id="recall-continue" hidden></button></p>';
-        $("recall-head").textContent = fmt(s.recallHead, { p: day - 1 });
-        $("recall-intro").textContent = state.name ? fmt(s.recallIntro, { name: state.name + ", " }) : s.recallIntroNo;
-        $("recall-continue").textContent = s.continueBtn;
-        var syncContinue = function () { $("recall-continue").hidden = !res("r", day); };
-        mountQuestion("r-", "r", day, syncContinue);
-        syncContinue();
-        $("recall-continue").addEventListener("click", function () {
-          view.recallPassed = true;
-          openDoor(day, true);
-          var h = $("lesson-head"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
-          var m = document.querySelector("#modal-back .modal"); if (m) m.scrollTop = 0;
-        });
-      } else {
-        // Recall already completed earlier: show it as completed with a review option; today's lesson is open.
-        rs.classList.add("recall-compact");
-        rs.innerHTML = '<p class="recall-status"><span class="recall-done-label" id="recall-done-label"></span> <button type="button" class="link-btn" id="recall-review" aria-expanded="false"></button></p>' +
-          '<div id="recall-review-box" hidden>' + questionHtml("r-") + '</div>';
-        var rr = res("r", day);
-        $("recall-done-label").textContent = "✓ " + fmt(s.recallHead, { p: day - 1 }) + " · " + s.recallDone + (rr && rr.r === "revealed" ? " · " + s.revealedTag : "");
-        var paintReview = function () {
-          $("recall-review-box").hidden = !view.recallReview;
-          $("recall-review").textContent = view.recallReview ? s.hideReview : s.review;
-          $("recall-review").setAttribute("aria-expanded", view.recallReview ? "true" : "false");
-        };
-        mountQuestion("r-", "r", day);
-        paintReview();
-        $("recall-review").addEventListener("click", function () { view.recallReview = !view.recallReview; paintReview(); });
-      }
-    }
     $("lesson-head").textContent = state.name ? fmt(s.lessonHeadNamed, { name: state.name }) : s.lessonHead;
     $("lesson").innerHTML = (ls ? ls.l : []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+    $("check-btn").textContent = s.checkBtn;
     $("confirm-head").textContent = s.confirmHead;
     var paintDone = function () {
       var dd = $("day-done"), done = dayProgress(day) === "done";
@@ -531,8 +521,32 @@
       var all = true; for (var k = 1; k <= 31; k++) if (dayProgress(k) !== "done") { all = false; break; }
       dd.textContent = all ? fmt(state.name ? s.monthDone : s.monthDoneNo, { name: state.name }) : fmt(state.name ? s.dayDone : s.dayDoneNo, { n: day, name: state.name });
     };
+    var prefixes = hasRecall ? ["r-", "c-"] : ["c-"];
+    if (hasRecall) {
+      $("recall-head").textContent = fmt(s.recallHead, { p: day - 1 });
+      var ri = state.name ? fmt(s.recallIntro, { name: state.name + ", " }) : s.recallIntroNo;
+      $("recall-intro").textContent = ri.charAt(0).toUpperCase() + ri.slice(1);
+      mountQuestion("r-", "r", day, paintDone);
+    }
     mountQuestion("c-", "c", day, paintDone);
     paintDone();
+
+    var showQuiz = function (fromClick) {
+      view.quizOpen = true; quizOpened[day] = true;
+      $("quiz-sec").hidden = false;
+      var cb = $("check-btn");
+      cb.setAttribute("aria-expanded", "true");
+      cb.classList.add("is-open");
+      var pending = prefixes.filter(function (p) { return !res(p.charAt(0), day); });
+      if (!pending.length) { clearRevealTimers(); return; }   // fully answered: completed state, no reveal needed
+      armReveals(day, prefixes, false);
+    };
+    if (view.quizOpen) showQuiz(false);
+    $("check-btn").addEventListener("click", function () {
+      if (view.quizOpen) { var qs = $("quiz-sec"); if (qs) qs.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+      act("check_understanding", { day: day, detail: hasRecall ? "quiz opened (recall + confirmation)" : "quiz opened (confirmation)" });
+      showQuiz(true);
+    });
 
     $("m-close").addEventListener("click", function () { closeDoor(); });
     $("m-prev").addEventListener("click", function () { if (prevOk) openDoor(day - 1); });
@@ -551,6 +565,7 @@
   }
   function closeDoor(silent) {
     var back = $("modal-back");
+    clearRevealTimers();
     back.hidden = true; back.innerHTML = ""; state.openDay = 0;
     document.body.classList.remove("modal-on");
     if (!silent) renderGrid();

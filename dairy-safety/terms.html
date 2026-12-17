@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms of Service — Dairy Farm Safety Calendar</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../shared/calendar-base.css">
+<style>
+  main { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding: 36px 18px 60px; text-align: left; line-height: 1.6; }
+  main h1 { text-align: center; }
+  .back { display: inline-block; margin-bottom: 14px; color: var(--gold-light); }
+  .ph { background: rgba(0,0,0,.22); border: 1px solid var(--gold-dim); border-radius: 12px; padding: 14px 16px; }
+  .owner { text-align: center; margin-top: 28px; font-family: Georgia, serif; letter-spacing: .2em; color: var(--gold-light); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" id="back" href="./">&larr; <span class="t-en">Back to calendar</span><span lang="es" class="t-es" hidden>Volver al calendario</span></a>
+  <div class="t-en">
+    <h1>Terms of Service</h1>
+    <p class="ph">This is a placeholder page for the Dairy Farm Safety Calendar Terms of Service. The full terms will be added here.</p>
+  </div>
+  <div lang="es" class="t-es" hidden>
+    <h1>Términos de servicio</h1>
+    <p class="ph">Esta es una página provisional para los Términos de servicio del Calendario de Seguridad en la Granja Lechera. Los términos completos se agregarán aquí.</p>
+  </div>
+  <p class="owner">SMW WORLD</p>
+  <p style="text-align:center;color:var(--cream-dim);font-size:.8rem">&copy; 2026 SMW WORLD. ALL RIGHTS RESERVED AND STRICTLY ENFORCED.</p>
+</main>
+<script>
+(function () {
+  var es = (new URLSearchParams(location.search).get("lang") || "").toLowerCase().indexOf("es") === 0;
+  if (!es) return;
+  document.documentElement.lang = "es";
+  document.title = "Términos de servicio — Calendario de Seguridad en la Granja Lechera";
+  document.querySelectorAll(".t-en").forEach(function (e) { e.hidden = true; });
+  document.querySelectorAll(".t-es").forEach(function (e) { e.hidden = false; });
+})();
+</script>
+</body>
+</html>

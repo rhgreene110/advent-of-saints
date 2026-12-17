@@ -1,0 +1,22 @@
+/* Dairy Farm Safety — OSHA / safety question box (standalone add-on). */
+.ask-osha { position: relative; z-index: 2; text-align: left; max-width: 880px; margin: 22px auto 0; padding: 16px 18px 12px;
+  border: 1px solid var(--gold); border-radius: 14px; background: linear-gradient(180deg, #163528, #0F3D2E 60%, #0A2A20);
+  box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 0 0 3px rgba(212,175,55,.08); color: var(--cream); }
+.ask-osha-modal { max-width: none; margin: 16px 0 4px; padding: 14px 14px 10px; }
+.ask-osha-head { margin: 0 0 4px; font-weight: normal; color: var(--gold-light); font-size: 1.25rem; }
+.ask-osha-intro { margin: 0 0 10px; font-size: .92rem; color: var(--cream-dim); line-height: 1.4; }
+.ask-osha-label { display: block; margin: 0 0 4px; font-size: .85rem; color: var(--gold-light); }
+.ask-osha-input { display: block; width: 100%; box-sizing: border-box; resize: vertical; min-height: 58px; font: inherit; font-size: 16px; line-height: 1.4;
+  color: var(--cream); background: rgba(0,0,0,.28); border: 1px solid rgba(212,175,55,.6); border-radius: 10px; padding: 10px 12px; }
+.ask-osha-input::placeholder { color: rgba(232,220,192,.55); }
+.ask-osha-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+.ask-osha-btn:disabled { opacity: .6; cursor: progress; }
+.ask-osha-out { margin: 10px 0 4px; padding: 10px 12px; border-radius: 10px; font-size: .96rem; line-height: 1.45; }
+.ask-osha-out.is-loading { color: var(--cream-dim); font-style: italic; background: rgba(0,0,0,.18); }
+.ask-osha-out.is-warn { color: var(--cream); border-left: 3px solid var(--medium); background: rgba(224,184,62,.1); }
+.ask-osha-out.is-answer { border: 1px solid var(--gold-dim); background: rgba(212,175,55,.1); }
+.ask-osha-answer-head { margin: 0 0 4px; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-light); }
+.ask-osha-answer p { margin: 0 0 6px; }
+.ask-osha-answer p:last-child { margin-bottom: 0; }
+.ask-osha-note { margin: 8px 0 0; font-size: .75rem; color: var(--cream-dim); opacity: .85; line-height: 1.35; }
+@media (max-width: 430px) { .ask-osha { padding: 14px 12px 10px; } .ask-osha-actions { justify-content: stretch; } .ask-osha-btn { width: 100%; justify-content: center; } }
