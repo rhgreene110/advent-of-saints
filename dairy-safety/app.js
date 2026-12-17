@@ -518,7 +518,7 @@
     }
     paintStats("dm-");
 
-    $("lesson-head").textContent = state.name ? fmt(s.lessonHeadNamed, { name: state.name }) : s.lessonHead;
+    $("lesson-head").textContent = s.lessonHead;
     $("lesson").innerHTML = (ls ? ls.l : []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
     $("check-btn").textContent = s.checkBtn;
     $("confirm-head").textContent = s.confirmHead;
